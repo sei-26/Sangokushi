@@ -22,6 +22,7 @@ void ATacticalField::BuildYangrenStrategyPresentation()
         Disordered ? TEXT("混乱"):Contact ? TEXT("接敵中"):TEXT("進軍中"));
     H.MissionStep=FString::Printf(TEXT("孫堅 %d兵 ｜ 辻に旗：%s ｜ 合流：%s ｜ %s"),Main.troops,G.openedOn ? TEXT("済"):TEXT("未"),
         G.ralliedOn ? TEXT("済"):TEXT("未"),Y.repelledOn ? TEXT("反撃を撃退"):H.bYangrenCounter ? TEXT("親衛騎兵の反撃中"):TEXT("反撃に備える"));
+    if(H.bYangrenCounter) H.MissionStep+=FString::Printf(TEXT("・残り%d指揮"),FMath::Max(0,J.TurnBudget()-J.turn+1));
     H.MissionFocusTile=J.goal;
     if(Y.repelledOn)
     { H.MissionAdvice=TEXT("反撃隊は退いた。辻を確保し直そう");H.GrandOrderStatus=TEXT("孫堅を生かし、辻を確保して決着へ"); }
@@ -51,7 +52,7 @@ void ATacticalField::BuildYangrenStrategyPresentation()
             J.YangrenFirstChargeBroken() ? TEXT("先鋒を崩した。孫堅を辻の南で迎えよう"):TEXT("南道を空け、孫堅との合流へ");
         if(!G.ralliedOn && (Contact || Disordered)) H.MissionFocusTile=Main.tile;
     }
-    H.MissionDetail=TEXT("義勇軍は青緑の旗の辻を安全に確保し、孫堅が着く南隣の橙の合流点は空ける。辻に旗を立てて孫堅と合流すると、呂布の親衛騎兵が反撃する。孫堅を生かし、反撃隊を撃破するか捕捉中に士気25以下へ崩し、辻を安全に確保して決着。本陣や残敵の全滅は不要。");
+    H.MissionDetail=TEXT("義勇軍は青緑の旗の辻を安全に確保し、孫堅が着く南隣の橙の合流点は空ける。辻に旗を立てて孫堅と合流すると、呂布の親衛騎兵が反撃する。孫堅を生かし、反撃隊の撃破か士気25以下への崩しを確認し、辻を安全に確保して決着。自軍の実攻撃で確認した敗走は視界外へ押し出しても記録する。本陣や残敵の全滅は不要。");
     H.MissionDetail+=TEXT("\n森の策では先鋒の撃破・戦意低下・戦法での崩しが合図。一緒に押す策では、追加で進めた指揮だけ孫堅が兵糧100・士気3を使う。接敵や混乱は本隊の行軍を止める。青い線は合流までの移動予定で、到着の保証ではない。");
     H.MissionDetail+=TEXT("\n目標へ / U：森の策では捕捉中の先鋒、合流待ちは孫堅、反撃中は捕捉中の反撃隊を見る。反撃隊を見失ったら孫堅を見る。反撃後に辻が空いていれば、辻へ戻る。守った兵と対処は戦後・洛陽の作戦に残る。");
     H.GrandRouteLegend=G.ralliedOn ? TEXT("合流済み。孫堅と辻を守ろう"):Arrived ? TEXT("本隊は合流点へ到着。義勇軍は辻へ"):H.bGrandOrdersPending ? TEXT("孫堅は方針の決定待ち"):Waiting ? TEXT("孫堅は先鋒を崩す合図を待つ"):
