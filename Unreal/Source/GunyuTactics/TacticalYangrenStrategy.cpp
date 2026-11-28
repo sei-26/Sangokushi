@@ -1,5 +1,6 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "JourneyCampaignSupport.hpp"
 using namespace frontline;
 
 void ATacticalField::BuildYangrenStrategyPresentation()
@@ -7,6 +8,8 @@ void ATacticalField::BuildYangrenStrategyPresentation()
     const auto& J=State->Journey;auto& H=State->HUD;const auto& G=J.battleReview.grand;const auto& Y=G.yangren;
     const auto& Main=J.world.armies[5];const auto* First=J.intelligence[0].Find(3);const auto* Cavalry=J.intelligence[0].Find(8);
     const bool Waiting=Y.approach==YangrenApproach::Forest && !J.YangrenFirstChargeBroken();
+    if(HasBianshuiSupport(J) && TacticChain::Living(J.world,7))
+        H.VeteranStatus=J.world.armies[7].tacticReadyDay>J.world.day ? TEXT("鼓舞・準備中"):Waiting ? TEXT("先鋒戦を援護"):TEXT("孫堅隊を援護");
     const bool Arrived=J.SunJianAtRally();
     const bool Contact=J.intelligence[0].EnemyNear(J.world,Main.tile,1),Disordered=J.chain.disordered[5];
     H.bGrandOrdersPending=J.CanChooseYangrenApproach();
@@ -25,7 +28,7 @@ void ATacticalField::BuildYangrenStrategyPresentation()
     else if(H.bYangrenCounter)
     {
         H.MissionAdvice=TEXT("呂布の騎兵反撃！ 孫堅と辻を守れ");
-        H.GrandOrderStatus=TEXT("反撃隊を崩す ｜ 敵本陣の掃討は不要");
+        H.GrandOrderStatus=FString::Printf(TEXT("反撃隊を崩す ｜ あと%d指揮 ｜ 本陣の掃討は不要"),FMath::Max(0,J.TurnBudget()-J.turn+1));
         H.MissionFocusTile=Cavalry && Cavalry->current ? Cavalry->observed.tile:Main.tile;
     }
     else if(H.bGrandOrdersPending)

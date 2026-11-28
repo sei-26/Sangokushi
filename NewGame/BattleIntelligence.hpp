@@ -3,6 +3,7 @@
 
 namespace frontline
 {
+    struct ChainResult;
 	struct ArmyContact
 	{
 		int id = -1, seenDay = -1;
@@ -17,6 +18,8 @@ namespace frontline
 		std::vector<ArmyContact> contacts;
 		void Reset(const Campaign& world);
 		void Observe(const Campaign& world, int faction, bool revealAll = false);
+        void RecordTacticResult(const Campaign&,const ChainResult&);
+        void RecordAttackResult(const Campaign&,int target);
 		const ArmyContact* Find(int army) const;
 		bool EnemyNear(const Campaign& world, int tile, int radius) const;
 	};

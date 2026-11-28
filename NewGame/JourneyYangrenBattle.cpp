@@ -35,7 +35,7 @@ namespace frontline
         }
         const auto* seen=intelligence[0].Find(8);
         if(y.counterOn && !y.repelledOn && (!TacticChain::Living(world,8) ||
-            (seen && seen->current && seen->observed.morale<=25)))
+            (seen && seen->seenDay>=0 && seen->observed.morale<=25)))
         {
             y.repelledOn=turn;++world.revision;
             Report(U"呂布の親衛騎兵が退く。孫堅「よく踏ん張った！ 俺たちの旗は、まだ隣にあるぞ！」");

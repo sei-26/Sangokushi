@@ -1,7 +1,32 @@
 ﻿#include "BattleIntelligence.hpp"
 
+#include "TacticChain.hpp"
+
 namespace frontline
 {
+    void BattleIntelligence::RecordAttackResult(const Campaign& world,int target)
+    {
+        auto found=std::find_if(contacts.begin(),contacts.end(),[&](const ArmyContact& c){return c.id==target;});
+        if(found==contacts.end() || target<0 || target>=int(world.armies.size()) || !world.Hostile(world.player,found->observed.faction)) return;
+        const auto& a=world.armies[target];
+        found->observed.tile=found->observed.target=a.tile;found->observed.troops=a.troops;found->observed.morale=a.morale;
+        found->seenDay=world.day;found->current=found->current && visible[a.tile];
+    }
+    void BattleIntelligence::RecordTacticResult(const Campaign& world,const ChainResult& result)
+    {
+        if(result.prediction) return;
+        for(const auto& event:result.events) if(event.success && event.enemy>=0)
+            for(const auto& change:event.changes) if(change.army==event.enemy)
+            {
+                auto found=std::find_if(contacts.begin(),contacts.end(),[&](const ArmyContact& c){return c.id==change.army;});
+                if(found==contacts.end() || !world.Hostile(world.player,found->observed.faction)) continue;
+                found->observed.tile=found->observed.target=change.tile;found->observed.troops=change.troops;
+                found->observed.morale=change.morale;found->seenDay=world.day;
+                // The action result is known; ongoing sight is not granted.
+                // Observe() below decides whether the target is still current.
+                found->current=false;
+            }
+    }
 	void BattleIntelligence::Reset(const Campaign& world)
 	{
 		visible.fill(false);
@@ -81,7 +106,8 @@ namespace frontline
 			found->observed = snapshot;
 		}
 		// A visible empty former position invalidates the old location. Outside
-		// sight, neither movement, damage nor death refreshes a contact.
+		// sight, ordinary movement, damage and death do not refresh a contact.
+        // The separately recorded result of one's own actual tactic is retained.
 		contacts.erase(
 		    std::remove_if(contacts.begin(), contacts.end(),
 		                   [&](const ArmyContact& c) { return !c.current && visible[c.observed.tile]; }),

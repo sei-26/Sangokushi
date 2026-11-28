@@ -152,6 +152,7 @@ void ATacticalField::BuildPresentation()
     BuildTacticsPresentation();
     BuildEnemyPresentation();
     BuildMissionPresentation();
+    BuildBattlePhases();
     BuildOpeningOrder();
     BuildDutyProgress();
     BuildBattleChoices();

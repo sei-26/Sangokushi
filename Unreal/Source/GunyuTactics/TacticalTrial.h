@@ -202,6 +202,8 @@ public:
     bool UseDecisionBrief(const FTacticalPresentation::FDecisionBrief& Expected,bool bTakeover);
     bool DecisionBriefSmokeTest();
     bool PrepareDecisionBriefPreview(int Kind);
+    bool PrepareCampaignArcPreview(int Phase);
+    bool CampaignArcSmokeTest();
     bool BattleChoicesSmokeTest();
     bool UseBattleChoice(int Index,int ExpectedVersion);
     bool UseSupportChoice(int Index,int ExpectedVersion);
@@ -333,6 +335,7 @@ private:
     void RenderStandards();
     void BuildTerrain();
     void BuildMapScenery();
+    void BuildYangrenScenery(TacticalMap::FSurface& Surface);
     void BuildFortressBackdrop();
     void BuildVillageBackdrop();
     void BuildRiverPort();
@@ -368,6 +371,7 @@ private:
     bool SignalHasPendingMarch() const;
     void BuildMarchPresentation();
     void BuildMissionMarch();
+    void BuildBattlePhases();
     void BuildDutyProgress();
     bool BuildDutyTraffic();
     bool CanResumeDuty() const;
@@ -506,6 +510,7 @@ private:
     void BuildCommandInterface(TSharedRef<class SCanvas>);
     TSharedRef<class SWidget> DecisionBriefWidget();
     TSharedRef<class SWidget> AutoCommandWidget();
+    TSharedRef<class SWidget> BattlePhasesWidget();
     TSharedRef<class SWidget> BuildBattleChoicesInterface();
     TSharedRef<class SWidget> BuildGrandOrderInterface();
     TSharedRef<class SWidget> GrandAdvanceOverlay(bool bRelief=false);

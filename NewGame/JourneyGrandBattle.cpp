@@ -1,5 +1,6 @@
 #include "StrategistJourney.hpp"
 #include "JourneyEpisode.hpp"
+#include "JourneyCampaignSupport.hpp"
 #include <memory>
 
 namespace frontline
@@ -53,6 +54,7 @@ namespace frontline
             world.armies[GrandCommander].troops=4200*CombatSettings(difficulty).enemyPercent/100;
             world.armies[GrandCommander].stance=battle::Stance::Balanced;
         }
+        PrepareBianshuiSupport(*this);
         for(int army=5;army<GrandBattleArmyCount;++army)
             if(world.armies[army].faction==0) review.alliedStarted+=world.armies[army].troops;
     }
@@ -116,7 +118,14 @@ namespace frontline
                 { nearest=priority;target=contact.observed.tile;occupy=false; }
             }
             plan.target=target;
-            plan.next=JourneyAdvanceStep(*observed,plan.from,target,occupy);
+            if(army==7 && HasBianshuiSupport(*this)) { target=BianshuiSupportTarget(*this,*observed,occupy);plan.target=target; }
+            if(army==7 && HasYangrenStrategy() && plan.from==goal)
+                for(int tile:observed->MapNeighbors(plan.from))
+                    if(tile!=YangrenRally && TacticChain::Free(*observed,tile) && observed->tiles[tile].terrain!=Terrain::River &&
+                        observed->tiles[tile].terrain!=Terrain::Sea && observed->CityAt(tile)<0)
+                    { target=tile;plan.target=tile;occupy=true;break; }
+            plan.occupyTarget=occupy;
+            plan.next=JourneyAdvanceStep(*observed,plan.from,target,occupy,army==7 && HasYangrenStrategy() ? goal:-1);
             plans.push_back(plan);
             observed->armies[army].tile=plan.next;
         }

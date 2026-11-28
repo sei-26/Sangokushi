@@ -44,6 +44,7 @@ void ATacticalField::BuildMapScenery()
         }
     };
     const auto Map=J.Battlefield();
+    if(Map==JourneyMap::YangrenCounter) BuildYangrenScenery(Banks);
     if(Map==JourneyMap::GuangzongFronts)
     {
         // Rear camps sit beyond the two playable rims, leaving all three

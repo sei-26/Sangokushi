@@ -80,7 +80,7 @@ int main()
             else if(j.stage==JourneyStage::Preparation)
             {
                 if(j.world.cities[0].troops<4500) j.Reinforce();
-                s->beforeBattle=j;assert(j.Prepare(1,j.enemyPolicy));
+                s->beforeBattle=j;assert(j.Prepare(j.CanPrepare(1) ? 1:0,j.enemyPolicy));
                 for(int a=0;a<int(j.world.armies.size());++a)
                     for(int b=a+1;b<int(j.world.armies.size());++b)
                         assert(j.world.armies[a].troops<=0 || j.world.armies[b].troops<=0 || j.world.armies[a].tile!=j.world.armies[b].tile);

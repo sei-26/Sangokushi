@@ -1,6 +1,7 @@
 ﻿#include "StrategistJourney.hpp"
 #include "TacticBattlefield.hpp"
 #include "JourneyStrategicResponse.hpp"
+#include "JourneyCampaignSupport.hpp"
 #include <memory>
 
 namespace frontline
@@ -140,16 +141,7 @@ namespace frontline
         if(HasGrandBattle()) ApplyGrandEnemyRoles(*view,plans);
         if(HasGrandStrategy()) ApplyGuangzongFlankResponse(*view,chain,goal,plans);
         if(HasCoalitionBattle()) ApplyCoalitionEnemyRoles(*view,plans);
-        if(HasYangrenStrategy()) for(auto& plan:plans) if(plan.army==8)
-        {
-            if(plan.intent==JourneyEnemyIntent::Recover) continue;
-            if(!battleReview.grand.yangren.counterOn) { plan.next=plan.from;plan.intent=JourneyEnemyIntent::Reserve;plan.role=JourneyEnemyRole::Reserve; }
-            else
-            {
-                const auto& main=view->armies[5];plan.target=main.troops>0 ? main.tile:YangrenRally;
-                plan.next=JourneyAdvanceStep(*view,plan.from,plan.target,false);plan.intent=JourneyEnemyIntent::Counterattack;
-            }
-        }
+        if(HasYangrenStrategy()) ApplyYangrenCounterResponse(*view,chain,battleReview.grand.yangren.counterOn>0,plans);
         return plans;
     }
     std::vector<JourneyEnemyPlan> StrategistJourney::PlanEnemyTurn() const
@@ -159,17 +151,7 @@ namespace frontline
         if(HasGrandBattle()) ApplyGrandEnemyRoles(*observed,plans);
         if(HasGrandStrategy()) ApplyGuangzongFlankResponse(*observed,chain,goal,plans);
         if(HasCoalitionBattle()) ApplyCoalitionEnemyRoles(*observed,plans);
-        if(HasYangrenStrategy()) for(auto& plan:plans) if(plan.army==8)
-        {
-            if(plan.intent==JourneyEnemyIntent::Recover) continue;
-            if(!battleReview.grand.yangren.counterOn) { plan.next=plan.from;plan.intent=JourneyEnemyIntent::Reserve; }
-            else
-            {
-                const auto& main=observed->armies[5];plan.target=main.troops>0 ? main.tile:YangrenRally;
-                plan.next=JourneyAdvanceStep(*observed,plan.from,plan.target,false);
-                plan.intent=JourneyEnemyIntent::Counterattack;
-            }
-        }
+        if(HasYangrenStrategy()) ApplyYangrenCounterResponse(*observed,chain,battleReview.grand.yangren.counterOn>0,plans);
         auto allies=PlanGrandAllies();
         plans.insert(plans.end(),allies.begin(),allies.end());
         return plans;
@@ -197,6 +179,7 @@ namespace frontline
                    world.ActivateTactic(AlliedArmy,true))
                 { Report(U"味方本隊が鼓舞を発動。太鼓に応え、周囲の兵が顔を上げた。");break; }
         QueueGuangzongVeteranSupport(*this);
+        UpdateBianshuiSupport(*this);
         RefreshIntelligence();
         if(flankMoved)
             if(const auto* seen=intelligence[0].Find(4);seen && seen->current)
@@ -256,6 +239,8 @@ namespace frontline
         {
             if(HasGuangzongVeterans(*this) && event.general==world.armies[7].general && event.tactic==Tactic::Rally)
                 Report(U"広宗の義兵が「鼓舞」を発動。兵たち「今度は俺たちが支える！ 」"+world.generals[GuangzongVeteranOfficer(*this)].name+U"隊の近くへ、あの日救った旗が並んだ。");
+            if(HasBianshuiSupport(*this) && event.general==world.armies[7].general && event.tactic==Tactic::Rally)
+                Report(U"汴水の援護隊が「鼓舞」を発動。援護隊「今度はこちらが旗を支えます！」あの橋を帰った兵が、戦線へ合図を送った。");
             const auto* enemy=intelligence[0].Find(3);
             if(event.general==3 && event.tactic==Tactic::Rally && enemy && enemy->current)
                 Report(U"張梁が「鼓舞」を発動。近くの黄巾兵の士気が上がった。");

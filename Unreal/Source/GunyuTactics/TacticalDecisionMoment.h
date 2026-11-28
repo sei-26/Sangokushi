@@ -7,7 +7,7 @@ namespace frontline { class StrategistJourney; }
 namespace gunyudecision
 {
     enum class EKind { None, EscortBlocked, PortOpening, BeaconLost, GuangzongSplit, SunJianBlocked, DepotIntercept,
-        GrandOpening,GrandRelief,GrandRally,GrandCounter,CoalitionReturned,GuangzongFlank };
+        GrandOpening,GrandRelief,GrandRally,GrandCounter,CoalitionReturned,GuangzongFlank,MainForceWorn };
 
     struct FMoment
     {
@@ -23,6 +23,7 @@ namespace gunyudecision
         bool bBattle=false;
         int VisibleFlankTile=-1;
         bool bFlankThreat=false;
+        int MainForce=-1,MainTile=-1;
     };
 
     bool CanSeePortOpening(const frontline::StrategistJourney&);

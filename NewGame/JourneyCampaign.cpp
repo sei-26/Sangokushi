@@ -113,7 +113,9 @@ namespace frontline
         retryRelief.reset();
         retryDefense.reset();
         world.day+=7; // Transition without a free resource tick.
-        Report(std::u32string(LuoyangPlanName(plan))+U"。孫堅と別れ、受け持つ道へ向かった。");
+        const bool supplied=MusterCampaignSupport();
+        Report(std::u32string(LuoyangPlanName(plan))+U"。孫堅と別れ、受け持つ道へ向かった。"+
+            (supplied ? U" 連合の兵站から、基本の出陣に必要な兵と糧を受け取った。":U""));
         return true;
     }
     std::u32string StrategistJourney::ObjectiveBrief() const

@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+初陣から陽人の16経路の実連戦・保存は `tests/JourneyCampaignArcTests.cpp`。援護隊と反撃騎兵は `JourneyCampaignSupport.cpp`、森の護衛は `JourneyYangrenEscort.cpp`、本隊の通り道は `JourneyYangrenYield.cpp`。実攻撃の確認記録は `BattleIntelligence.cpp`。三段階表示は `TacticalBattlePhases.cpp` / `TacticalBattlePhasesInterface.cpp`、陽人の盤外陣営は `TacticalYangrenScenery.cpp`、Unrealの検証は `TacticalCampaignArcQA.cpp`。保存版26を維持する。[担当と仕様](CAMPAIGN_ARC_UPGRADE.md)。
+
 節目の比較と引取／再開は `TacticalDecisionBrief.cpp`、画面は `TacticalDecisionBriefInterface.cpp`。`TacticalDecisionBriefQA.cpp` は実際の転進と汴水の勝利から検証する。短い戦後に実際の救援者を選ぶのは `TacticalEpisodePresentation.cpp`、その台詞は `NewGame/JourneyCoalitionDrama.cpp`。[状態と保存の境界](DECISION_AND_AFTERMATH_FLOW.md)。
 
 広宗→汴水の8通りの進行は `tests/JourneyWarFlowTests.cpp`。義兵の通常鼓舞は `JourneyStrategicResponse.cpp`、帰還隊と主力の退避先競合は `JourneyCoalitionYield.cpp`。捕捉後の任意停止は `TacticalDecisionMoment.cpp`、実発動への人物の反応は `TacticalMissionResponse.cpp`、広宗の盤外陣営は `TacticalMapScenery.cpp`。保存版26を維持する。[詳細](WAR_FLOW_AND_EARNED_SUPPORT.md)。

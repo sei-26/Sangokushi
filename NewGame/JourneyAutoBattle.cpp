@@ -4,6 +4,8 @@ namespace frontline
     void CoordinateJourneyAutoMovement(const StrategistJourney&,JourneyAutoPlan&);
     void CoordinateJourneyAutoEngagement(const StrategistJourney&,JourneyAutoPlan&,const std::array<int,3>&);
     std::vector<ChainOrder> PlanJourneyAutoTactics(const StrategistJourney&,const std::array<bool,3>&);
+    int ReserveYangrenEscort(const StrategistJourney&,std::array<int,3>&);
+    void QueueYangrenEscort(const StrategistJourney&,JourneyAutoPlan&,int);
     JourneyAutoPlan PlanJourneyAutoBattle(const StrategistJourney& j)
     {
         JourneyAutoPlan plan;
@@ -38,7 +40,7 @@ namespace frontline
         const bool rescuing=relief && !j.battleReview.grand.coalition.rescuedOn;
         if(rescuing) Assign(Campaign::At(9,8));
         else if(relief) { Assign(j.goal);Assign(Campaign::At(8,6));Assign(Campaign::At(9,10)); }
-        else if(forestStage) { Assign(Campaign::At(9,6));Assign(Campaign::At(9,8));Assign(Campaign::At(9,7)); }
+        else if(forestStage) { Assign(Campaign::At(9,6));Assign(Campaign::At(9,8)); }
         else if(j.Definition().kind==JourneyObjective::HoldPositions)
         { Assign(j.goal);Assign(j.Definition().secondGoal); }
         else if(capture)
@@ -52,10 +54,12 @@ namespace frontline
                 Assign(GuangzongRoad);
         }
         else if(j.depotInterception) Assign(intercept);
+        const int escort=ReserveYangrenEscort(j,duties);
         std::array<bool,3> defending{};
         for(int a=0;a<3;++a)
         {
             if(!TacticChain::Living(w,a)) continue;
+            if(a==escort) { QueueYangrenEscort(j,plan,a);continue; }
             const int at=w.armies[a].tile;
             int target=-1,dist=100000;
             for(const auto& c:j.intelligence[0].contacts)
@@ -121,6 +125,8 @@ namespace frontline
         }
         CoordinateJourneyAutoEngagement(j,plan,duties);
         plan.tactics=PlanJourneyAutoTactics(j,defending);
+        for(const auto& order:plan.tactics) if(defending[order.army])
+            plan.reasons[order.army]=U"旗を離れず戦法で支える。今の固守と引き換えに、敵を崩す！";
         CoordinateJourneyAutoMovement(j,plan);
         if(forestStage)
             for(const auto& enemy:j.ReadEnemyPlans()) if(enemy.army==3 && enemy.next!=enemy.from)

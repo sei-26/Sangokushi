@@ -76,7 +76,7 @@ namespace frontline
             if(orders.size()==3) return;
             for(int a=0;a<3;++a)
             {
-                if(used[a] || defending[a] || j.chain.spent[a] || units[a].troops<150) continue;
+                if(used[a] || (defending[a] && j.Definition().kind==JourneyObjective::HoldPositions) || j.chain.spent[a] || units[a].troops<150) continue;
                 for(auto tactic:loadouts[a])
                 {
                     const auto& definition=TacticChain::Definition(tactic);
@@ -91,6 +91,10 @@ namespace frontline
                         const auto prediction=j.Preview(orders);
                         if(prediction.completed==int(orders.size()))
                         {
+                            bool leavesFlag=false;
+                            for(const auto& event:prediction.events) for(const auto& change:event.changes)
+                                if(change.army>=0 && change.army<3 && defending[change.army] && change.tile!=w.armies[change.army].tile) leavesFlag=true;
+                            if(leavesFlag) { orders.pop_back();continue; }
                             const int value=PlanValue(j,prediction),cost=moraleCost+definition.moraleCost;
                             if(value>bestValue || (value==bestValue && value>0 &&
                                (cost<bestCost || (cost==bestCost && orders.size()<best.size()))))

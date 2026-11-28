@@ -266,6 +266,8 @@ static void VerifyCampaignSetbacks()
     j.world.cities[0].food=0;
     StayInCamp();
     assert(!j.SunJianTrust() && !j.CanChooseLuoyangPlan(LuoyangPlan::WesternDepot) && j.ChooseLuoyangPlan(LuoyangPlan::SouthGate));
+    assert(j.CanPrepare(0) && !j.CanAcceptCampaignSetback() && j.world.cities[0].gold==0);
+    j.world.cities[0].food=0; // Spend the new chapter's basic aid before testing an unfought result.
     StayInCamp();
     assert(j.stage==JourneyStage::Complete && !j.CanContinue() && !j.CanAcceptCampaignSetback());
 }

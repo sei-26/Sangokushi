@@ -43,6 +43,15 @@ void ATacticalField::BuildEnemyPresentation()
             Read.Intent=TEXT("中央への集中を見て、北へ転進する見込み");
             Read.Counter=TEXT("中央へ二隊以上が見え、北が手薄。北へ一隊を残すか、転進する別隊を止めよう。混乱中や接敵中は回り込めない。");
         }
+        if(J.HasYangrenStrategy() && Plan.army==8 && Plan.intent==frontline::JourneyEnemyIntent::Counterattack)
+        {
+            if(Plan.targetArmy>=0 && Plan.targetArmy<3)
+            {
+                Read.Intent=JourneyText(J.world.generals[J.world.armies[Plan.targetArmy].general].name)+TEXT("の孤立を狙う見込み");
+                Read.Counter=TEXT("味方の隣へ戻すか、森で騎兵を受ける。強い一隊を離して置くだけでは孫堅を守れない。");
+            }
+            else { Read.Intent=TEXT("孫堅の旗へ反撃する見込み");Read.Counter=TEXT("本隊のそばで支え合い、騎兵を混乱か戦意低下へ。孤立した隊へ狙いを変えることもある。"); }
+        }
         Read.bSelected = Plan.army == State->Target;
         if (Read.bSelected)
         {

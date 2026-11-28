@@ -363,6 +363,7 @@ namespace frontline
 			Report(event.reason);
 		if (lastChain.events.empty())
 			message = U"担当・戦法・対象を予約してから発動する。最大３手。";
+        intelligence[0].RecordTacticResult(world,lastChain);
 		RefreshIntelligence();
 		Evaluate();
 		return lastChain;
@@ -477,7 +478,9 @@ namespace frontline
             else if(beginYangren)
             {
                 goal=Definition().goal;
-                Report(U"陽人の山麓へ。南から進む孫堅と合流し、呂布の騎兵を峠で食い止める。");
+                const bool supplied=MusterCampaignSupport();
+                Report(std::u32string(U"陽人の山麓へ。南から進む孫堅と合流し、呂布の騎兵を峠で食い止める。")+
+                    (supplied ? U" 孫堅軍の兵站役から、基本の出陣に必要な兵と糧が届いた。":U""));
             }
             else Report(campaignFlow ? U"戦役が次の局面へ進む。前戦の生存兵・糧・人物の信頼を持って、新しい役目へ。":U"前の戦果を受けて、新たな退路の確保を任された。残った兵・兵糧・信頼で次の軍議へ。");
 		}

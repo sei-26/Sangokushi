@@ -8,6 +8,7 @@ using namespace frontline;
 void ATacticalField::IssueJourney(ETacticalCommand Command)
 {
     auto& J = State->Journey;
+    const auto PreviousStage=J.stage;const int PreviousMission=J.mission;
     switch (Command)
     {
     case ETacticalCommand::JoinMainForce:
@@ -87,7 +88,12 @@ void ATacticalField::IssueJourney(ETacticalCommand Command)
         Refresh(); return;
     default: return;
     }
+    const bool AffordableDefault=J.stage==JourneyStage::Preparation &&
+        (PreviousStage!=JourneyStage::Preparation || PreviousMission!=J.mission) &&
+        State->PreparationChoice==1 && !J.CanPrepare(1) && J.CanPrepare(0);
+    if(AffordableDefault) State->PreparationChoice=0;
     State->Report = JourneyText(J.message);
+    if(AffordableDefault) State->Report+=TEXT(" 基本の出陣を選択した。予備糧付きの策は物資が不足しているが、このまま出陣できる。");
     Refresh();
     if(Command==ETacticalCommand::StoryReplyPreserve || Command==ETacticalCommand::StoryReplyCoordinate ||
         Command==ETacticalCommand::LuoyangGate || Command==ETacticalCommand::LuoyangDepot) CheckpointJourney(true);

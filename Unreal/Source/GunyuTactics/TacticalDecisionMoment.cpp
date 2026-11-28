@@ -23,6 +23,11 @@ namespace gunyudecision
         FSnapshot R;
         R.bBattle=J.stage==JourneyStage::Battle;
         if(!R.bBattle || !J.campaignFlow) return R;
+        if(J.grandCampaign)
+        {
+            R.MainForce=0;
+            for(int A=0;A<3;++A) { R.MainForce+=J.world.armies[A].troops;if(J.world.armies[A].troops>0) R.MainTile=J.world.armies[A].tile; }
+        }
         const auto& Sight=J.intelligence[0];
         // Modern battles have their own turning points. Do not surface the old
         // small-battle evacuation timer as a choice in the new Guangzong battle.
@@ -120,6 +125,8 @@ namespace gunyudecision
     FMoment Compare(const FSnapshot& Before,const FSnapshot& After)
     {
         if(!Before.bBattle || !After.bBattle) return {};
+        if(Before.MainForce>=1800 && After.MainForce>0 && After.MainForce<1800)
+            return {EKind::MainForceWorn,After.MainTile,TEXT("主力が消耗。戦いは続けられる。本隊の援護で目標を急ぐか、指揮を引き取り撤退を選ぶか。")};
         const bool FlankMoved=Before.VisibleFlankTile>=0 && After.VisibleFlankTile>=0 && Before.VisibleFlankTile!=After.VisibleFlankTile;
         if(After.bFlankThreat && ((FlankMoved && (Before.VisibleFlankTile==frontline::GuangzongReserve || !Before.bFlankThreat)) || Before.VisibleFlankTile<0))
             return {EKind::GuangzongFlank,After.VisibleFlankTile,

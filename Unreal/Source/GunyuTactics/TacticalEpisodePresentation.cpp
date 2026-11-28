@@ -1,6 +1,7 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "JourneyEpisode.hpp"
+#include "JourneyCampaignSupport.hpp"
 void ATacticalField::BuildEpisodePresentation()
 {
     const auto& J=State->Journey;
@@ -24,6 +25,7 @@ void ATacticalField::BuildEpisodePresentation()
         int Preferred=-1;
         if(J.HasCoalitionBattle() && J.won && J.battleReview.grand.coalition.rescuedOn && J.battleReview.grand.coalition.reliefReturned>0)
             Preferred=J.battleReview.grand.coalition.rescuedBy;
+        if(frontline::HasBianshuiSupport(J) && J.won && frontline::TacticChain::Living(J.world,7)) Preferred=frontline::BianshuiReliefOfficer(J);
         const FDialoguePresentation* Personal=nullptr;
         for(const auto& Line:Journey.Episode.Lines) if(Line.Speaker==Preferred && Preferred>=0) { Personal=&Line;break; }
         int Voices=0;FDialoguePresentation Hero;bool HasHero=false;

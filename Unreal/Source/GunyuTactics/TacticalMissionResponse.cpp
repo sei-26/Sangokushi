@@ -1,5 +1,6 @@
 ﻿#include "TacticalMissionResponse.h"
 #include "TacticalMissionSignals.h"
+#include "JourneyMission.hpp"
 namespace gunyumission
 {
     gunyuresponse::FRead Read(const FBattleBeat* B,gunyuresponse::FRead RetryDefense)
@@ -19,6 +20,15 @@ namespace gunyumission
            Z.VeteranReadyDay>A.VeteranReadyDay && Living(7) && Living(Z.VeteranOfficer))
         {
             R.Actor=Z.VeteranOfficer;R.Speaker=B->After[R.Actor].Name;
+            if(A.VeteranOrigin==frontline::CoalitionMission && Z.VeteranOrigin==frontline::CoalitionMission)
+            {
+                R.Caption=TEXT("汴水の旗が応える ／ 援護隊の鼓舞");
+                const TCHAR* Replies[3]={TEXT("あの橋を一緒に帰った兵だ。軍師、今度は彼らの合図が戦線を支えてくれている。"),
+                    TEXT("汴水の旗が応えた。軍師、あの帰路を開いた采配が、ここでも生きている。"),
+                    TEXT("あの橋の連中だ！ 軍師、今度は俺たちが励まされちまったな！")};
+                R.Line=Replies[R.Actor];R.Reply=TEXT("援護隊「ここは俺たちも支える！」");
+                R.Sound=gunyuresponse::ESound::Support;R.Weight=1;return R;
+            }
             R.Caption=TEXT("広宗の旗が応える ／ 義兵の鼓舞");
             const TCHAR* Lines[3]={TEXT("あの時の旗だ。軍師、今は私たちを支えてくれている。"),
                 TEXT("あの北の旗が、我らを支えている。軍師、お前の一手が返ってきたぞ。"),

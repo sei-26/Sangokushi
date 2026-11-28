@@ -109,6 +109,7 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
       + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,4,0)[Command(ETacticalCommand::Move,[] { return TEXT("ここへ進め！"); })]
       + SHorizontalBox::Slot().FillWidth(1)[Command(ETacticalCommand::Hold,[] { return TEXT("ここを守れ！"); })]]];
     auto Content=SNew(SVerticalBox);
+    Content->AddSlot().AutoHeight().Padding(0,0,0,7)[BattlePhasesWidget()];
     Content->AddSlot().AutoHeight().Padding(0,0,0,6)
       [SNew(SBox).Visibility_Lambda([this] { return !ShowOpeningOrder() && !Field->Presentation().MissionAdvice.IsEmpty() && !Field->Presentation().Decision.bVisible ? EVisibility::Visible:EVisibility::Collapsed; })
        .ToolTipText_Lambda([this] { const auto& H=Field->Presentation();return FText::FromString(H.MissionDetail+TEXT("\n")+H.GrandOrderStatus); })

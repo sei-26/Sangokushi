@@ -140,6 +140,8 @@ namespace frontline
         if(!chain.Strike(world,intelligence[0],army,enemy,message,campaignFlow)) return false;
         if(battleReview.yangren.tracked) RecordYangrenAction(army,enemy,before,ReadYangrenEnemies(),false);
         if(IsPortAssault()) RecordPortClearance(army,enemy,portBefore,PortBlockers());
+        intelligence[0].RecordAttackResult(world,enemy);
+        if(HasYangrenStrategy() && battleReview.grand.yangren.counterOn) CheckYangrenCounter();
         return true;
     }
     void StrategistJourney::AdvanceSunJian()
@@ -295,9 +297,11 @@ namespace frontline
 			return;
         if(IsPortAssault()) ExpirePortOpening();
         if(mission==YellowTurbanMission && battleReview.guangzong.tracked) CheckGuangzong();
-		if (world.armies[0].troops + world.armies[1].troops + world.armies[2].troops < 1800)
+        const int mainForce=world.armies[0].troops+world.armies[1].troops+world.armies[2].troops;
+		if (mainForce<=0 || (mainForce<1800 && !(campaignFlow && grandCampaign)))
 		{
-			Finish(false, U"主力の兵が1,800を下回った。任務を中止して撤退した。");
+			Finish(false,mainForce<=0 ? U"主力の旗がすべて崩れ、指揮を続けられなくなった。戻れた兵と物資を記録し、次の局面へ向かう。":
+                U"主力の兵が1,800を下回った。任務を中止して撤退した。");
 			return;
 		}
 		const auto kind = Definition().kind;

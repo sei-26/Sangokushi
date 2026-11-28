@@ -183,7 +183,7 @@ struct FBeaconDefensePresentation
 };
 struct FMissionProgress
 {
-    int VeteranOfficer=-1,VeteranReadyDay=0;
+    int VeteranOfficer=-1,VeteranReadyDay=0,VeteranOrigin=-1;
     FGrandProgress Grand;
     int Convoy=-1,Total=0,Held=-1,Required=0;
     int ConvoyNext=-1,DirectedMovers=0;
@@ -256,6 +256,8 @@ struct FTacticalPresentation
         bool bVisible=false,bCanIssue=false;
     } MissionMarch;
     bool bDecisionPaused=false;
+    TArray<FString> BattlePhases;
+    int BattlePhase=0;
     struct FDecisionBrief
     {
         bool bVisible=false;

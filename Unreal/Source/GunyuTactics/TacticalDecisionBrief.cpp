@@ -16,6 +16,10 @@ void ATacticalField::BuildDecisionBrief()
     using K=gunyudecision::EKind;
     switch(Moment.Kind)
     {
+    case K::MainForceWorn:
+        P.Title=TEXT("兵を帰すか、勝機を追うか");
+        P.KeepPlan=TEXT("続行：目標の確保を続ける。味方本隊の旗を頼ろう。");
+        P.Takeover=TEXT("介入：隊を立て直すか、撤退を選ぶ。失った兵は戻らない。");break;
     case K::GuangzongFlank:
         P.Title=TEXT("別隊が北を狙っている");
         P.Context=TEXT("中央へ集中した隙を、黄巾の南翼が回り込む。北を支えるか、先に中央を崩すか。");
@@ -37,6 +41,7 @@ void ATacticalField::BuildDecisionBrief()
         P.Takeover=TEXT("介入：本隊を支え、残す戦法と本陣へ向ける戦力を決める。");break;
     case K::GrandCounter:
         P.Title=TEXT("敵の反撃をどう受ける？");
+        if(J.HasYangrenStrategy()) P.Context+=FString::Printf(TEXT("\n反撃の発生後は、最低%d回の更新で応戦できる。"),YangrenResponseCycles);
         P.KeepPlan=TEXT("続行：武将たちが反撃に対応。追撃と損耗に注意。");
         P.Takeover=TEXT("介入：森で受ける、隊を引く、戦法で足を止める。");break;
     case K::CoalitionReturned:

@@ -6,8 +6,13 @@ namespace frontline
 {
     int StrategistJourney::TurnBudget() const
     {
-        return (IsRescue() ? 10:Definition().limit)+CombatSettings(difficulty).extraCycles+
+        const int base=(IsRescue() ? 10:Definition().limit)+CombatSettings(difficulty).extraCycles+
             (campaignFlow && mission==1 && history[0].rescued ? 2:0)+(PlansGrandBattle() ? 8:0)+(HasGrandStrategy() ? 6:0);
+        const int counter=battleReview.grand.yangren.counterOn;
+        // Reaching the rendezvous still has its original deadline. Once the
+        // cavalry is actually released, allow a complete response window.
+        // An impossible/corrupt late release cannot extend save validation.
+        return HasYangrenStrategy() && counter>0 && counter<=base ? std::max(base,counter+YangrenResponseCycles):base;
     }
 	JourneySupplies StrategistJourney::PreparationCosts(int choice) const
 	{
