@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-11-29：`JourneyCouncil.*` が三人の提案・初期配置・追撃隊の再登場、`JourneyReserveWork.*` が視界を増やさない温存役の予測、`JourneyLuoyangGate.*` が確認済みの入城と有料の露払いを担当する。UEの `TacticalCampaignCouncil*` が軍議、`TacticalPlaytest*` が任意のローカル試遊記録。保存27。[仕様と互換](PACING_DECISIONS_AND_PLAYTEST.md)。
+
 危機から対象・本隊・旗を見る入口は `TacticalCommandFocus.cpp` と `TacticalCommandFocusInterface.cpp`。通常の戦法欄の省スペース表示は `TacticalManualTactics.cpp`。実際の洛陽入城列は `NewGame/JourneyLuoyangGate.cpp`、開門後の敵後衛は `StrategistJourneyAI.cpp`、軍勢の後続列と門扉は `TacticalFollowingRanks.cpp`。`TacticalCommandFocusQA.cpp` は操作・捕捉・実進行の検証。 [仕様と新旧保存の区別](COMMAND_AND_LUOYANG_UPGRADE.md)。
 
 初陣から陽人の16経路の実連戦・保存は `tests/JourneyCampaignArcTests.cpp`。援護隊と反撃騎兵は `JourneyCampaignSupport.cpp`、森の護衛は `JourneyYangrenEscort.cpp`、本隊の通り道は `JourneyYangrenYield.cpp`。実攻撃の確認記録は `BattleIntelligence.cpp`。三段階表示は `TacticalBattlePhases.cpp` / `TacticalBattlePhasesInterface.cpp`、陽人の盤外陣営は `TacticalYangrenScenery.cpp`、Unrealの検証は `TacticalCampaignArcQA.cpp`。保存版26を維持する。[担当と仕様](CAMPAIGN_ARC_UPGRADE.md)。

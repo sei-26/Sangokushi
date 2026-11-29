@@ -1,4 +1,5 @@
 #include "JourneyEpisode.hpp"
+#include "JourneyCouncil.hpp"
 #include "JourneyCampaign.hpp"
 #include "StrategistJourney.hpp"
 
@@ -109,6 +110,33 @@ namespace frontline
                 west ? U"荷駄には届かなかった。次は焦って陣へ入る前に、守備を引き離す隊を置こう。":
                 U"門への合図は出せなかった。次は守備を引き受ける隊と、旗を立てる隊の進路を分けよう。",
                 U"主人公は、出陣前の軍議に戻る。"}};
+        const auto& decision=j.battleReview.campaign;
+        const int voice=decision.aim==CouncilAim::Rescue ? 0:decision.aim==CouncilAim::Regroup ? 1:decision.aim==CouncilAim::Pursuit ? 2:-1;
+        if(voice>=0 && j.stage==JourneyStage::Preparation)
+        {
+            const char32_t* lines[]={U"私の案を選んでくれたんだね。孫堅殿のそばから出る。前へ行く二人が戻る時にも、道を残しておこう。",
+                U"門前は私が先に見る。軍師、私の案を採ったからといって、追撃の目まで閉じることはない。張飛にも別の役目を渡せ。",
+                U"よし、俺が先回りだ！ 軍師、逃げ道を塞いだらお前の合図を待つ。……今度は、ちゃんと待つからな！"};
+            e.lines.insert(e.lines.begin()+1,{voice,lines[voice],U"軍議で採った案が、その武将の出陣位置と役目になった。"});
+            for(auto& line:e.lines) if(line.speaker==3) line.text=voice==0 ?
+                U"兵を通す道を先にする。張飛、敵が退いたら知らせてくれ。関羽、門を頼む。追わない今にも、二人の目が要る。":voice==1 ?
+                U"まず門前で陣を整える。劉備殿は本隊へ、張飛は追う敵を見ていてくれ。関羽の旗を、二人の働きで支える。":
+                U"荷駄を追う。だが張飛一人へ預けない。関羽は護衛を引き受け、劉備殿には帰る道を見ていてほしい。";
+        }
+        if(j.won && j.stage==JourneyStage::Debrief)
+        {
+            if(voice>=0)
+            {
+                const char32_t* replies[]={U"君が兵を先にした理由を、皆が歩いて見せてくれたね。あの軍議の続きを、今日はこの門で話せる。",
+                    U"足場を整えてから進む。その案を最後まで通したな。張飛も、ただ待っていたわけではない。皆の役目があった。",
+                    U"荷駄を止めたぞ！ 俺の案に乗った以上、帰りも任せろよ、軍師。米を待ってる連中の顔まで見に行こうぜ！"};
+                e.lines.insert(e.lines.begin()+1,{voice,replies[voice],U"軍議の意見が、実際の戦果を経て言葉になる。"});
+            }
+            if(decision.guidedSteps>0 && decision.escortBy>=0 && decision.escortBy<3)
+                e.lines.insert(e.lines.begin()+1,{decision.escortBy,U"最後に残した一隊にも、役目があった。軍師、本隊が通るまで前を見ていたぞ。",U"実際に露払いをした武将が、戻った本隊を迎える。"});
+            if(decision.fastEntryOn) for(auto& line:e.lines) if(line.speaker==3)
+                line.text=U"門の旗も、道の先も、皆が確かめてくれた。もう待たせる理由はなかった。皆で、この門をくぐろう。";
+        }
         return e;
     }
     JourneyEpisode BuildCoalitionEpisode(const StrategistJourney& j)

@@ -82,6 +82,7 @@ void ATacticalField::BuildPresentation()
     HUD.NextLabel = HUD.bBattle ? (State->bConfirmEndTurn ? TEXT("予約を破棄して進める") : TEXT("次の指揮へ  /  Space"))
         : J.stage == JourneyStage::Debrief && J.won ? TEXT("戦果を引き継いで次へ") : TEXT("設定した任務から再開");
     BuildJourneyPresentation();
+    BuildCampaignCouncil();
     if (!HUD.bBattle)
     {
         HUD.Title = TEXT("群雄戦線  /  ") + JourneyText(J.MissionName());

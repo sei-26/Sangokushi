@@ -7,4 +7,8 @@ namespace frontline
     void PrepareLuoyangColumn(StrategistJourney&);
     void AdvanceLuoyangColumn(StrategistJourney&);
     int CheckLuoyangColumn(StrategistJourney&);
+    struct LuoyangEntryRead { std::vector<int> route;bool safe=false; };
+    LuoyangEntryRead ReadLuoyangEntry(const StrategistJourney&);
+    bool CanGuideColumn(const StrategistJourney&,int officer);
+    bool GuideColumn(StrategistJourney&,int officer);
 }

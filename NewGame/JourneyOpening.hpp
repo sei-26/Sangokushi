@@ -37,6 +37,13 @@ namespace frontline
     };
     struct JourneyBattleReview
     {
+        enum class CouncilAim { None, Rescue, Regroup, Pursuit };
+        struct CampaignDecision
+        {
+            CouncilAim aim=CouncilAim::None;
+            bool columnPacing=false,commanderEscaped=false;
+            int gateOpenedOn=0,fastEntryOn=0,escortBy=-1,escortOn=0,columnMovedOn=0,guidedSteps=0;
+        } campaign;
         JourneyGrandBattle grand;
         JourneyResolution resolution=JourneyResolution::None;
         int endedAt=0,enemyStops=0,trafficStops=0,tacticAttempts=0,tacticSteps=0,longestChain=0;

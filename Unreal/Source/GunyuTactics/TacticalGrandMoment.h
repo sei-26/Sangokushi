@@ -4,6 +4,7 @@ struct FGrandProgress
 {
     bool bActive=false,bBattle=false,bWon=false,bRetreat=false;
     int Mission=-1,Goal=-1,Opened=0,Rallied=0,Relieved=0,Rescued=0,Returned=0,Counter=0,Repelled=0;
+    int FastEntry=0;
 };
 enum class EGrandMoment : uint8 { None, Breach, Rally, Relief, Return, Counter, Repelled, Victory };
 struct FGrandMoment

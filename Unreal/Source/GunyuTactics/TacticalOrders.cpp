@@ -173,6 +173,7 @@ void ATacticalField::Issue(ETacticalCommand Command)
 {
     auto& J = State->Journey;
     if (!CanIssue(Command)) return;
+    MarkPlaytest(TEXT("command_")+FString::FromInt(int(Command)));
     if(Command==ETacticalCommand::AutoBattle)
     {
         if(State->bAutoBattle) StopAutoBattle();

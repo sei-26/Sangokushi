@@ -1,4 +1,5 @@
 ﻿#include "JourneyAutoBattle.hpp"
+#include "JourneyLuoyangGate.hpp"
 namespace frontline
 {
     void CoordinateJourneyAutoMovement(const StrategistJourney&,JourneyAutoPlan&);
@@ -48,6 +49,7 @@ namespace frontline
             if(j.HasGrandStrategy() && j.battleReview.grand.approach==GrandApproach::RelieveLeft &&
                 !j.battleReview.grand.relievedOn && TacticChain::Living(w,6)) Assign(GrandNorthPass);
             Assign(j.goal);
+            if(HasLuoyangColumn(j) && j.world.tiles[j.goal].owner==0) Assign(Campaign::At(13,5));
             const auto& guangzong=j.battleReview.guangzong;
             if(j.mission==YellowTurbanMission && guangzong.tracked && guangzong.roadOfficer<0 &&
                 (!guangzong.alarmTurn || j.GuangzongCommandsLeft()>0))

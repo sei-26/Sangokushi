@@ -31,6 +31,9 @@ void ATacticalController::BuildSaveInterface(TSharedRef<SCanvas> Canvas)
          + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,12,0)[Button([this] { return bPendingLoad ? TEXT("選んだ記録から再開する") : TEXT("選んだ記録に上書き保存する"); },[this] { ConfirmSaveAction(); },[] { return true; })]
          + SHorizontalBox::Slot().FillWidth(1)[Button([] { return TEXT("戻る"); },[this] { PendingSaveSlot=-1;SaveStatus=TEXT("記録を選んでください。"); },[] { return true; })]];
     Content->AddSlot().AutoHeight().Padding(0,8)[Label([] { return TEXT("閲覧中と再開直後は一時停止。演出中は記録できません。旧作品のセーブとは別に保存します。"); },13)];
+    Content->AddSlot().AutoHeight().Padding(0,6)[SNew(SHorizontalBox)
+      + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] { return TEXT("10分の試遊記録／F8"); },[this] { Field->TogglePlaytest(); })]
+      + SHorizontalBox::Slot().FillWidth(1)[Label([this] { return Field->PlaytestStatus(); },12,Gold)]];
     auto Shade=SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0,0,0,.72f))
         .Visibility_Lambda([this] { return bSaveMenuOpen ? EVisibility::Visible : EVisibility::Collapsed; });
     auto Panel=SNew(STacticalChrome).Padding(24).Accent(FLinearColor(.56f,.42f,.18f))

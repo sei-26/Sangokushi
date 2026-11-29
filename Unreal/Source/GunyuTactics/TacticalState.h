@@ -9,6 +9,7 @@
 #include "JourneySupportActions.hpp"
 #include "TacticalMissionResponse.h"
 #include "TacticalMissionSignals.h"
+#include "TacticalPlaytestRecord.h"
 #include "TacticalDecisionMoment.h"
 #include <memory>
 
@@ -20,6 +21,8 @@ struct FRetryDefenseAid
 
 struct FJourneyState
 {
+    FPlaytestRecord Playtest;
+    FString PlaytestPath;
     frontline::StrategistJourney Journey;
     frontline::JourneyRealtime Realtime;
     frontline::JourneyChainSignal ChainSignal;

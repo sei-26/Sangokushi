@@ -184,6 +184,7 @@ struct FBeaconDefensePresentation
 struct FMissionProgress
 {
     int VeteranOfficer=-1,VeteranReadyDay=0,VeteranOrigin=-1;
+    int GuideOfficer=-1,GuidedSteps=0;
     FGrandProgress Grand;
     int Convoy=-1,Total=0,Held=-1,Required=0;
     int ConvoyNext=-1,DirectedMovers=0;
@@ -229,6 +230,11 @@ struct FTacticalPresentation
     };
     TArray<FCommandFocus> CommandFocus;
     FString ArrivalMemory;
+    struct FCouncilProposal { FString Title,Voice,Effect;int Aim=0,Turn=0,Revision=0;bool bAvailable=false; };
+    TArray<FCouncilProposal> CouncilProposals;
+    bool bColumnAidVisible=false,bColumnAidReady=false;
+    int ColumnAidOfficer=-1,ColumnAidTurn=0,ColumnAidRevision=0;
+    FString ColumnAidLabel;
     struct FBattleChoice
     {
         FString Title,Outcome,Cost,Detail;

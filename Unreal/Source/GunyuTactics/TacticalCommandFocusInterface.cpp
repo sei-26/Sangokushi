@@ -24,5 +24,14 @@ TSharedRef<SWidget> ATacticalController::CommandFocusWidget()
           { if(Field->UseCommandFocus(*Pressed)) { FocusBattleTile(Pressed->Tile);IgnoreMapInputThroughFrame=Frames+1; }return FReply::Handled(); })
           [Label([this,I] { const auto& F=Field->Presentation().CommandFocus;return F.IsValidIndex(I) ? F[I].Title:FString(); },11)]];
     }
-    Box->AddSlot().AutoHeight()[Row];return Box;
+    Box->AddSlot().AutoHeight()[Row];
+    auto Aid=MakeShared<TArray<int>>();
+    Box->AddSlot().AutoHeight().Padding(0,4)[SNew(SButton).ButtonStyle(&CommandStyle()).IsFocusable(false).ContentPadding(FMargin(4,5))
+      .Visibility_Lambda([this] { return Field->Presentation().bColumnAidVisible ? EVisibility::Visible:EVisibility::Collapsed; })
+      .IsEnabled_Lambda([this] { return Field->Presentation().bColumnAidReady; })
+      .ToolTipText(FText::FromString(TEXT("本隊2マス内・兵150・士気20以上・未行動で使える。行動と士気8を使い、隠密を解いて次の更新の行軍を最大2歩へ。接敵・混乱・門前の旗が途切れると進めない。")))
+      .OnPressed_Lambda([this,Aid] { const auto& H=Field->Presentation();*Aid={H.ColumnAidOfficer,H.ColumnAidTurn,H.ColumnAidRevision}; })
+      .OnClicked_Lambda([this,Aid] { if(Aid->Num()==3) Field->UseColumnAid((*Aid)[0],(*Aid)[1],(*Aid)[2]);return FReply::Handled(); })
+      [Label([this] { return Field->Presentation().ColumnAidLabel; },11,Gold)]];
+    return Box;
 }

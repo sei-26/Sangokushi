@@ -11,6 +11,7 @@ FMissionProgress ATacticalField::CaptureMissionProgress() const
 {
     const auto& J=State->Journey;FMissionProgress P;
     P.CommandTurn=J.turn;
+    P.GuideOfficer=J.battleReview.campaign.escortBy;P.GuidedSteps=J.battleReview.campaign.guidedSteps;
     P.bBattle=J.stage==frontline::JourneyStage::Battle;P.bRescue=J.IsRescue();
     if(frontline::HasGuangzongVeterans(J) && J.world.generals[J.world.armies[7].general].tactic==frontline::Tactic::Rally)
     { P.VeteranOfficer=frontline::GuangzongVeteranOfficer(J);P.VeteranReadyDay=J.world.armies[7].tacticReadyDay;P.VeteranOrigin=frontline::YellowTurbanMission; }
@@ -26,7 +27,7 @@ FMissionProgress ATacticalField::CaptureMissionProgress() const
         B.Counter=G.yangren.counterOn;B.Repelled=G.yangren.repelledOn;
     }
     if(HasLuoyangColumn(J))
-    { auto& B=P.Grand;B.bActive=true;B.bBattle=P.bBattle;B.bWon=J.won;B.Mission=J.mission;B.Goal=J.goal;B.Opened=J.world.tiles[J.goal].owner==0 ? 1:0; }
+    { auto& B=P.Grand;B.bActive=true;B.bBattle=P.bBattle;B.bWon=J.won;B.Mission=J.mission;B.Goal=J.goal;B.Opened=J.world.tiles[J.goal].owner==0 ? 1:0;B.FastEntry=J.battleReview.campaign.fastEntryOn; }
     if(P.bBattle && J.campaignFlow)
         for(int Id=0;Id<3;++Id)
         {

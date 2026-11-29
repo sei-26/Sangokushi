@@ -6,6 +6,7 @@ bool ATacticalField::IsAutoBattle() const { return State->bAutoBattle; }
 void ATacticalField::StopAutoBattle()
 {
     if(!State->bAutoBattle) return;
+    MarkPlaytest(TEXT("takeover"));
     State->bAutoBattle=State->bAutoCyclePending=false;
     State->DecisionPending={};State->DecisionPaused={};
     State->Realtime.paused=true;State->bRealtimeStepping=false;

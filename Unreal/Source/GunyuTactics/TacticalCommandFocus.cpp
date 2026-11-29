@@ -37,6 +37,16 @@ void ATacticalField::BuildCommandFocus()
         Add(3,-1,J.world.armies[5].tile,TEXT("反撃を探す"),TEXT("反撃隊は未捕捉。本隊付近を見て、敵の接近を確認しよう。視界外の実位置は不明。"));
     if((J.HasSunJian() || J.HasGrandBattle() || HasLuoyangColumn(J)) && TacticChain::Living(J.world,5))
         Add(1,5,J.world.armies[5].tile,TEXT("本隊を支える"),TEXT("本隊と近くの味方を見る。敵の追撃に全員を使うか、一隊を護衛に残すかを選ぼう。"));
+    if(HasLuoyangColumn(J) && J.world.tiles[J.goal].owner==0)
+    {
+        const auto Entry=ReadLuoyangEntry(J);
+        if(H.CommandFocus.Num()<2 && !Entry.safe) Add(4,-1,LuoyangEntry,TEXT("入城路を見る"),TEXT("道と周囲を確かめる。入城路の安全が確認できれば、待機を重ねず決着する。"));
+        H.bColumnAidVisible=J.battleReview.campaign.columnPacing && !Entry.safe;
+        H.bColumnAidReady=Free && !State->bAutoBattle && CanGuideColumn(J,State->Selected);
+        H.ColumnAidOfficer=State->Selected;H.ColumnAidTurn=J.turn;H.ColumnAidRevision=J.world.revision;
+        H.ColumnAidLabel=JourneyText(J.world.generals[J.world.armies[State->Selected].general].name)+
+            (H.bColumnAidReady ? TEXT("で露払い／行動・士気8"):TEXT("：本隊2マス内の未行動隊で露払い"));
+    }
     Add(2,-1,J.goal,J.HasCoalitionBattle() && J.coalitionPlan==CoalitionPlan::Protect ? TEXT("帰還点を見る"):TEXT("旗の場所を見る"),
         TEXT("確保する場所へ注目。選択と停止だけで、移動・戦法・兵糧は使わない。"));
 }
@@ -72,4 +82,11 @@ bool ATacticalField::UseCommandFocus(const FTacticalPresentation::FCommandFocus&
     State->Report=Pressed.Kind==1 ? TEXT("追撃だけに全員を使わず、本隊の隣へ残す隊も選べる。移動・戦法は自分で指示しよう。"):
         TEXT("今の役目へ注目した。使える戦法と、参加しない仲間を見て一手を選ぼう。");
     Refresh();return true;
+}
+bool ATacticalField::UseColumnAid(int Officer,int Turn,int Revision)
+{
+    if(IsPlaying() || State->bAutoBattle || State->bRealtimeStepping || State->bRealtimeChainRequested || !State->Orders.empty() || State->ChainSignal.Armed() || State->Input!=ETacticalInput::Select ||
+        State->Selected!=Officer || State->Journey.turn!=Turn || State->Journey.world.revision!=Revision || !GuideColumn(State->Journey,Officer)) return false;
+    State->Realtime.paused=true;MarkPlaytest(TEXT("column_aid"));
+    State->Report=TEXT("露払いを指示。行動と士気8を使った。再開後の本隊は進める時に最大2歩進む。門前の旗も保とう。");Refresh();return true;
 }

@@ -1,6 +1,7 @@
 ﻿#include "StrategistJourney.hpp"
 #include "JourneyEpisode.hpp"
 #include "JourneyLuoyangGate.hpp"
+#include "JourneyCouncil.hpp"
 #include <memory>
 
 namespace frontline
@@ -141,7 +142,8 @@ namespace frontline
 		survivors = casualties = 0;
 		lastChain = {};
 		heldTurns = convoyStep = recoveredCargo = 0;
-        battleReview={};battleReview.preparationTracked=campaignFlow;battleReview.reliefTracked=campaignFlow;retryRelief.reset();retryDefense.reset();
+        const auto councilAim=battleReview.campaign.aim;
+        battleReview={};battleReview.campaign.aim=councilAim;battleReview.preparationTracked=campaignFlow;battleReview.reliefTracked=campaignFlow;retryRelief.reset();retryDefense.reset();
         battleReview.yangren.tracked=HasSunJian();
         battleReview.guangzong.tracked=campaignFlow && mission==YellowTurbanMission;
         for(auto& a:assignments) a.completed=false;
@@ -249,6 +251,7 @@ namespace frontline
         }
 		PrepareGrandBattle();
         PrepareLuoyangColumn(*this);
+        ApplyCouncilDeployment(*this);
 		stage = JourneyStage::Battle;
 		chain.Reset(world);
 		if (choice == 0)
@@ -372,6 +375,7 @@ namespace frontline
 	}
 	void StrategistJourney::Finish(bool success, const char32_t* reason)
 	{
+        RecordCampaignDecision(*this,success);
         if(HasGrandBattle())
         {
             int remaining=0;

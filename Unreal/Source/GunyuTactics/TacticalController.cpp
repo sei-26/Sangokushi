@@ -106,6 +106,12 @@ void ATacticalController::PlayerTick(float Delta)
 {
     Super::PlayerTick(Delta);
     if (!Field || !BattleCamera) return;
+    if(!bSmoke && !bCapture && FApp::HasFocus())
+    {
+        if(WasInputKeyJustPressed(EKeys::F8)) Field->TogglePlaytest();
+        if(WasInputKeyJustPressed(EKeys::F7)) Field->MarkPlaytest(TEXT("unclear"));
+        Field->SamplePlaytest(Delta,bSaveMenuOpen || bMarchPlanOpen || bBattleLogOpen || bChainReviewOpen);
+    }
     AdvanceNovel(Delta);
     const bool bEpisodeInputBlocked=UpdateEpisodeInput();
     const bool bReviewInputBlocked=bEpisodeInputBlocked || bChainReviewOpen || WasInputKeyJustPressed(EKeys::Y);
@@ -141,6 +147,7 @@ void ATacticalController::PlayerTick(float Delta)
     int ArcView=0;
     const bool bCampaignArcCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("CampaignArc="),ArcView);
     int FocusView=0;const bool bCommandFocusCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("CommandFocus="),FocusView);
+    int PacingView=0;const bool bPacingDecisionCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("PacingDecision="),PacingView);
     int PortHandoffView=-1;
     const bool bPortHandoffCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("PortHandoffView="),PortHandoffView);
     const bool bAutoDecisionCapture=bCapture && FParse::Param(FCommandLine::Get(),TEXT("AutoDecisionPreview"));
@@ -151,7 +158,7 @@ void ATacticalController::PlayerTick(float Delta)
     int DutyResponse=0;const bool bDutyResponseCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("DutyResponse="),DutyResponse);
     if (Field->IsPlaying() || Field->Presentation().Journey.bVisible || bSaveMenuOpen || bEpisodeOpen || bBattleLogOpen || bMarchPlanOpen || bChainReviewOpen || WasInputKeyJustPressed(EKeys::Escape)) bTacticPickerOpen = false;
     if(!bModalInputBlocked && !bMarchPlanOpen && !bBattleLogOpen && WasInputKeyJustPressed(EKeys::F2)) ToggleTacticPicker();
-    if (!bCinemaCapture && !bDecisionCapture && !bPortHandoffCapture && !bAutoDecisionCapture && !bSupportActionCapture && !bSupportComboCapture && !bDefenseCapture && !bRetryPayoffCapture && !bDutyResponseCapture && !bGrandMomentCapture && !bStrategicCapture && !bDecisionBriefCapture && !bCampaignArcCapture && !bCommandFocusCapture)
+    if (!bCinemaCapture && !bDecisionCapture && !bPortHandoffCapture && !bAutoDecisionCapture && !bSupportActionCapture && !bSupportComboCapture && !bDefenseCapture && !bRetryPayoffCapture && !bDutyResponseCapture && !bGrandMomentCapture && !bStrategicCapture && !bDecisionBriefCapture && !bCampaignArcCapture && !bCommandFocusCapture && !bPacingDecisionCapture)
     {
         if (Field->bRealtimeCommand && !bCapture && !bSmoke && !FApp::HasFocus() && !Field->RealtimePaused())
             Field->Issue(ETacticalCommand::RealtimePause);
@@ -617,6 +624,8 @@ void ATacticalController::PlayerTick(float Delta)
     { const bool Passed=Field->MissionMarchSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return; }
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuCampaignArcOnly")))
     { const bool Passed=Field->CampaignArcSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return; }
+    if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuPacingDecisionOnly")))
+    { const bool Passed=Field->PacingDecisionSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return; }
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuCommandFocusOnly")))
     { const bool Passed=Field->CommandFocusSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return; }
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuDecisionBriefOnly")))
@@ -871,6 +880,19 @@ void ATacticalController::PlayerTick(float Delta)
         const bool Valid=Field->PrepareCampaignArcPreview(ArcView);CloseEpisode();bDetailedBattle=false;
         ResetBattleCamera();GrandCameraMission=Field->Presentation().bGrandBattle ? Field->Presentation().Mission:-1;
         UE_LOG(LogTemp,Display,TEXT("GUNYU_CAMPAIGN_ARC_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
+        if(!Valid) { FPlatformMisc::RequestExitWithStatus(false,1);return; }
+    }
+    if(bPacingDecisionCapture && Frames==8)
+    {
+        const bool Valid=Field->PreparePacingDecisionPreview(PacingView);CloseEpisode();bDetailedBattle=false;ResetBattleCamera();
+        if(Valid && (PacingView==2 || PacingView==3))
+        {
+            OpenJourneyEntry();AdvanceNovel(120);
+            if(PacingView==2) for(int I=0;I<40 && !CanChooseLuoyangFromNovel();++I) {ReadNextNovel();AdvanceNovel(120);}
+            NovelElapsed=1000;
+        }
+        if(Valid && PacingView==4) ToggleSaveMenu();
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_PACING_DECISION_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
         if(!Valid) { FPlatformMisc::RequestExitWithStatus(false,1);return; }
     }
     if(bCommandFocusCapture && Frames==8)

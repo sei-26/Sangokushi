@@ -24,6 +24,16 @@ void ATacticalField::BuildMissionPresentation()
         H.MissionStep=FString::Printf(TEXT("南門：%s ｜ 孫堅 %d兵 ｜ 入城まで%dマス"),Open ? TEXT("開門"):TEXT("敵が守備"),Main.troops,J.world.MapDistance(Main.tile,LuoyangEntry));
         H.MissionFocusTile=Open ? Main.tile:J.goal;
         H.MissionDetail=TEXT("南門前に主力を入れ、周囲の敵を退けると開門。本隊は通常の更新で一歩ずつ入城点へ進む。門前の旗が離れるか接敵・混乱すると止まる。旗を保つ隊と本隊の前路を空ける隊を分けよう。門前の確保と本隊の到着で決着。本隊が壊滅すれば敗北。");
+        if(J.battleReview.campaign.columnPacing)
+        {
+            const auto Entry=ReadLuoyangEntry(J);
+            if(Open && Entry.safe)
+            {
+                H.MissionAdvice=TEXT("入城路を確認。次の合図で本隊を通そう");
+                H.MissionStep=FString::Printf(TEXT("南門：開門 ｜ 孫堅 %d兵 ｜ 入城路の安全を確認"),Main.troops);
+            }
+            H.MissionDetail+=TEXT("\n道とその周囲を捕捉し、敵の脅威がなければ短い入城で決着。未確認・危険が残る時は護衛を続ける。2マス内の未行動隊は、行動・士気8で露払いを指示できる。");
+        }
     }
     else if(J.HasCoalitionBattle()) { BuildCoalitionBattlePresentation(); }
     else if(J.HasGrandBattle())

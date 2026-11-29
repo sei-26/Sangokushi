@@ -115,7 +115,8 @@ void ATacticalField::RenderUnits()
     AllyParts.Append(Following.Cloth);IronParts.Append(Following.Iron);SkinParts.Append(Following.Skin);PoleParts.Append(Following.Poles);
     ArmourParts.Append(Following.Armour);HelmetParts.Append(Following.Helmets);ShieldParts.Append(Following.Shields);
     LimbParts.Append(Following.Limbs);SpearParts.Append(Following.Spears);HeadParts.Append(Following.Heads);
-    for(int I=0;I<Following.Cloth.Num();++I) AllyColors.Append({.10f,.34f,.27f});
+    const auto FollowingTint=State->Units.IsValidIndex(5) ? gunyucompany::Livery(State->Units[5]):FLinearColor(.10f,.34f,.27f);
+    for(int I=0;I<Following.Cloth.Num();++I) AllyColors.Append({FollowingTint.R,FollowingTint.G,FollowingTint.B});
     Commit(Soldiers, AllyParts); Commit(Enemies, EnemyParts); Commit(Helmets, IronParts);
     Commit(SculptedHeads,HeadParts);Commit(CommanderBeards,BeardParts);Commit(CommanderCapes,CapeParts);
     for(auto Pair:{TPair<UInstancedStaticMeshComponent*,const TArray<float>*>(Soldiers,&AllyColors),TPair<UInstancedStaticMeshComponent*,const TArray<float>*>(Enemies,&EnemyColors),TPair<UInstancedStaticMeshComponent*,const TArray<float>*>(CommanderCapes,&CapeColors)})

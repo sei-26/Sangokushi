@@ -67,6 +67,8 @@ void ATacticalController::HandleEpisodeKey(FKey Key)
         else if(Key==EKeys::D) DeployNovelPlan();
         return;
     }
+    if(Key==EKeys::Three && CanChooseLuoyangFromNovel() && Field->Presentation().CouncilProposals.Num()==3)
+    { if(Field->UseCampaignCouncil(Field->Presentation().CouncilProposals[2])) OpenJourneyEntry();return; }
     if(Key==EKeys::One || Key==EKeys::Two) { ChooseNovelReply(Key==EKeys::One);return; }
     if(Key==EKeys::L) { bNovelHistory=!bNovelHistory;return; }
     if(Key==EKeys::Escape) { if(bNovelHistory) bNovelHistory=false;else CloseEpisode();return; }
@@ -89,7 +91,7 @@ bool ATacticalController::UpdateEpisodeInput()
     if(!bEpisodeOpen && !bSaveMenuOpen && Field->CanIssue(ETacticalCommand::LuoyangGate) && WasInputKeyJustPressed(EKeys::Enter))
     { OpenEpisode();return true; }
     if(!bEpisodeOpen) return WasOpen || Toggle;
-    for(const FKey& Key:{EKeys::Escape,EKeys::L,EKeys::Left,EKeys::Enter,EKeys::SpaceBar,EKeys::Right,EKeys::One,EKeys::Two,EKeys::D,EKeys::A,EKeys::M,EKeys::R})
+    for(const FKey& Key:{EKeys::Escape,EKeys::L,EKeys::Left,EKeys::Enter,EKeys::SpaceBar,EKeys::Right,EKeys::One,EKeys::Two,EKeys::Three,EKeys::D,EKeys::A,EKeys::M,EKeys::R})
         if(WasInputKeyJustPressed(Key)) { HandleEpisodeKey(Key);break; }
     return true;
 }

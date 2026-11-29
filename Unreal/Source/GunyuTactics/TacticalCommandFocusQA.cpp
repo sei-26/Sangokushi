@@ -28,6 +28,7 @@ bool ATacticalField::PrepareCommandFocusPreview(int Phase)
         State->bNoPlayback=true;
         for(int C=0;C<40 && J.stage==JourneyStage::Battle;++C)
         {
+            if(Phase==4 && J.world.tiles[J.goal].owner==0 && ReadLuoyangEntry(J).safe) break;
             auto P=PlanJourneyAutoBattle(J);if(!P.tactics.empty()) J.Execute(P.tactics);
             if(J.stage==JourneyStage::Battle) P.movement.Resolve(J);
             if(Phase==3 && J.world.tiles[J.goal].owner==0) break;

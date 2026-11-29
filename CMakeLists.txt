@@ -5,6 +5,8 @@ project(SangokushiRules LANGUAGES CXX)
 # The native game remains in Sangokushi.sln. This library can later be linked
 # into another engine through a deliberately small adapter.
 add_library(sangokushi_rules STATIC
+    NewGame/JourneyCouncil.cpp
+    NewGame/JourneyReserveWork.cpp
     NewGame/JourneyLuoyangGate.cpp
     NewGame/TacticBattlefield.cpp
     NewGame/TacticChain.cpp
@@ -155,6 +157,8 @@ if(BUILD_TESTING)
     add_rules_test(journey_campaign_arc tests/JourneyCampaignArcTests.cpp)
     add_rules_test(journey_campaign_support tests/JourneyCampaignSupportTests.cpp)
     add_rules_test(journey_luoyang_gate tests/JourneyLuoyangGateTests.cpp)
+    add_rules_test(journey_pacing_decision tests/JourneyPacingDecisionTests.cpp)
+    add_rules_test(journey_council_decision tests/JourneyCouncilDecisionTests.cpp)
     add_rules_test(journey_epic_campaign tests/JourneyEpicCampaignTests.cpp)
     add_rules_test(journey_coalition_grand tests/JourneyCoalitionGrandTests.cpp)
     add_rules_test(journey_council_stage tests/JourneyCouncilStageTests.cpp)

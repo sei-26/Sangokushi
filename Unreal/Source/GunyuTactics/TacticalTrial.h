@@ -35,6 +35,7 @@ public:
     ATacticalField();
     virtual ~ATacticalField() override;
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void OnConstruction(const FTransform& Transform) override;
 #if WITH_EDITOR
     virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
@@ -138,6 +139,13 @@ public:
     bool SelectNextTacticTarget();
     bool CanCompareTacticPositions() const;
     bool UseCommandFocus(const FTacticalPresentation::FCommandFocus& Expected);
+    bool UseColumnAid(int Officer,int Turn,int Revision);
+    bool UseCampaignCouncil(const FTacticalPresentation::FCouncilProposal& Expected);
+    void TogglePlaytest();
+    void FinishPlaytest();
+    void SamplePlaytest(float Delta,bool bInMenu);
+    void MarkPlaytest(const FString& Kind);
+    FString PlaytestStatus() const;
     bool BeginTacticPositionComparison();
     void SelectTacticPosition(int Tile);
     bool CommitTacticPosition();
@@ -207,6 +215,8 @@ public:
     bool PrepareCampaignArcPreview(int Phase);
     bool CampaignArcSmokeTest();
     bool CommandFocusSmokeTest();
+    bool PacingDecisionSmokeTest();
+    bool PreparePacingDecisionPreview(int Phase);
     bool PrepareCommandFocusPreview(int Phase);
     bool BattleChoicesSmokeTest();
     bool UseBattleChoice(int Index,int ExpectedVersion);
@@ -378,6 +388,7 @@ private:
     void BuildMissionMarch();
     void BuildBattlePhases();
     void BuildCommandFocus();
+    void BuildCampaignCouncil();
     void BuildDutyProgress();
     bool BuildDutyTraffic();
     bool CanResumeDuty() const;
@@ -487,6 +498,7 @@ private:
     void FocusDutyObstacle();
     void FocusBattleTile(int Tile);
     TSharedRef<SWidget> CommandFocusWidget();
+    TSharedRef<SWidget> CampaignCouncilWidget();
     bool MissionFocusSmokeTest();
     bool DutyProgressSmokeTest();
     bool DutyResponseSmokeTest();

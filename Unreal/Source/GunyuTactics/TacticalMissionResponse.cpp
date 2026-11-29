@@ -16,6 +16,12 @@ namespace gunyumission
             return B->Before.IsValidIndex(Id) && B->After.IsValidIndex(Id) && B->Before[Id].Id==Id && B->After[Id].Id==Id &&
                 !B->Before[Id].bEnemy && !B->After[Id].bEnemy && B->Before[Id].Troops>0 && B->After[Id].Troops>0;
         };
+        if(Z.GuidedSteps>A.GuidedSteps && Z.GuideOfficer>=0 && Z.GuideOfficer<3 && Living(Z.GuideOfficer))
+        {
+            R.Actor=Z.GuideOfficer;R.Speaker=B->After[R.Actor].Name;R.Caption=TEXT("残した一隊が、入城を進めた");
+            const TCHAR* Lines[]={TEXT("軍師、こちらは任せて。本隊が通るまで、前を見ているよ。"),TEXT("前路を引き受ける。軍師、門の旗は任せた。"),TEXT("おう、道はこっちだ！ 軍師、最後の一隊まで通すぞ！")};
+            R.Line=Lines[R.Actor];R.Reply=TEXT("主人公「その一歩を待っていた！ 本隊、続け！」");R.Sound=gunyuresponse::ESound::Support;R.Weight=1;return R;
+        }
         if(A.VeteranOfficer>=0 && A.VeteranOfficer<3 && A.VeteranOfficer==Z.VeteranOfficer &&
            Z.VeteranReadyDay>A.VeteranReadyDay && Living(7) && Living(Z.VeteranOfficer))
         {

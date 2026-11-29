@@ -41,6 +41,7 @@ int main()
     // Five-company legacy deployments retain their original instant capture.
     auto old=Seed(false);assert(!HasLuoyangColumn(old->journey) && old->journey.world.armies.size()==5);Save(*old);
     auto prior=Seed();prior->journey.world.armies.pop_back();prior->journey.world.generals.pop_back();
+    prior->journey.battleReview.campaign={};
     prior->journey.chain.Reset(prior->journey.world);
     for(auto& sight:prior->journey.intelligence) sight.Reset(prior->journey.world);
     prior->journey.RefreshIntelligence();Save(*prior);

@@ -1,6 +1,7 @@
 #include "JourneyEpisode.hpp"
 #include "StrategistJourney.hpp"
 #include "JourneyCampaignSupport.hpp"
+#include "JourneyCouncil.hpp"
 
 namespace frontline
 {
@@ -14,6 +15,7 @@ namespace frontline
         e.title=U"第二章　陽人・虎とともに";
         e.setting=U"森の向こうに呂布の騎兵。南道には孫堅の旗。合流した後にも、敵の反撃が待っている。";
         e.question=j.ObjectiveBrief();
+        if(HasReturningPursuers(j)) e.setting+=U" 汴水で兵を残した徐栄軍の追撃隊が、南道へ回ったとの報せが届く。";
         if(j.stage==JourneyStage::Preparation)
         {
             e.lines={
@@ -24,6 +26,7 @@ namespace frontline
                 {0,U"合流できたら終わり、とは思わない方がよさそうだね。君の隣で、最後の騎兵が退くまで旗を守ろう。",U"劉備が主人公の旗を孫堅の旗のそばへ寄せる。"},
                 {3,U"聞こえるように呼ぶ。だから、呼んでいない時にも、隣の隊を見ていてくれ。俺の声が届かない場所を、お前たちに預けたい。",U"主人公の言葉に、張飛の槍がようやく止まる。"}};
             const int guide=BianshuiReliefOfficer(j);
+            if(HasReturningPursuers(j)) e.lines.push_back({SunJian,U"徐栄の追兵か。ここまで追って来たのなら、俺の兵の顔も覚えて帰れ。軍師、森だけを見て南を空けるなよ。",U"汴水の戦果が、孫堅の南道へ戻ってきた。"});
             if(guide>=0)
             {
                 e.setting=U"汴水を帰った兵の案内で、孫堅の南道へたどり着いた。彼らは援護隊に加わり、先鋒戦から合流までの旗をつなぐ。森の向こうには呂布の騎兵。";
@@ -46,6 +49,13 @@ namespace frontline
                 e.lines.push_back({SunJian,j.SunJianTrust()>=SunJianFlankTrust ?
                     U"洛陽の南門を開くか、西で逃げる荷駄を捕らえるか。陽人でお前が見せた指揮なら、どちらも任せられる。一つ選べ。":
                     U"俺は洛陽へ向かう。南門の外で敵を引き受けてくれ。旗が見えたら、本隊を入れる。",U"焼けた都から報せが届く。孫堅が、新しい地図を差し出す。"});
+            if(j.stage==JourneyStage::Complete)
+            {
+                e.lines.push_back({2,U"敵が逃げてんだろ？ 今なら米も取り返せる。軍師、俺を先に出せ。今度は待つだけじゃ終われねえ！",U"張飛が西へ向く。まだ戦の熱が残っている。"});
+                e.lines.push_back({1,U"追う前に、足場を残せ。門前を固めれば、本隊も後の兵も通せる。私を前へ置け、軍師。",U"関羽は張飛の槍を押さえず、地図の門へ手を置いた。"});
+                e.lines.push_back({0,U"私は、本隊と帰る兵の道を先にしたい。二人の言うことも分かる。軍師、君は何を一番先に通したい？",U"三人の視線が、主人公の同じ地図へ集まる。"});
+                e.lines.push_back({3,U"三人とも、違うものを見ていてくれてよかった。何を先にするかは、俺が決める。その理由も、皆に話す。",U"主人公が地図の向きを変え、三人へ見せた。"});
+            }
             if(j.stage==JourneyStage::Debrief)
             {
                 e.lines[3]={3,y.approach==YangrenApproach::Forest ?

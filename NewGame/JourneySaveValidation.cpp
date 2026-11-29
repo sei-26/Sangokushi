@@ -82,6 +82,12 @@ namespace frontline
         bool Review(const JourneyBattleReview& r)
         {
             if(!ReliefReview(r)) return false;
+            const auto& d=r.campaign;
+            if(!Enum(d.aim,3) || !Range(d.gateOpenedOn,0,64) || !Range(d.fastEntryOn,0,64) ||
+                !Range(d.escortBy,-1,2) || !Range(d.escortOn,0,64) || ((d.escortBy<0)!=(d.escortOn==0)) ||
+                !Range(d.columnMovedOn,0,64) || !Range(d.guidedSteps,0,64) ||
+                (d.fastEntryOn && (!d.columnPacing || !d.gateOpenedOn || d.fastEntryOn<d.gateOpenedOn)) ||
+                (d.guidedSteps && !d.escortOn)) return false;
             const auto& g=r.grand;
             const auto& c=g.coalition;
             if(!Range(c.rescuedBy,-1,2) || !Range(c.rescuedOn,0,64) || ((c.rescuedBy<0)!=(c.rescuedOn==0)) ||
@@ -165,6 +171,13 @@ namespace frontline
         bool Journey(const StrategistJourney& j)
         {
             const auto& w=j.world;const auto n=w.armies.size();
+            const auto& decision=j.battleReview.campaign;
+            if((decision.aim!=JourneyBattleReview::CouncilAim::None && j.mission!=LuoyangMission) ||
+                (decision.columnPacing && (!HasLuoyangColumn(j) || j.mission!=LuoyangMission)) ||
+                (decision.commanderEscaped && j.mission!=CoalitionMission) ||
+                decision.gateOpenedOn>j.turn || decision.fastEntryOn>j.turn || decision.escortOn>j.turn || decision.columnMovedOn>j.turn ||
+                (decision.aim==JourneyBattleReview::CouncilAim::Pursuit && j.luoyangPlan!=LuoyangPlan::WesternDepot) ||
+                ((decision.aim==JourneyBattleReview::CouncilAim::Rescue || decision.aim==JourneyBattleReview::CouncilAim::Regroup) && j.luoyangPlan!=LuoyangPlan::SouthGate)) return false;
             if(j.battleReview.resolution==JourneyResolution::JoinedMainForce) return false;
             if(j.HasGrandBattle())
             {

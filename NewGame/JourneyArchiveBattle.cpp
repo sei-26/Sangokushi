@@ -49,7 +49,11 @@ namespace frontline
       else if(reading) yangren={};
       auto& coalition=grand.coalition;
       if(version>=26) (*this)(coalition.active,coalition.rescuedBy,coalition.rescuedOn,coalition.returnedOn,coalition.caoReturned,coalition.reliefReturned);
-      else if(reading) coalition={}; }
+      else if(reading) coalition={};
+      auto& decision=v.campaign;
+      if(version>=27) (*this)(decision.aim,decision.columnPacing,decision.commanderEscaped,decision.gateOpenedOn,decision.fastEntryOn,
+          decision.escortBy,decision.escortOn,decision.columnMovedOn,decision.guidedSteps);
+      else if(reading) decision={}; }
     void JourneyArchive::IO(JourneyAssignment& v)
     { (*this)(v.duty,v.tile,v.completed); }
     void JourneyArchive::IO(JourneyResult& v)

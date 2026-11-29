@@ -30,7 +30,7 @@ static bool Battle(JourneySaveData& s)
 }
 int main()
 {
-    int failures=0;
+    int failures=0,fastEntries=0,entryCommands=0;
     for(auto d:{JourneyDifficulty::Story,JourneyDifficulty::Standard})
     for(auto gz:{GrandApproach::RelieveLeft,GrandApproach::CentralAssault})
     for(auto bi:{CoalitionPlan::Protect,CoalitionPlan::Advance})
@@ -72,7 +72,8 @@ int main()
         {
             assert(j.Continue() && j.ChooseLuoyangPlan(LuoyangPlan::SouthGate));
             if(!Battle(*s)) { std::cerr<<"Luoyang failed\n";++failures; }
+            else { if(j.battleReview.campaign.fastEntryOn) ++fastEntries;entryCommands+=j.turn-1; }
         }
     }
-    assert(failures==0);std::cout<<"Campaign arc: 16 real routes from the first sortie through Guangzong, Bianshui, Yangren and Luoyang passed\n";
+    assert(failures==0 && fastEntries>0);std::cout<<"Campaign arc: 16 real routes, fast entries="<<fastEntries<<", mean Luoyang commands="<<entryCommands/16.0<<"\n";
 }

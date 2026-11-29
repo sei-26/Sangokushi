@@ -66,6 +66,8 @@ void ATacticalController::ChooseNovelReply(bool bFirst)
     }
     if(CanChooseLuoyangFromNovel())
     {
+        if(Field->Presentation().CouncilProposals.Num()==3)
+        { if(Field->UseCampaignCouncil(Field->Presentation().CouncilProposals[bFirst ? 0:1])) OpenJourneyEntry();return; }
         const auto Command=bFirst ? ETacticalCommand::LuoyangGate:ETacticalCommand::LuoyangDepot;
         if(Field->CanIssue(Command)) { Field->Issue(Command);OpenJourneyEntry(); }
         return;

@@ -87,7 +87,7 @@ void ATacticalController::BuildEpisodeInterface(TSharedRef<SCanvas> Canvas)
         + SVerticalBox::Slot().AutoHeight()[Button([] { return TEXT("2　俺が合図を出して、皆をつなぐ\n二隊以上の戦法をつなぎ、任務を果たす"); },[this] { ChooseNovelReply(false); })];
     Canvas->AddSlot().Position(FVector2D(460,370)).Size(FVector2D(680,180))[Choices];InputPanels.Add(Choices);
     auto CoalitionChoices=SNew(SHorizontalBox).Visibility_Lambda([this]
-        { return CanChooseCoalitionFromNovel() || CanChooseLuoyangFromNovel() ? EVisibility::Visible:EVisibility::Collapsed; });
+        { return CanChooseCoalitionFromNovel() || (CanChooseLuoyangFromNovel() && Field->Presentation().CouncilProposals.IsEmpty()) ? EVisibility::Visible:EVisibility::Collapsed; });
     for(int Index=0;Index<2;++Index)
         CoalitionChoices->AddSlot().FillWidth(1).Padding(Index==0 ? FMargin(0,0,10,0):FMargin(10,0,0,0))
             [Button([this,Index]
@@ -97,6 +97,7 @@ void ATacticalController::BuildEpisodeInterface(TSharedRef<SCanvas> Canvas)
                 },[this,Index] { ChooseNovelReply(Index==0); },
                 [this,Index] { return Index==0 || !CanChooseLuoyangFromNovel() || Field->CanIssue(ETacticalCommand::LuoyangDepot); })];
     Canvas->AddSlot().Position(FVector2D(64,492)).Size(FVector2D(1472,98))[CoalitionChoices];InputPanels.Add(CoalitionChoices);
+    auto Council=CampaignCouncilWidget();Canvas->AddSlot().Position(FVector2D(64,440)).Size(FVector2D(1472,152))[Council];InputPanels.Add(Council);
     BuildNovelHistory(Canvas);
     BuildNovelPlan(Canvas);
     BuildCouncilScene(Canvas);

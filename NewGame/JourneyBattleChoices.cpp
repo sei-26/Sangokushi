@@ -1,5 +1,6 @@
 ﻿#include "JourneyBattleChoices.hpp"
 #include <algorithm>
+#include "JourneyReserveWork.hpp"
 #include <limits>
 namespace frontline
 {
@@ -15,11 +16,13 @@ namespace frontline
                 key.push_back(id>=0 && id<int(flags->size()) && (*flags)[id] ? 1:0);
         };
         for(int a=0;a<3 && a<int(j.world.armies.size());++a) Add(a,j.world.armies[a]);
+        for(int a=3;a<int(j.world.armies.size());++a) if(j.world.armies[a].faction==j.world.player) Add(a,j.world.armies[a]);
+        key.insert(key.end(),{int(j.battleReview.campaign.aim),j.battleReview.campaign.escortOn,j.battleReview.campaign.columnMovedOn,int(j.world.tiles[j.goal].owner)});
         key.push_back(j.depotInterception);
         // Stale contacts and private enemy positions never invalidate a visible choice.
         for(const auto& c:j.intelligence[0].contacts) if(c.current) Add(c.id,c.observed);
         for(int y=0;y<StrategistJourney::Rows;++y) for(int x=0;x<StrategistJourney::Columns;++x)
-            key.push_back(int(j.world.tiles[Campaign::At(x,y)].terrain));
+        { key.push_back(int(j.world.tiles[Campaign::At(x,y)].terrain));key.push_back(j.intelligence[0].visible[Campaign::At(x,y)] ? 1:0); }
         return key;
     }
     namespace
@@ -128,6 +131,7 @@ namespace frontline
         }
         if(team.orders.size()>1 && (team.damage>solo.damage || (team.disordered && !solo.disordered) ||
             (team.pressured && !solo.pressured) || (team.opensDepotColumn && !solo.opensDepotColumn))) result.push_back(std::move(team));
+        for(auto& choice:result) for(const auto& work:ReadReserveWork(j,choice.orders)) choice.reserveWork.push_back(work.text);
         return result;
     }
 }
