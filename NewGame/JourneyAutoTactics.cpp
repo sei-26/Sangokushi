@@ -1,4 +1,5 @@
 #include "JourneyAutoBattle.hpp"
+#include "JourneyBattleMomentum.hpp"
 
 namespace frontline
 {
@@ -45,6 +46,9 @@ namespace frontline
                     }
                 }
             }
+            const auto wave=ReadBattleMomentumForecast(j,result);
+            score+=wave.moraleLoss*2;
+            for(int a=3;a<GrandBattleArmyCount;++a) if(wave.newPressure&(1<<a)) score+=30;
             return score;
         }
     }

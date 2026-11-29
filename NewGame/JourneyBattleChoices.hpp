@@ -8,7 +8,7 @@ namespace frontline
         int target=-1,damage=0,moraleCost=0,friendlyLoss=0;
         bool disordered=false,pressured=false;
         bool opensDepotColumn=false;
-        int shakenEnemies=0;
+        int shakenEnemies=0,brokenFlags=0;
         std::vector<std::u32string> reserveWork;
     };
     // Public observation key for a display cache and stale-choice protection.

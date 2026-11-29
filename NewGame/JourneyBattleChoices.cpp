@@ -67,6 +67,7 @@ namespace frontline
                 }
             }
             for(int a=0;a<3;++a) out.friendlyLoss+=std::max(0,j.world.armies[a].troops-survivors[a]);
+            const auto wave=ReadBattleMomentumForecast(j,preview);out.shakenEnemies=wave.affected;out.brokenFlags=wave.sources;
             if(roadblock>=0 && target==3 && j.DepotGuardProtects(column->observed.tile,initialTargetTile,initialTargetTroops,j.chain.disordered[3]))
                 out.opensDepotColumn=!j.DepotGuardProtects(column->observed.tile,targetTile,targetTroops,out.disordered);
             return out;
@@ -135,7 +136,6 @@ namespace frontline
             (team.pressured && !solo.pressured) || (team.opensDepotColumn && !solo.opensDepotColumn))) result.push_back(std::move(team));
         for(auto& choice:result)
         {
-            choice.shakenEnemies=PreviewBattleMomentum(j,choice.orders);
             for(const auto& work:ReadReserveWork(j,choice.orders)) choice.reserveWork.push_back(work.text);
         }
         return result;
