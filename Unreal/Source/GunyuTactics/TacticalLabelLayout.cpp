@@ -134,6 +134,7 @@ FString ATacticalController::UnitMapStatus(int Index) const
         }
     }
     if(Field->IsPlaying()) return Field->ReadUnitActivity(Index).Caption;
+    if(Index==5 && !Field->Presentation().ColumnStatus.IsEmpty()) return Field->Presentation().ColumnStatus;
     if(U.Troops<=0) return TEXT("戦闘不能");
     if(U.bEnemy && !bDetailedBattle && !Field->Presentation().GrandOrderStatus.IsEmpty())
     {

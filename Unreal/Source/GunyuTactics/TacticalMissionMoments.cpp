@@ -7,6 +7,7 @@
 #include "JourneyStrategicResponse.hpp"
 #include "JourneyCampaignSupport.hpp"
 #include "JourneyLuoyangGate.hpp"
+#include "TacticalCinematicStyle.h"
 FMissionProgress ATacticalField::CaptureMissionProgress() const
 {
     const auto& J=State->Journey;FMissionProgress P;
@@ -27,7 +28,7 @@ FMissionProgress ATacticalField::CaptureMissionProgress() const
         B.Counter=G.yangren.counterOn;B.Repelled=G.yangren.repelledOn;
     }
     if(HasLuoyangColumn(J))
-    { auto& B=P.Grand;B.bActive=true;B.bBattle=P.bBattle;B.bWon=J.won;B.Mission=J.mission;B.Goal=J.goal;B.Opened=J.world.tiles[J.goal].owner==0 ? 1:0;B.FastEntry=J.battleReview.campaign.fastEntryOn; }
+    { auto& B=P.Grand;B.bActive=true;B.bBattle=P.bBattle;B.bWon=J.won;B.Mission=J.mission;B.Goal=J.goal;B.Opened=J.world.tiles[J.goal].owner==0 ? 1:0;B.FastEntry=J.battleReview.campaign.fastEntryOn;P.ColumnState=int(ReadLuoyangColumn(J).reason); }
     if(P.bBattle && J.campaignFlow)
         for(int Id=0;Id<3;++Id)
         {
@@ -60,7 +61,12 @@ FMissionProgress ATacticalField::CaptureMissionProgress() const
 void ATacticalField::PublishMissionResponse()
 {
     if(State->bNoPlayback || State->Beats.IsEmpty()) return;
+    for(const auto& B:State->Beats) if(B.Kind!=EBattleCue::Stop && gunyucinema::IsTactic(B.Kind)) {MarkPlaytest(TEXT("tactic_completed"));break;}
     auto Response=State->Beats.Num()==2 ? gunyumission::ReadSupportCombo(State->Beats):gunyumission::ReadSupport(&State->Beats.Last());
+    if(Response.Line.IsEmpty())
+    {
+        Response=gunyumission::ReadTacticalPayoff(State->Beats);
+    }
     if(Response.Line.IsEmpty())
     {
         const auto& Beat=State->Beats.Last();

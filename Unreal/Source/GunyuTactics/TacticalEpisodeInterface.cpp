@@ -97,7 +97,7 @@ void ATacticalController::BuildEpisodeInterface(TSharedRef<SCanvas> Canvas)
                 },[this,Index] { ChooseNovelReply(Index==0); },
                 [this,Index] { return Index==0 || !CanChooseLuoyangFromNovel() || Field->CanIssue(ETacticalCommand::LuoyangDepot); })];
     Canvas->AddSlot().Position(FVector2D(64,492)).Size(FVector2D(1472,98))[CoalitionChoices];InputPanels.Add(CoalitionChoices);
-    auto Council=CampaignCouncilWidget();Canvas->AddSlot().Position(FVector2D(64,440)).Size(FVector2D(1472,152))[Council];InputPanels.Add(Council);
+    auto Council=CampaignCouncilWidget();Canvas->AddSlot().Position(FVector2D(64,408)).Size(FVector2D(1472,184))[Council];InputPanels.Add(Council);
     BuildNovelHistory(Canvas);
     BuildNovelPlan(Canvas);
     BuildCouncilScene(Canvas);

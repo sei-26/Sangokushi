@@ -42,6 +42,45 @@ namespace frontline
         }
         return r;
     }
+    ColumnRead ReadLuoyangColumn(const StrategistJourney& j)
+    {
+        ColumnRead r;if(!HasLuoyangColumn(j) || !TacticChain::Living(j.world,5)) return r;
+        const auto& w=j.world;r.tile=w.armies[5].tile;
+        if(r.tile==LuoyangEntry) {r.reason=ColumnStop::Arrived;return r;}
+        if(w.tiles[j.goal].owner!=0) {r.reason=ColumnStop::Gate;r.tile=j.goal;return r;}
+        if(j.chain.disordered[5]) {r.reason=ColumnStop::Disorder;return r;}
+        bool flag=false;for(int a=0;a<3;++a) if(w.armies[a].tile==j.goal && CanOccupyObjective(w.armies[a])) flag=true;
+        if(!flag) {r.reason=ColumnStop::Flag;r.tile=j.goal;return r;}
+        if(j.intelligence[0].EnemyNear(w,j.goal,1)) {r.reason=ColumnStop::FlagThreat;r.tile=j.goal;return r;}
+        if(j.intelligence[0].EnemyNear(w,r.tile,1)) {r.reason=ColumnStop::Contact;return r;}
+        const auto entry=ReadLuoyangEntry(j);r.safe=entry.safe;
+        if(entry.route.size()>1) {r.reason=ColumnStop::Ready;r.tile=entry.route[1];return r;}
+        auto copy=std::make_unique<Campaign>(w);
+        for(auto& army:copy->armies) army.troops=0;
+        copy->armies[5]=w.armies[5];
+        for(const auto& c:j.intelligence[0].contacts) if(c.current && w.Hostile(0,c.observed.faction)) copy->armies[c.id]=c.observed;
+        const int next=JourneyAdvanceStep(*copy,w.armies[5].tile,LuoyangEntry,true,j.goal);
+        for(int a=0;a<int(w.armies.size());++a) if(a!=5 && w.armies[a].faction==0 && TacticChain::Living(w,a) && w.armies[a].tile==next)
+        {r.reason=ColumnStop::Ally;r.tile=next;r.blocker=a;return r;}
+        r.reason=ColumnStop::NoPath;return r;
+    }
+    std::u32string LuoyangColumnReason(const StrategistJourney& j)
+    {
+        const auto r=ReadLuoyangColumn(j);
+        switch(r.reason)
+        {
+        case ColumnStop::Gate:return U"南門の敵を退け、主力を旗へ";
+        case ColumnStop::Flag:return U"門前の旗が空いている。主力一隊を戻そう";
+        case ColumnStop::FlagThreat:return U"門前が交戦中。捕捉中の敵を引き離そう";
+        case ColumnStop::Disorder:return U"本隊が混乱中。近くの仲間で立て直そう";
+        case ColumnStop::Contact:return U"本隊が接敵中。敵を引き離して前路を開こう";
+        case ColumnStop::Ally:return j.world.generals[j.world.armies[r.blocker].general].name+U"が前路にいる。道を譲ろう";
+        case ColumnStop::NoPath:return U"前路を通れない。入城路の配置を確かめよう";
+        case ColumnStop::Arrived:return U"本隊が入城点へ到着";
+        case ColumnStop::Ready:return r.safe ? U"入城路の安全を確認。旗を保ち次の指揮へ":U"本隊は進軍可能。前路を確かめながら進もう";
+        default:return {};
+        }
+    }
     bool CanGuideColumn(const StrategistJourney& j,int officer)
     {
         return officer>=0 && officer<3 && j.stage==JourneyStage::Battle && HasLuoyangColumn(j) &&
@@ -49,7 +88,8 @@ namespace frontline
             j.battleReview.campaign.escortOn!=j.turn && j.battleReview.campaign.columnMovedOn!=j.turn &&
             TacticChain::Living(j.world,officer) && TacticChain::Living(j.world,5) && !j.chain.spent[officer] &&
             !j.chain.disordered[officer] && j.world.armies[officer].troops>=150 && j.world.armies[officer].morale>=20 &&
-            j.world.MapDistance(j.world.armies[officer].tile,j.world.armies[5].tile)<=2 && !ReadLuoyangEntry(j).safe;
+            j.world.MapDistance(j.world.armies[officer].tile,j.world.armies[5].tile)<=2 &&
+            ReadLuoyangColumn(j).reason==ColumnStop::Ready && !ReadLuoyangEntry(j).safe;
     }
     bool GuideColumn(StrategistJourney& j,int officer)
     {

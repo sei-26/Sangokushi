@@ -4,19 +4,22 @@
 #include "JourneyLuoyangGate.hpp"
 #include "JourneyAutoBattle.hpp"
 #include "Misc/FileHelper.h"
+#include "TacticalMissionResponse.h"
+#include "TacticalSoldierMotion.h"
 using namespace frontline;
 bool ATacticalField::PreparePacingDecisionPreview(int Phase)
 {
-    if(Phase<0 || Phase>4) return false;
-    if(Phase==2 || Phase==3)
+    if(Phase<0 || Phase>6) return false;
+    if(Phase==2 || Phase==3 || Phase==6)
     {
         if(!PrepareCampaignArcPreview(3) || !State->Journey.Continue()) return false;
         Refresh();
         if(Phase==2) return State->HUD.CouncilProposals.Num()==3;
-        const auto Proposal=State->HUD.CouncilProposals[0];
+        const auto Proposal=State->HUD.CouncilProposals[Phase==6 ? 1:0];
         if(!UseCampaignCouncil(Proposal)) return false;
         auto& J=State->Journey;State->BeforeBattle=std::make_unique<StrategistJourney>(J);
         if(!J.Prepare(0,0)) return false;
+        if(Phase==6) {State->bNoPlayback=false;Refresh();State->TerrainSnapshot.Reset();BuildTerrain();return true;}
         for(int C=0;C<50 && J.stage==JourneyStage::Battle;++C)
         {
             auto P=PlanJourneyAutoBattle(J);if(!P.tactics.empty()) J.Execute(P.tactics);
@@ -37,12 +40,18 @@ bool ATacticalField::PreparePacingDecisionPreview(int Phase)
     J.battleReview.campaign.columnMovedOn=0;J.battleReview.campaign.escortOn=0;J.battleReview.campaign.escortBy=-1;
     J.intelligence[0].visible.fill(Phase==0);State->Selected=2;State->Target=-1;
     State->Realtime.Reset();State->Orders.clear();State->Input=ETacticalInput::Select;
+    if(Phase==5) J.chain.disordered[5]=true;
     Refresh();State->TerrainSnapshot.Reset();BuildTerrain();
-    return Phase==0 ? ReadLuoyangEntry(J).safe:CanGuideColumn(J,2);
+    return Phase==5 ? ReadLuoyangColumn(J).reason==ColumnStop::Disorder:Phase==0 ? ReadLuoyangEntry(J).safe:CanGuideColumn(J,2);
 }
 bool ATacticalField::PacingDecisionSmokeTest()
 {
     auto Check=[](bool V,const TCHAR* Why){if(!V) UE_LOG(LogTemp,Error,TEXT("GUNYU_PACING_DECISION: FAIL %s"),Why);return V;};
+    if(!Check(gunyumission::TacticalPayoffSmokeTest(),TEXT("tactic payoff requires observed ground gained or actual main-force movement"))) return false;
+    gunyumotion::FCompany Foot,Cavalry;Cavalry.bCavalry=true;
+    if(!Check(gunyumotion::FormationOffset(Cavalry,0,16).SizeSquared()>gunyumotion::FormationOffset(Foot,0,16).SizeSquared(),TEXT("cavalry uses visibly wider ranks than infantry"))) return false;
+    if(!Check(PreparePacingDecisionPreview(5) && !Presentation().bColumnAidReady && Presentation().ColumnStatus.Contains(TEXT("混乱")),TEXT("a blocked army shows its cause and disables useless aid"))) return false;
+    if(!Check(PreparePacingDecisionPreview(6) && State->Journey.world.armies[5].tile==Campaign::At(8,7),TEXT("Guan Yu's plan changes the real main-force route"))) return false;
     if(!Check(PreparePacingDecisionPreview(2),TEXT("actual campaign offers three council voices"))) return false;
     std::vector<std::uint8_t> Before,After;if(!ExportSession(Before)) return false;
     BuildCampaignCouncil();Refresh();

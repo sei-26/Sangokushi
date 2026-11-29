@@ -15,4 +15,6 @@ namespace gunyumission
     bool DefenseSmokeTest();
     bool CreditSmokeTest();
     bool SmokeTest();
+    gunyuresponse::FRead ReadTacticalPayoff(const TArray<FBattleBeat>& Beats);
+    bool TacticalPayoffSmokeTest();
 }

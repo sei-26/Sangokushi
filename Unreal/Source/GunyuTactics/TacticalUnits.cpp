@@ -91,7 +91,7 @@ void ATacticalField::RenderUnits()
             const float Stature=Motion.Stature;
             if(Unit.bCavalry)
             {
-                Horse(HorseParts,Base,Heading,Unit.Motion,State->VisualTime*15.f+Soldier*1.8f);
+                Horse(HorseParts,Base,Heading,FMath::Max(Motion.March,Motion.Advance),State->VisualTime*15.f+Soldier*1.8f);
                 Base.Z+=27.f;
             }
             gunyuinfantry::Soldier(Body,Pose,Base,Heading.Quaternion(),Equipment.VisualScale,Stature,Equipment);

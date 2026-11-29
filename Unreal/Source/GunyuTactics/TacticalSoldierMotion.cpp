@@ -14,7 +14,7 @@ namespace gunyumotion
     }
     FCompany Read(const FVisualUnit& U,const TArray<FVisualUnit>& Visible,const FBattleBeat* B,float P)
     {
-        FCompany M;M.Progress=FMath::Clamp(P,0.f,1.f);M.Facing=U.bEnemy ? -FVector::ForwardVector:FVector::ForwardVector;
+        FCompany M;M.bCavalry=U.bCavalry;M.Progress=FMath::Clamp(P,0.f,1.f);M.Facing=U.bEnemy ? -FVector::ForwardVector:FVector::ForwardVector;
         M.Before=M.Rest=M.Action=Rest(U);M.Brace=U.bGuarded ? 1.f:0.f;M.Stature=U.bConcealed ? .65f:1.f;
         auto Disorder=[](const FVisualUnit& V) { return V.bDisordered ? 1.f:V.bPressured ? .3f:0.f; };
         auto Rout=[](const FVisualUnit& V) { return FMath::Clamp((25-V.Morale)/25.f,0.f,1.f); };
@@ -62,8 +62,11 @@ namespace gunyumotion
     {
         const FVector Base=FMath::Lerp(gunyuformation::Offset(M.Before,Soldier,Count),gunyuformation::Offset(M.Rest,Soldier,Count),M.StateBlend);
         FVector Offset=FMath::Lerp(Base,gunyuformation::Offset(M.Action,Soldier,Count),M.FormationBlend);
+        if(M.bCavalry) {Offset.X*=1.65f;Offset.Y*=1.45f;}
+        else Offset.Y*=1-.15f*M.Brace;
+        Offset*=1+M.Disorder*.23f+M.Rout*.32f;
         Offset+=FVector(FMath::Sin(Soldier*2.3f)*8,FMath::Sin(Soldier*1.71f)*10,0)*M.Disorder;
-        Offset.X+=M.Advance*(Soldier<Count/3 ? 11.f:4.f)-M.Rout*(5+(Soldier%3)*4);
+        Offset.X+=M.Advance*(Soldier<Count/3 ? (M.bCavalry ? 24.f:11.f):4.f)-M.Rout*(12+(Soldier%3)*8);
         return Offset;
     }
     FPose Pose(const FCompany& M,int Soldier,int UnitId,float Time)
@@ -74,7 +77,7 @@ namespace gunyumotion
         const float Wind=M.bAttack ? Pulse(.14f,.30f,.33f,.46f,P):0;
         const float Thrust=M.bAttack ? Pulse(.32f,.48f,.58f,.84f,P):0;
         const float Hit=M.Recoil*(.65f+.35f*FMath::Abs(FMath::Sin(Soldier*2.1f)));
-        const float Gait=Time*12+Soldier*.91f+UnitId*.7f;
+        const float Gait=Time*(M.bCavalry ? 16.f:12.f)+Soldier*.91f+UnitId*.7f;
         const float Idle=FMath::Sin(Time*2+Soldier*.73f+UnitId)*.3f;
         R.Root=FVector(Thrust*7-Wind*3-Hit*13-M.Rout*3,(Hit*3+M.Disorder)*FMath::Sin(Soldier*1.3f),FMath::Abs(FMath::Sin(Gait))*M.March*1.7f-M.Disorder);
         R.Torso=FQuat::FindBetweenNormals(FVector::UpVector,FVector(.16f*Thrust-.09f*Wind-.23f*Hit+.04f*M.March,0,1).GetSafeNormal());

@@ -45,7 +45,8 @@ void ATacticalField::BuildCommandFocus()
         H.bColumnAidReady=Free && !State->bAutoBattle && CanGuideColumn(J,State->Selected);
         H.ColumnAidOfficer=State->Selected;H.ColumnAidTurn=J.turn;H.ColumnAidRevision=J.world.revision;
         H.ColumnAidLabel=JourneyText(J.world.generals[J.world.armies[State->Selected].general].name)+
-            (H.bColumnAidReady ? TEXT("で露払い／行動・士気8"):TEXT("：本隊2マス内の未行動隊で露払い"));
+            (H.bColumnAidReady ? TEXT("で露払い／行動・士気8"):
+                ReadLuoyangColumn(J).reason!=ColumnStop::Ready ? TEXT("：まず本隊の停止原因を解消しよう"):TEXT("：本隊2マス内の未行動隊で露払い"));
     }
     Add(2,-1,J.goal,J.HasCoalitionBattle() && J.coalitionPlan==CoalitionPlan::Protect ? TEXT("帰還点を見る"):TEXT("旗の場所を見る"),
         TEXT("確保する場所へ注目。選択と停止だけで、移動・戦法・兵糧は使わない。"));

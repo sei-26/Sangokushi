@@ -23,6 +23,11 @@ void ATacticalField::BuildMissionPresentation()
         H.MissionAdvice=Open ? TEXT("門前を保ち、孫堅本隊を通せ"):TEXT("南門を開き、本隊へ合図を");
         H.MissionStep=FString::Printf(TEXT("南門：%s ｜ 孫堅 %d兵 ｜ 入城まで%dマス"),Open ? TEXT("開門"):TEXT("敵が守備"),Main.troops,J.world.MapDistance(Main.tile,LuoyangEntry));
         H.MissionFocusTile=Open ? Main.tile:J.goal;
+        const auto Column=ReadLuoyangColumn(J);
+        H.ColumnDetail=JourneyText(LuoyangColumnReason(J));H.MissionAdvice=H.ColumnDetail;
+        const TCHAR* States[]={TEXT("本隊：未出陣"),TEXT("開門を待つ"),TEXT("旗の守備を待つ"),TEXT("門前が交戦中"),TEXT("混乱・立て直しを"),TEXT("接敵・前路を開け"),TEXT("味方の退避を待つ"),TEXT("前路を確認"),TEXT("入城点へ到着"),TEXT("入城へ進軍可能")};
+        H.ColumnStatus=States[int(Column.reason)];
+        if(Column.reason!=ColumnStop::Ready && Column.reason!=ColumnStop::Arrived) H.MissionFocusTile=Column.tile;
         H.MissionDetail=TEXT("南門前に主力を入れ、周囲の敵を退けると開門。本隊は通常の更新で一歩ずつ入城点へ進む。門前の旗が離れるか接敵・混乱すると止まる。旗を保つ隊と本隊の前路を空ける隊を分けよう。門前の確保と本隊の到着で決着。本隊が壊滅すれば敗北。");
         if(J.battleReview.campaign.columnPacing)
         {

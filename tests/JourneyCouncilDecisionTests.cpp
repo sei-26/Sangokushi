@@ -25,14 +25,16 @@ int main()
     assert(HasReturningPursuers(j) && j.world.armies[9].arm==Arm::Cavalry && j.world.armies[9].tile==Campaign::At(8,11));
     Battle(j);assert(j.Continue());Save(*source);
     for(auto aim:{CouncilAim::Rescue,CouncilAim::Regroup,CouncilAim::Pursuit})
+    for(auto difficulty:{JourneyDifficulty::Story,JourneyDifficulty::Standard})
     {
         auto s=std::make_unique<JourneySaveData>(*source);auto& q=s->journey;
         assert(CanChooseCouncil(q,aim) && ChooseCouncil(q,aim) && !ChooseCouncil(q,aim));Save(*s);
-        assert(q.battleReview.campaign.aim==aim);s->beforeBattle=q;assert(q.Prepare(q.CanPrepare(1) ? 1:0,0));
+        assert(q.battleReview.campaign.aim==aim);q.difficulty=difficulty;s->beforeBattle=q;assert(q.Prepare(q.CanPrepare(1) ? 1:0,0));
         assert(q.battleReview.campaign.aim==aim);
         const int hero=aim==CouncilAim::Rescue ? 0:aim==CouncilAim::Regroup ? 1:2;
         const int tile=aim==CouncilAim::Rescue ? Campaign::At(8,9):aim==CouncilAim::Regroup ? Campaign::At(9,6):Campaign::At(10,9);
         assert(q.world.armies[hero].tile==tile);
+        if(aim==CouncilAim::Regroup) assert(q.world.armies[5].tile==Campaign::At(8,7) && q.world.armies[4].tile==Campaign::At(12,7));
         std::set<int> occupied;for(const auto& army:q.world.armies) if(army.troops>0) assert(occupied.insert(army.tile).second);
         Save(*s);Battle(q);Save(*s);
     }

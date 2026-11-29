@@ -8,6 +8,7 @@ void ATacticalField::TogglePlaytest()
 {
     if(State->Playtest.bActive) { FinishPlaytest();Refresh();return; }
     State->Playtest.Start();MarkPlaytest(TEXT("start"));
+    State->Playtest.ObserveBattle(State->Journey.stage==frontline::JourneyStage::Battle,State->Journey.won,State->Journey.mission,State->Journey.turn);
     State->Report=TEXT("10分の試遊記録を開始。迷ったらF7、終了はF8。操作の種類と時間をこのPCへ記録する。");Refresh();
 }
 void ATacticalField::MarkPlaytest(const FString& Kind)
@@ -16,7 +17,8 @@ void ATacticalField::SamplePlaytest(float Delta,bool bInMenu)
 {
     if(bInMenu || !State->Playtest.bActive) return;
     const auto& J=State->Journey;const bool Entry=frontline::HasLuoyangColumn(J) && J.stage==frontline::JourneyStage::Battle && J.world.tiles[J.goal].owner==0;
-    if(State->Playtest.Sample(Delta,State->HUD.bDecisionPaused,Entry)) { FinishPlaytest();Refresh(); }
+    State->Playtest.ObserveBattle(J.stage==frontline::JourneyStage::Battle,J.won,J.mission,J.turn);
+    if(State->Playtest.Sample(Delta,State->HUD.bDecisionPaused,Entry,J.mission)) { FinishPlaytest();Refresh(); }
 }
 void ATacticalField::FinishPlaytest()
 {

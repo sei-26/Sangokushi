@@ -54,6 +54,11 @@ namespace frontline
                 e.lines.push_back({2,U"敵が逃げてんだろ？ 今なら米も取り返せる。軍師、俺を先に出せ。今度は待つだけじゃ終われねえ！",U"張飛が西へ向く。まだ戦の熱が残っている。"});
                 e.lines.push_back({1,U"追う前に、足場を残せ。門前を固めれば、本隊も後の兵も通せる。私を前へ置け、軍師。",U"関羽は張飛の槍を押さえず、地図の門へ手を置いた。"});
                 e.lines.push_back({0,U"私は、本隊と帰る兵の道を先にしたい。二人の言うことも分かる。軍師、君は何を一番先に通したい？",U"三人の視線が、主人公の同じ地図へ集まる。"});
+                for(int a=0;a<3;++a)
+                {
+                    const auto memory=CouncilMemory(j,a);if(memory.empty()) continue;
+                    for(auto it=e.lines.rbegin();it!=e.lines.rend();++it) if(it->speaker==a) {it->text=memory+U" "+it->text;break;}
+                }
                 e.lines.push_back({3,U"三人とも、違うものを見ていてくれてよかった。何を先にするかは、俺が決める。その理由も、皆に話す。",U"主人公が地図の向きを変え、三人へ見せた。"});
             }
             if(j.stage==JourneyStage::Debrief)

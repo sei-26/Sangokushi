@@ -185,6 +185,7 @@ struct FMissionProgress
 {
     int VeteranOfficer=-1,VeteranReadyDay=0,VeteranOrigin=-1;
     int GuideOfficer=-1,GuidedSteps=0;
+    int ColumnState=-1;
     FGrandProgress Grand;
     int Convoy=-1,Total=0,Held=-1,Required=0;
     int ConvoyNext=-1,DirectedMovers=0;
@@ -234,7 +235,7 @@ struct FTacticalPresentation
     TArray<FCouncilProposal> CouncilProposals;
     bool bColumnAidVisible=false,bColumnAidReady=false;
     int ColumnAidOfficer=-1,ColumnAidTurn=0,ColumnAidRevision=0;
-    FString ColumnAidLabel;
+    FString ColumnAidLabel,ColumnStatus,ColumnDetail;
     struct FBattleChoice
     {
         FString Title,Outcome,Cost,Detail;

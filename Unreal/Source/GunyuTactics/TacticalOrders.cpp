@@ -172,7 +172,7 @@ void ATacticalField::EditOrder(int Index, int Direction)
 void ATacticalField::Issue(ETacticalCommand Command)
 {
     auto& J = State->Journey;
-    if (!CanIssue(Command)) return;
+    if (!CanIssue(Command)) {MarkPlaytest(TEXT("blocked_")+FString::FromInt(int(Command)));return;}
     MarkPlaytest(TEXT("command_")+FString::FromInt(int(Command)));
     if(Command==ETacticalCommand::AutoBattle)
     {

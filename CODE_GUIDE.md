@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-11-29：実際の戦法から本隊の前進・敵地の占有への応答は `TacticalBattlePayoff.cpp`、本隊の停止原因は `JourneyLuoyangGate.*` の `ReadLuoyangColumn`。三案の本隊配置と履歴由来の声は `JourneyCouncil.*`。`JourneyCommandClarityTests.cpp` が不可理由・無駄な費用・視界の境界を検証する。[六項目の改修](TACTICAL_PAYOFF_AND_COUNCIL_ROUTES.md)。
+
 2026-11-29：`JourneyCouncil.*` が三人の提案・初期配置・追撃隊の再登場、`JourneyReserveWork.*` が視界を増やさない温存役の予測、`JourneyLuoyangGate.*` が確認済みの入城と有料の露払いを担当する。UEの `TacticalCampaignCouncil*` が軍議、`TacticalPlaytest*` が任意のローカル試遊記録。保存27。[仕様と互換](PACING_DECISIONS_AND_PLAYTEST.md)。
 
 危機から対象・本隊・旗を見る入口は `TacticalCommandFocus.cpp` と `TacticalCommandFocusInterface.cpp`。通常の戦法欄の省スペース表示は `TacticalManualTactics.cpp`。実際の洛陽入城列は `NewGame/JourneyLuoyangGate.cpp`、開門後の敵後衛は `StrategistJourneyAI.cpp`、軍勢の後続列と門扉は `TacticalFollowingRanks.cpp`。`TacticalCommandFocusQA.cpp` は操作・捕捉・実進行の検証。 [仕様と新旧保存の区別](COMMAND_AND_LUOYANG_UPGRADE.md)。
