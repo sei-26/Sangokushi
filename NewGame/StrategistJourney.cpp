@@ -1,5 +1,6 @@
 ﻿#include "StrategistJourney.hpp"
 #include "JourneyEpisode.hpp"
+#include "JourneyLuoyangGate.hpp"
 #include <memory>
 
 namespace frontline
@@ -247,6 +248,7 @@ namespace frontline
             world.armies.push_back(ally);
         }
 		PrepareGrandBattle();
+        PrepareLuoyangColumn(*this);
 		stage = JourneyStage::Battle;
 		chain.Reset(world);
 		if (choice == 0)

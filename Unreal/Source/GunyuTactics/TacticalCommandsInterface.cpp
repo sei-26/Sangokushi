@@ -56,7 +56,8 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
        + SVerticalBox::Slot().AutoHeight()[Command(ETacticalCommand::Resupply,[this] { return Field->Presentation().ResupplyLabel; })]
        + SVerticalBox::Slot().AutoHeight()[Label([] { return TEXT("主力へ糧1,800を分配・士気＋20。行動権は戻らない"); },11,Gold)]];
     auto Simple=SNew(SVerticalBox);
-    Simple->AddSlot().AutoHeight().Padding(0,0,0,6)[BuildGrandOrderInterface()];
+    Simple->AddSlot().AutoHeight().Padding(0,0,0,6)[SNew(SBox).Visibility_Lambda([this]
+      { return Field->Presentation().bGrandOrdersPending ? EVisibility::Visible:EVisibility::Collapsed; })[BuildGrandOrderInterface()]];
     auto PressedMarch=MakeShared<FTacticalPresentation::FMissionMarch>();
     Simple->AddSlot().AutoHeight().Padding(0,0,0,7)
       [SNew(SButton).ButtonStyle(&CommandStyle()).IsFocusable(false).ContentPadding(FMargin(7,6))
@@ -110,8 +111,9 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
       + SHorizontalBox::Slot().FillWidth(1)[Command(ETacticalCommand::Hold,[] { return TEXT("ここを守れ！"); })]]];
     auto Content=SNew(SVerticalBox);
     Content->AddSlot().AutoHeight().Padding(0,0,0,7)[BattlePhasesWidget()];
+    Content->AddSlot().AutoHeight().Padding(0,0,0,6)[CommandFocusWidget()];
     Content->AddSlot().AutoHeight().Padding(0,0,0,6)
-      [SNew(SBox).Visibility_Lambda([this] { return !ShowOpeningOrder() && !Field->Presentation().MissionAdvice.IsEmpty() && !Field->Presentation().Decision.bVisible ? EVisibility::Visible:EVisibility::Collapsed; })
+      [SNew(SBox).Visibility_Lambda([this] { return Field->Presentation().CommandFocus.IsEmpty() && !ShowOpeningOrder() && !Field->Presentation().MissionAdvice.IsEmpty() && !Field->Presentation().Decision.bVisible ? EVisibility::Visible:EVisibility::Collapsed; })
        .ToolTipText_Lambda([this] { const auto& H=Field->Presentation();return FText::FromString(H.MissionDetail+TEXT("\n")+H.GrandOrderStatus); })
        [SNew(SVerticalBox)
          + SVerticalBox::Slot().AutoHeight()[Label([] { return TEXT("今の役目"); },11,Gold)]

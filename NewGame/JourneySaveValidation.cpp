@@ -1,5 +1,6 @@
 ﻿#include "JourneyArchive.hpp"
 #include "JourneyBattlefield.hpp"
+#include "JourneyLuoyangGate.hpp"
 #include <cmath>
 
 namespace frontline
@@ -216,7 +217,7 @@ namespace frontline
                !ChainRecord(j.lastChain) || !Enum(j.promise,1) || !Enum(j.convoyRoute,1) || !Cell(j.goal) || !Range(j.preparation,0,1) ||
                !Range(j.convoyStep,0,7) || !Range(j.heldTurns,0,12) || !Review(j.battleReview) || !Assignments(j.assignments,j.mission,j.Battlefield(),j.IsRescue(),j.stage==JourneyStage::Preparation) ||
                w.cities.size()!=2 || w.generals.size()<5 || w.generals.size()>GrandBattleArmyCount || n>GrandBattleArmyCount ||
-               ((j.stage==JourneyStage::Battle || j.stage==JourneyStage::Debrief) && n!=(j.HasGrandBattle() ? GrandBattleArmyCount:((j.HasConvoy() || j.HasSunJian())?6u:5u))) ||
+               ((j.stage==JourneyStage::Battle || j.stage==JourneyStage::Debrief) && n!=(j.HasGrandBattle() ? GrandBattleArmyCount:((j.HasConvoy() || j.HasSunJian() || HasLuoyangColumn(j))?6u:5u))) ||
                !w.hexMap || w.player!=0 || !Range(w.day,0,10000)) return false;
             for(const auto& c:w.cities) if(!Cell(c.tile) || !Range(c.owner,0,1) || !Range(c.troops,0,1000000) ||
                 !Range(c.food,0,10000000) || !Range(c.gold,0,10000000)) return false;
@@ -233,6 +234,8 @@ namespace frontline
             if(j.HasSunJian() && j.stage!=JourneyStage::Preparation && j.battleReview.resolution!=JourneyResolution::Unfought &&
                 (n!=(j.HasGrandBattle() ? GrandBattleArmyCount:6u) || w.armies[5].faction!=0 || w.armies[5].arm!=Arm::Spear || w.armies[5].general!=5 ||
                     w.armies[3].faction!=1 || w.armies[3].arm!=Arm::Cavalry)) return false;
+            if(HasLuoyangColumn(j) && (w.armies[5].faction!=0 || w.armies[5].arm!=Arm::Spear ||
+                j.goal!=11+5*Width || (j.won && j.stage!=JourneyStage::Preparation && w.armies[5].tile!=LuoyangEntry))) return false;
             for(const auto& t:w.tiles) if(!Enum(t.terrain,5) || !Range(t.owner,-1,1)) return false;
             for(const auto& b:w.bonds) if(!Range(b.a,0,int(w.generals.size())-1) || !Range(b.b,0,int(w.generals.size())-1) || !Range(b.value,0,100)) return false;
             for(const auto* bits:{&j.chain.concealed,&j.chain.moved,&j.chain.spent,&j.chain.disordered,

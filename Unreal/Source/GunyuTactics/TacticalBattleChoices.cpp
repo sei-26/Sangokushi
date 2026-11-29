@@ -62,6 +62,9 @@ void ATacticalField::BuildBattleChoices()
             std::none_of(Plan.orders.begin(),Plan.orders.end(),[&](const auto& O){return O.army==A;})) ++Ready;
         const FString Reserve=Ready==1 ? JourneyText(RemainingOfficers(J,Plan.orders)):Ready==0 ? FString(TEXT("なし")):FString::Printf(TEXT("%d隊"),Ready);
         Choice.Cost=FString::Printf(TEXT("士気%d / 温存："),Plan.moraleCost)+Reserve;
+        if(J.HasYangrenStrategy() && !J.YangrenCounterRepelled())
+            Choice.Cost+=Ready>0 ? TEXT("\n反撃を支える戦法が残る"):TEXT("\nこの指揮の戦法を使い切る");
+        else if(Ready==0) Choice.Cost+=TEXT("\n次の危機は通常の行動回復を待つ");
         Choice.Detail+=TEXT("\nこの策で戦法の行動を使わない仲間：")+JourneyText(RemainingOfficers(J,Plan.orders));
         Choice.Detail+=TEXT("\n参加する隊の行動と士気を使って、今すぐ発動。参加しない隊の行動は使わない。捕捉からの見込みで、未知の状況では停止することもある。");
         H.BattleChoices.Add(MoveTemp(Choice));

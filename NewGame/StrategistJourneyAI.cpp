@@ -1,5 +1,6 @@
 ﻿#include "StrategistJourney.hpp"
 #include "TacticBattlefield.hpp"
+#include "JourneyLuoyangGate.hpp"
 #include "JourneyStrategicResponse.hpp"
 #include "JourneyCampaignSupport.hpp"
 #include <memory>
@@ -24,6 +25,20 @@ namespace frontline
                 if (contact.current && contact.id >= 0 && contact.id < static_cast<int>(view->armies.size()))
                     view->armies[contact.id] = contact.observed;
             return view;
+        }
+        void LuoyangWithdrawal(const Campaign& seen,const TacticChain& chain,std::vector<JourneyEnemyPlan>& plans)
+        {
+            for(auto& p:plans)
+            {
+                if(p.army<3 || p.army>4 || chain.disordered[p.army] || p.intent==JourneyEnemyIntent::Recover) continue;
+                bool engaged=false;
+                for(const auto& a:seen.armies) if(a.faction==0 && a.troops>0 && seen.MapDistance(a.tile,p.from)<=1) engaged=true;
+                if(engaged) continue;
+                const int next=JourneyAdvanceStep(seen,p.from,Campaign::At(14,5),true);
+                bool reserved=false;for(const auto& q:plans) if(q.army!=p.army && q.next!=q.from && q.next==next) reserved=true;
+                p.next=reserved ? p.from:next;p.target=Campaign::At(14,5);p.targetArmy=-1;p.occupyTarget=true;
+                p.intent=JourneyEnemyIntent::Reserve;p.role=JourneyEnemyRole::Reserve;p.danger.clear();
+            }
         }
         std::vector<JourneyEnemyPlan> AdaptivePlans(const Campaign& observed,const TacticChain& chain,const JourneyEnemyContext& context,bool campaign)
         {
@@ -142,6 +157,7 @@ namespace frontline
         if(HasGrandStrategy()) ApplyGuangzongFlankResponse(*view,chain,goal,plans);
         if(HasCoalitionBattle()) ApplyCoalitionEnemyRoles(*view,plans);
         if(HasYangrenStrategy()) ApplyYangrenCounterResponse(*view,chain,battleReview.grand.yangren.counterOn>0,plans);
+        if(HasLuoyangColumn(*this) && world.tiles[goal].owner==0) LuoyangWithdrawal(*view,chain,plans);
         return plans;
     }
     std::vector<JourneyEnemyPlan> StrategistJourney::PlanEnemyTurn() const
@@ -152,6 +168,7 @@ namespace frontline
         if(HasGrandStrategy()) ApplyGuangzongFlankResponse(*observed,chain,goal,plans);
         if(HasCoalitionBattle()) ApplyCoalitionEnemyRoles(*observed,plans);
         if(HasYangrenStrategy()) ApplyYangrenCounterResponse(*observed,chain,battleReview.grand.yangren.counterOn>0,plans);
+        if(HasLuoyangColumn(*this) && world.tiles[goal].owner==0) LuoyangWithdrawal(*observed,chain,plans);
         auto allies=PlanGrandAllies();
         plans.insert(plans.end(),allies.begin(),allies.end());
         return plans;
@@ -250,6 +267,7 @@ namespace frontline
             if(HasYangrenStrategy() && event.general==8 && event.tactic==Tactic::MountedCharge && reserve && reserve->current)
                 Report(U"呂布の親衛騎兵が突撃！ 森で受け止め、孫堅の隣に味方を残そう。");
         }
+        AdvanceLuoyangColumn(*this);
         for (int i = 0; i < 3; ++i) world.armies[i].scouting = false;
         ++turn;
         RefreshIntelligence();

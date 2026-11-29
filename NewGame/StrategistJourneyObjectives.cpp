@@ -1,5 +1,6 @@
 ﻿#include "StrategistJourney.hpp"
 #include "JourneyBattlefield.hpp"
+#include "JourneyLuoyangGate.hpp"
 #include <memory>
 
 namespace frontline
@@ -339,6 +340,14 @@ namespace frontline
                     U"交戦で荷駄隊が潰れ、兵糧を回収できなかった。次は車を攻撃せず、護衛を崩そう。");
                 return;
             }
+        }
+        else if(HasLuoyangColumn(*this))
+        {
+            const bool opened=world.tiles[goal].owner==0;
+            const int result=CheckLuoyangColumn(*this);
+            if(!opened && world.tiles[goal].owner==0) Report(U"南門が開いた！ 孫堅「その旗を下ろすな、今から本隊を通す！」門前を保ち、入城列の前路を守ろう。");
+            if(result<0) { Finish(false,U"孫堅の入城列が崩れた。門を開くだけでなく、本隊の前路を守る必要があった。");return; }
+            else if(result>0) { Finish(true,U"南門を開き、門前を維持して孫堅本隊を都へ通した。敵の後衛が退き、義勇軍の旗に入城の合図が返る。");return; }
         }
         else if(kind==JourneyObjective::CaptureCamp)
         {

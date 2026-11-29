@@ -10,6 +10,15 @@ namespace gunyugrand
         R.Mission=B.Mission;R.Tile=B.Goal;
         const bool Coalition=B.Mission==frontline::CoalitionMission,Yangren=B.Mission==frontline::YangrenMission;
         R.Speaker=Coalition ? frontline::CaoCao:Yangren ? frontline::SunJian:frontline::HuangfuSong;
+        if(B.Mission==frontline::LuoyangMission)
+        {
+            R.Speaker=frontline::SunJian;
+            if(!A.bWon && B.bWon)
+            { R.Kind=EGrandMoment::Victory;R.bVictory=true;R.Tile=12+4*frontline::Width;R.Title=TEXT("孫堅本隊、洛陽へ入る");R.Line=TEXT("孫堅「全軍、門を通れ！ 軍師、お前が開けた道だ！」");R.Reply=TEXT("主人公「追う隊は戻れ。俺たちも、あの門をくぐるぞ！」"); }
+            else if(!A.Opened && B.Opened)
+            { R.Kind=EGrandMoment::Breach;R.Title=TEXT("洛陽南門、開門！");R.Line=TEXT("孫堅「門が開いた！ 本隊、義勇軍の旗へ続け！」");R.Reply=TEXT("主人公「旗を下ろすな！ 本隊の道を空ける！」"); }
+            return R;
+        }
         if(!A.bWon && B.bWon)
         {
             R.Kind=EGrandMoment::Victory;R.bVictory=true;R.Title=TEXT("軍師の采配が、会戦を決めた");

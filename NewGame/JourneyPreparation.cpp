@@ -1,13 +1,16 @@
 ﻿#include "StrategistJourney.hpp"
 #include "JourneyBattlefield.hpp"
+#include "JourneyLuoyangGate.hpp"
 #include "HexGrid.hpp"
 #include <queue>
 namespace frontline
 {
     int StrategistJourney::TurnBudget() const
     {
+        const bool gate=HasLuoyangColumn(*this) || (stage==JourneyStage::Preparation && campaignFlow && grandCampaign &&
+            mission==LuoyangMission && luoyangPlan==LuoyangPlan::SouthGate);
         const int base=(IsRescue() ? 10:Definition().limit)+CombatSettings(difficulty).extraCycles+
-            (campaignFlow && mission==1 && history[0].rescued ? 2:0)+(PlansGrandBattle() ? 8:0)+(HasGrandStrategy() ? 6:0);
+            (campaignFlow && mission==1 && history[0].rescued ? 2:0)+(PlansGrandBattle() ? 8:0)+(HasGrandStrategy() ? 6:0)+(gate ? 8:0);
         const int counter=battleReview.grand.yangren.counterOn;
         // Reaching the rendezvous still has its original deadline. Once the
         // cavalry is actually released, allow a complete response window.

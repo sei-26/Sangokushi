@@ -1,12 +1,15 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "JourneyLuoyangGate.hpp"
 using namespace frontline;
 void ATacticalField::BuildBattlePhases()
 {
     auto& H=State->HUD;const auto& J=State->Journey;
     if(J.stage!=JourneyStage::Battle) return;
     const auto& G=J.battleReview.grand;
-    if(J.HasGrandStrategy())
+    if(HasLuoyangColumn(J))
+    { H.BattlePhases={TEXT("南門開放"),TEXT("本隊通過"),TEXT("入城")};H.BattlePhase=J.world.tiles[J.goal].owner!=0 ? 0:J.world.MapDistance(J.world.armies[5].tile,LuoyangEntry)<=2 ? 2:1; }
+    else if(J.HasGrandStrategy())
     { H.BattlePhases={TEXT("前陣"),TEXT("本隊合流"),TEXT("本陣")};H.BattlePhase=G.ralliedOn ? 2:G.openedOn ? 1:0; }
     else if(J.HasCoalitionBattle())
     {

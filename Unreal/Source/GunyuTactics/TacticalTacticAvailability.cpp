@@ -59,7 +59,7 @@ void ATacticalField::BuildTacticAvailability()
 }
 void ATacticalField::RetargetObservedEnemy()
 {
-    if(IsPlaying() || State->Journey.stage!=JourneyStage::Battle) return;
+    if(IsPlaying() || State->Journey.stage!=JourneyStage::Battle || State->Target<0) return;
     const auto& Known=State->Journey.intelligence[0];const auto* Current=Known.Find(State->Target);
     if(Current && Current->current && Current->observed.troops>0) return;
     // Only target a live observed contact. Hidden army slots never authorize selection.

@@ -31,6 +31,19 @@ TSharedRef<SWidget> ATacticalController::GrandMomentOverlay()
         TArray<FCommandWave> Waves;const auto R=Field->ReadGrandMoment();const auto& Units=Field->VisualUnits();
         if(!bTacticCinema || R.Weight<=0 || Field->Presentation().Journey.bVisible || bSaveMenuOpen || bEpisodeOpen || bMarchPlanOpen || bBattleLogOpen ||
             !Units.IsValidIndex(R.FocusArmy) || Units[R.FocusArmy].Id<0 || Units[R.FocusArmy].Troops<=0) return Waves;
+        if(R.Kind==EGrandMoment::Breach || R.Kind==EGrandMoment::Rally || R.Kind==EGrandMoment::Relief)
+            for(int A=5;A<=7;++A) if(Units.IsValidIndex(A) && Units[A].Id>=0 && Units[A].Troops>0)
+            {
+                FCommandWave Signal;Signal.Color=FLinearColor(.95f,.75f,.25f,R.Weight*.75f);
+                const FVector Start=Field->SurfaceLocation(R.Tile)+FVector(0,0,50),End=Units[A].Position+FVector(0,0,70);
+                for(int I=0;I<=16;++I)
+                {
+                    FVector P=FMath::Lerp(Start,End,I/16.f);P.Z+=FMath::Sin(I*PI/16)*90;
+                    const auto S=MapLabelPosition(P,FVector2D::ZeroVector);
+                    if(S.X<-1000) { Signal.Points.Reset();break; }Signal.Points.Add(FVector2f(S-gunyulayout::MapOrigin));
+                }
+                if(Signal.Points.Num()>1) Waves.Add(MoveTemp(Signal));
+            }
         for(int Ring=0;Ring<2;++Ring)
         {
             const float Phase=FMath::Frac(R.Age*.45f+Ring*.5f),Radius=120+Phase*390;

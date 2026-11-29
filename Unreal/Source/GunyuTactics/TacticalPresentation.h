@@ -221,6 +221,14 @@ struct FTacticCinematicRead
 // UI receives observed information and cached predictions only.
 struct FTacticalPresentation
 {
+    struct FCommandFocus
+    {
+        FString Title,Detail;
+        int Army=-1,Tile=-1,Kind=0,Turn=0,Mission=-1,Revision=0;
+        bool bCanUse=false;
+    };
+    TArray<FCommandFocus> CommandFocus;
+    FString ArrivalMemory;
     struct FBattleChoice
     {
         FString Title,Outcome,Cost,Detail;

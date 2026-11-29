@@ -68,6 +68,11 @@ int main()
             std::cerr<<"flags goal="<<j.goal<<" opened="<<g.openedOn<<" rallied="<<g.ralliedOn<<" counter="<<g.yangren.counterOn<<" repel="<<g.yangren.repelledOn<<" mainDist="<<j.world.MapDistance(j.world.armies[5].tile,YangrenRally)<<"\n";
             for(int a=0;a<int(j.world.armies.size());++a) std::cerr<<a<<" tile="<<j.world.armies[a].tile<<" troops="<<j.world.armies[a].troops<<" morale="<<j.world.armies[a].morale<<"\n";
         }
+        else
+        {
+            assert(j.Continue() && j.ChooseLuoyangPlan(LuoyangPlan::SouthGate));
+            if(!Battle(*s)) { std::cerr<<"Luoyang failed\n";++failures; }
+        }
     }
-    assert(failures==0);std::cout<<"Campaign arc: 16 real routes from the first sortie through Guangzong, Bianshui and Yangren passed\n";
+    assert(failures==0);std::cout<<"Campaign arc: 16 real routes from the first sortie through Guangzong, Bianshui, Yangren and Luoyang passed\n";
 }

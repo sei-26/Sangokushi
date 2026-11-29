@@ -61,7 +61,15 @@ TSharedRef<SWidget> ATacticalController::ManualTacticsWidget()
           IgnoreMapInputThroughFrame=Frames+1;return FReply::Handled();
       })
       [Label([this] { return gunyucommand::MissionEnemy(Field->Presentation()) ? TEXT("役目の敵へ"):TEXT("届く敵へ"); },12,Gold)];
-    return SNew(SBox).Visibility_Lambda([this] { return ShowManualTactics() ? EVisibility::Visible:EVisibility::Collapsed; })
+    auto Compact=SNew(SVerticalBox).Visibility_Lambda([this]
+      { const auto& H=Field->Presentation();return ShowManualTactics() && !H.BattleChoices.IsEmpty() && H.Orders.IsEmpty() && !H.bChainSignalArmed ? EVisibility::Visible:EVisibility::Collapsed; })
+      + SVerticalBox::Slot().AutoHeight()[Label([this]
+        { const auto& H=Field->Presentation();return H.Officers.IsValidIndex(H.Selected) ? H.Officers[H.Selected].Name+TEXT("の戦法 ／ 一覧 F2"):FString(); },14,Gold)]
+      + SVerticalBox::Slot().AutoHeight().Padding(0,4)[SNew(SHorizontalBox)
+        + SHorizontalBox::Slot().FillWidth(3).Padding(0,0,4,0)[TacticPickerButton()]
+        + SHorizontalBox::Slot().FillWidth(1)[Command(ETacticalCommand::QueueTactic,[] { return TEXT("予約"); })]];
+    auto Detailed=SNew(SBox).Visibility_Lambda([this]
+      { const auto& H=Field->Presentation();return ShowManualTactics() && (H.BattleChoices.IsEmpty() || !H.Orders.IsEmpty() || H.bChainSignalArmed) ? EVisibility::Visible:EVisibility::Collapsed; })
       [SNew(STacticalChrome).Padding(8).Accent(FLinearColor(.92f,.62f,.20f))
         .ToolTipText_Lambda([this] { return FText::FromString(Field->Presentation().TacticAvailability); })
         [SNew(SVerticalBox)
@@ -104,4 +112,5 @@ TSharedRef<SWidget> ATacticalController::ManualTacticsWidget()
                 { return Field->Presentation().bGuardOrder ? EVisibility::Visible:EVisibility::Collapsed; })
                 [Command(ETacticalCommand::ReleaseGuard,[] { return TEXT("固守解除"); })]]
               + SHorizontalBox::Slot().FillWidth(2)[Command(ETacticalCommand::RealtimeStep,[] { return TEXT("1周期進める / ."); })]]]]];
+    return SNew(SVerticalBox)+SVerticalBox::Slot().AutoHeight()[Compact]+SVerticalBox::Slot().AutoHeight()[Detailed];
 }

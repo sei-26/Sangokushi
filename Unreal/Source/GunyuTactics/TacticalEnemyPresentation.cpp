@@ -2,6 +2,7 @@
 #include "TacticalState.h"
 #include "JourneyEnemyDoctrine.hpp"
 #include "JourneyEpisode.hpp"
+#include "JourneyLuoyangGate.hpp"
 
 void ATacticalField::ToggleThreatOverlay()
 {
@@ -53,6 +54,8 @@ void ATacticalField::BuildEnemyPresentation()
             else { Read.Intent=TEXT("孫堅の旗へ反撃する見込み");Read.Counter=TEXT("本隊のそばで支え合い、騎兵を混乱か戦意低下へ。孤立した隊へ狙いを変えることもある。"); }
         }
         Read.bSelected = Plan.army == State->Target;
+        if(frontline::HasLuoyangColumn(J) && J.world.tiles[J.goal].owner==0 && Plan.role==frontline::JourneyEnemyRole::Reserve)
+        { Read.Intent=TEXT("門を捨て、東へ退く見込み");Read.Counter=TEXT("追撃へ全員を回すと門前が空く。本隊を先に通すか、追う隊だけを分けよう。"); }
         if (Read.bSelected)
         {
             H.EnemyCounter = Read.Counter;

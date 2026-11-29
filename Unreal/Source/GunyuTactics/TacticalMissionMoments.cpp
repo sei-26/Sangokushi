@@ -6,6 +6,7 @@
 #include "JourneyDefense.hpp"
 #include "JourneyStrategicResponse.hpp"
 #include "JourneyCampaignSupport.hpp"
+#include "JourneyLuoyangGate.hpp"
 FMissionProgress ATacticalField::CaptureMissionProgress() const
 {
     const auto& J=State->Journey;FMissionProgress P;
@@ -24,6 +25,8 @@ FMissionProgress ATacticalField::CaptureMissionProgress() const
         B.Rescued=G.coalition.rescuedOn;B.Returned=G.coalition.returnedOn;
         B.Counter=G.yangren.counterOn;B.Repelled=G.yangren.repelledOn;
     }
+    if(HasLuoyangColumn(J))
+    { auto& B=P.Grand;B.bActive=true;B.bBattle=P.bBattle;B.bWon=J.won;B.Mission=J.mission;B.Goal=J.goal;B.Opened=J.world.tiles[J.goal].owner==0 ? 1:0; }
     if(P.bBattle && J.campaignFlow)
         for(int Id=0;Id<3;++Id)
         {

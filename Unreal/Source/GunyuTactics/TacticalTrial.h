@@ -15,6 +15,7 @@ class UProceduralMeshComponent;
 class UInstancedStaticMeshComponent;
 class ACameraActor;
 struct FJourneyState;
+namespace gunyuinfantry { struct FBatches; }
 struct FChainReview;
 namespace frontline { class StrategistJourney; struct JourneyWatchSnapshot; }
 namespace gunyuresponse { struct FRead; }
@@ -136,6 +137,7 @@ public:
     void PrepareTacticTargetPreview(int Variant);
     bool SelectNextTacticTarget();
     bool CanCompareTacticPositions() const;
+    bool UseCommandFocus(const FTacticalPresentation::FCommandFocus& Expected);
     bool BeginTacticPositionComparison();
     void SelectTacticPosition(int Tile);
     bool CommitTacticPosition();
@@ -204,6 +206,8 @@ public:
     bool PrepareDecisionBriefPreview(int Kind);
     bool PrepareCampaignArcPreview(int Phase);
     bool CampaignArcSmokeTest();
+    bool CommandFocusSmokeTest();
+    bool PrepareCommandFocusPreview(int Phase);
     bool BattleChoicesSmokeTest();
     bool UseBattleChoice(int Index,int ExpectedVersion);
     bool UseSupportChoice(int Index,int ExpectedVersion);
@@ -331,6 +335,7 @@ private:
     void RememberRetryDefenseAid(const FBattleBeat& Beat);
     gunyuresponse::FRead ReadRetryDefensePayoff(const FBattleBeat& Beat) const;
     void RenderUnits();
+    void BuildFollowingRanks(gunyuinfantry::FBatches& Body) const;
     FString ReadPlaybackReport() const;
     void RenderStandards();
     void BuildTerrain();
@@ -372,6 +377,7 @@ private:
     void BuildMarchPresentation();
     void BuildMissionMarch();
     void BuildBattlePhases();
+    void BuildCommandFocus();
     void BuildDutyProgress();
     bool BuildDutyTraffic();
     bool CanResumeDuty() const;
@@ -480,6 +486,7 @@ private:
     void FocusSelectedDuty();
     void FocusDutyObstacle();
     void FocusBattleTile(int Tile);
+    TSharedRef<SWidget> CommandFocusWidget();
     bool MissionFocusSmokeTest();
     bool DutyProgressSmokeTest();
     bool DutyResponseSmokeTest();

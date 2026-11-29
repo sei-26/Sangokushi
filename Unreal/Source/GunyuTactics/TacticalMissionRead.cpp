@@ -1,6 +1,7 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "JourneyDefense.hpp"
+#include "JourneyLuoyangGate.hpp"
 using namespace frontline;
 void ATacticalField::BuildMissionPresentation()
 {
@@ -15,7 +16,16 @@ void ATacticalField::BuildMissionPresentation()
             if(Seen.current && Seen.observed.troops>0 && J.world.Hostile(0,Seen.observed.faction) && J.world.MapDistance(Seen.observed.tile,Tile)<=1) ++Count;
         return Count;
     };
-    if(J.HasCoalitionBattle()) { BuildCoalitionBattlePresentation(); }
+    if(HasLuoyangColumn(J))
+    {
+        const auto& Main=J.world.armies[5];const bool Open=J.world.tiles[J.goal].owner==0;
+        H.GoalLabel=TEXT("本隊へ開く南門");H.SecondGoalTile=LuoyangEntry;H.SecondGoalLabel=TEXT("孫堅の入城点");
+        H.MissionAdvice=Open ? TEXT("門前を保ち、孫堅本隊を通せ"):TEXT("南門を開き、本隊へ合図を");
+        H.MissionStep=FString::Printf(TEXT("南門：%s ｜ 孫堅 %d兵 ｜ 入城まで%dマス"),Open ? TEXT("開門"):TEXT("敵が守備"),Main.troops,J.world.MapDistance(Main.tile,LuoyangEntry));
+        H.MissionFocusTile=Open ? Main.tile:J.goal;
+        H.MissionDetail=TEXT("南門前に主力を入れ、周囲の敵を退けると開門。本隊は通常の更新で一歩ずつ入城点へ進む。門前の旗が離れるか接敵・混乱すると止まる。旗を保つ隊と本隊の前路を空ける隊を分けよう。門前の確保と本隊の到着で決着。本隊が壊滅すれば敗北。");
+    }
+    else if(J.HasCoalitionBattle()) { BuildCoalitionBattlePresentation(); }
     else if(J.HasGrandBattle())
     {
         const auto& Grand=J.battleReview.grand;
