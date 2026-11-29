@@ -26,7 +26,12 @@ FString ATacticalField::TacticReservationBlockReason(int Candidate) const
     if(!Definition.targetsEnemy) return FString();
     const auto* Contact=J.intelligence[0].Find(Candidate==-2 ? State->Target:Candidate);
     if(!Contact || !Contact->current || Contact->observed.troops<=0)
+    {
+        if(Candidate==-2 && State->Target<0 && std::any_of(J.intelligence[0].contacts.begin(),J.intelligence[0].contacts.end(),
+            [](const auto& C){return C.current && C.observed.troops>0;}))
+            return TEXT("標的は未選択。敵の札か『届く敵へ』で選ぼう。");
         return J.HasConvoy() ? TEXT("確認中の敵なし。護送路を空け、指揮を進めよう。") : TEXT("確認中の敵なし。見えている敵を指定・索敵しよう。");
+    }
     return FString();
 }
 void ATacticalField::BuildTacticAvailability()
