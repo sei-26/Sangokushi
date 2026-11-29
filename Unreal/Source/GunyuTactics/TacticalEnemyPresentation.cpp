@@ -3,6 +3,7 @@
 #include "JourneyEnemyDoctrine.hpp"
 #include "JourneyEpisode.hpp"
 #include "JourneyLuoyangGate.hpp"
+#include "JourneyBattleMomentum.hpp"
 
 void ATacticalField::ToggleThreatOverlay()
 {
@@ -58,6 +59,26 @@ void ATacticalField::BuildEnemyPresentation()
         { Read.Intent=TEXT("門を捨て、東へ退く見込み");Read.Counter=TEXT("追撃へ全員を回すと門前が空く。本隊を先に通すか、追う隊だけを分けよう。"); }
         if (Read.bSelected)
         {
+            if(J.battleReview.momentum.tracked && (frontline::MomentumSources&(1<<Plan.army)))
+            {
+                Read.Intent+=TEXT(" ／ 指揮の旗");
+                FString Hint;
+                if(J.battleReview.momentum.broken&(1<<Plan.army)) Hint=TEXT("この旗の波及は使用済み。回復しても同じ旗からは再発生しない。");
+                else
+                {
+                    const int Nearby=frontline::ReadBattleMomentumNeighbours(J,Plan.army);FString Names;
+                    for(int A=3;A<11;++A) if(Nearby&(1<<A))
+                    {
+                        const auto* C=J.intelligence[0].Find(A);
+                        if(!Names.IsEmpty()) Names+=TEXT("・");
+                        Names+=JourneyText(J.world.generals[C->observed.general].name);
+                    }
+                    Hint=Names.IsEmpty() ? TEXT("指揮の旗。撃破か士気25以下で崩せる。捕捉中の波及先はなし。"):
+                        TEXT("旗を崩せば、")+Names+TEXT("へ士気−12と隙（見込み）。");
+                    Hint+=TEXT("\n撃破または士気25以下で、周囲3マスの同勢力へ一度だけ波及。戦法後の位置と生残で変わる。");
+                }
+                Read.Counter=Hint+TEXT("\n")+Read.Counter;
+            }
             H.EnemyCounter = Read.Counter;
             H.EnemyPlanHint=DoctrineHint;
             H.ThreatFrom = Plan.from; H.ThreatNext = Plan.next;

@@ -2,6 +2,7 @@
 #include "TacticalWidgets.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/SToolTip.h"
 using namespace gunyuui;
 TSharedRef<SWidget> ATacticalController::BuildBattleChoicesInterface()
 {
@@ -15,7 +16,9 @@ TSharedRef<SWidget> ATacticalController::BuildBattleChoicesInterface()
         auto Card=SNew(SButton).ButtonStyle(&CommandStyle()).IsFocusable(false).ContentPadding(FMargin(8,6))
           .Visibility_Lambda([this,Index] { return Field->Presentation().BattleChoices.IsValidIndex(Index) ? EVisibility::Visible:EVisibility::Collapsed; })
           .IsEnabled_Lambda([this,Index] { return !Field->IsPlaying() && !Field->IsAutoBattle() && Field->Presentation().BattleChoices.IsValidIndex(Index); })
-          .ToolTipText_Lambda([Read] { return FText::FromString(Read().Detail); })
+          .ToolTip(SNew(SToolTip)[SNew(SBox).WidthOverride(520)[Label([Read] { return Read().Detail; },14)]])
+          .OnHovered_Lambda([this,Index] { HoveredBattleChoice=Index;HoveredBattleChoiceVersion=Field->Presentation().BattleChoiceVersion; })
+          .OnUnhovered_Lambda([this,Index] { if(HoveredBattleChoice==Index) HoveredBattleChoice=-1; })
           .OnPressed_Lambda([this,PressedVersion] { *PressedVersion=Field->Presentation().BattleChoiceVersion; })
           .OnClicked_Lambda([this,Index,PressedVersion] { Field->UseBattleChoice(Index,*PressedVersion);return FReply::Handled(); })
           [SNew(SHorizontalBox)

@@ -899,6 +899,10 @@ void ATacticalController::PlayerTick(float Delta)
         UE_LOG(LogTemp,Display,TEXT("GUNYU_WAR_CAMPAIGN_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
         if(!Valid) {FPlatformMisc::RequestExitWithStatus(false,1);return;}
     }
+    if(bWarCampaignCapture && WarView==0 && Frames==60)
+    {
+        HoveredBattleChoice=0;HoveredBattleChoiceVersion=Field->Presentation().BattleChoiceVersion;
+    }
     if(bPacingDecisionCapture && Frames==8)
     {
         const bool Valid=Field->PreparePacingDecisionPreview(PacingView);CloseEpisode();bDetailedBattle=false;ResetBattleCamera();

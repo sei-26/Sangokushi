@@ -48,6 +48,24 @@ int main()
         if(forecast.affected&(1<<a)) { assert(j->chain.pressured[a]);loss+=before.world.armies[a].morale-j->world.armies[a].morale; }
     assert(loss>=forecast.moraleLoss); // Direct tactics may additionally lower a source's morale.
 
+    // A ripple can lower another flag below the break threshold. It must not
+    // rewrite that flag's earlier tactic result and create an unpaid cascade.
+    auto cascade=Field();cascade->world.armies[3].morale=25;
+    cascade->world.armies[8].tile=Campaign::At(9,5);cascade->world.armies[1].tile=Campaign::At(8,5);bool boundary=false;
+    for(int morale=26;morale<=90 && !boundary;++morale)
+    {
+        cascade->world.armies[8].morale=morale;cascade->RefreshIntelligence();
+        const auto preview=cascade->Preview(orders);
+        if(preview.completed!=2) continue;
+        for(const auto& c:preview.events.back().changes)
+            if(c.army==8 && c.morale>25 && c.morale<=25+MomentumMoraleLoss) boundary=true;
+    }
+    assert(boundary);
+    const auto noCascade=ReadBattleMomentumForecast(*cascade,cascade->Preview(orders));
+    assert(noCascade.sources==(1<<3));assert(noCascade.affected&(1<<8));assert(cascade->Execute(orders).completed==2);
+    assert(cascade->world.armies[8].morale<=25);
+    assert(cascade->battleReview.momentum.broken==noCascade.sources);
+
     auto hidden=std::make_unique<StrategistJourney>(before);
     for(auto& c:hidden->intelligence[0].contacts) if(c.id==9) c.current=false;
     const auto privateForecast=ReadBattleMomentumForecast(*hidden,hidden->Preview(orders));

@@ -479,6 +479,7 @@ private:
     void UpdateTacticLens();
     FVector2D TacticResultPosition() const;
     void ApplyTacticCamera(FVector& ViewFocus,float& ViewRadius,float& ViewTilt) const;
+    int HoveredBattleChoice=-1,HoveredBattleChoiceVersion=-1;
     bool bTacticCinema=true;
     TSharedPtr<class SWidget> CinematicIntro,CinematicResult,CinematicRelay;
     TSharedPtr<class SWidget> MissionMomentPanel;

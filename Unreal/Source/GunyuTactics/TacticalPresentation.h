@@ -244,7 +244,7 @@ struct FTacticalPresentation
     struct FBattleChoice
     {
         FString Title,Outcome,Cost,Detail;
-        int Actor=-1;
+        int Actor=-1,Target=-1,MomentumTargets=0;
     };
     TArray<FBattleChoice> BattleChoices;
     FString BattleChoiceReason,BattleChoiceTarget;

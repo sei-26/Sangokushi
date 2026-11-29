@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-11-30：`JourneyBattleMomentum.*` の `ReadBattleMomentumForecast` が仮計算から公開された全波及先を読み、`JourneyAutoTactics.cpp` と戦法カードが共有する。候補は `ReadBattleMomentumNeighbours`。UEは `TacticalEnemyPresentation.cpp` の条件と候補、`TacticalChainOverlay.cpp` のカードの点線、`TacticalBattleMomentum.cpp` の実観測への応答。`JourneyMomentumDecisionTests.cpp` が実連鎖と自動判断・未知情報の境界を検証する。[仕様](MOMENTUM_DECISION_UPGRADE.md)。
+
 2026-11-29：`JourneyBattleMomentum.*` が指揮の旗と近隣への一度限りの波及、`JourneyCampaignOverview.*` が五章の実履歴。UEの `TacticalBattleMomentum.cpp` が実再生後の応答、`TacticalCampaignChronicle.cpp` がF3の戦役記録、`TacticalCampaignFlow.h` が汴水から陽人の軍議への正規処理の接続。保存28。[仕様・移行・検証の範囲](WAR_CAMPAIGN_UPGRADE.md)。
 
 2026-11-29：実際の戦法から本隊の前進・敵地の占有への応答は `TacticalBattlePayoff.cpp`、本隊の停止原因は `JourneyLuoyangGate.*` の `ReadLuoyangColumn`。三案の本隊配置と履歴由来の声は `JourneyCouncil.*`。`JourneyCommandClarityTests.cpp` が不可理由・無駄な費用・視界の境界を検証する。[六項目の改修](TACTICAL_PAYOFF_AND_COUNCIL_ROUTES.md)。

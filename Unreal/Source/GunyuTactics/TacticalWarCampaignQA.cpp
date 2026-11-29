@@ -29,6 +29,13 @@ bool ATacticalField::WarCampaignSmokeTest()
     auto Check=[](bool B,const TCHAR* Why){if(!B) UE_LOG(LogTemp,Error,TEXT("GUNYU_WAR_CAMPAIGN: FAIL %s"),Why);return B;};
     if(!Check(PrepareWarCampaignPreview(0),TEXT("actual campaign reaches an eligible flag and legal proposal"))) return false;
     if(!Check(State->HUD.bMomentumEnabled && State->HUD.BattleChoices[0].Outcome.Contains(TEXT("動揺")),TEXT("a visible prospective ripple appears in the ordinary tactic comparison"))) return false;
+    const auto Neighbour=JourneyText(State->Journey.world.generals[State->Journey.world.armies[4].general].name);
+    if(!Check((State->HUD.BattleChoices[0].MomentumTargets&(1<<4)) && State->HUD.BattleChoices[0].Detail.Contains(Neighbour) &&
+        State->HUD.EnemyCounter.Contains(TEXT("士気−12")),TEXT("the ordinary card and selected enemy explain the observed ripple and its actual rule"))) return false;
+    for(auto& C:State->Journey.intelligence[0].contacts) if(C.id==4) C.current=false;
+    Refresh();
+    if(!Check(!(State->HUD.BattleChoices[0].MomentumTargets&(1<<4)),TEXT("a stale neighbour disappears from card hover targets"))) return false;
+    State->Journey.RefreshIntelligence();Refresh();
     std::vector<std::uint8_t> Before,After;if(!ExportSession(Before)) return false;Refresh();
     if(!Check(ExportSession(After) && Before==After,TEXT("chronicle and forecasts never change the session"))) return false;
     if(!Check(UseBattleChoice(0,State->BattleChoiceVersion),TEXT("the actual legal paid tactic executes through its ordinary button"))) return false;
@@ -36,6 +43,7 @@ bool ATacticalField::WarCampaignSmokeTest()
     bool Shaken=false;for(const auto& E:J.lastChain.events) for(const auto& C:E.changes) if(C.army==4 && C.morale==50-MomentumMoraleLoss) Shaken=true;
     if(!Check(J.battleReview.momentum.broken && J.battleReview.momentum.actor==0 && Shaken,TEXT("real tactics shake a nearby enemy without extra player actions"))) return false;
     if(!Check(ReadMissionResponse().Caption.Contains(TEXT("指揮の旗")),TEXT("actual playback returns the flag's effect through its officer"))) return false;
+    if(!Check(ReadMissionResponse().Reply.Contains(Neighbour),TEXT("the response names the actual observed shaken enemy instead of an anonymous effect"))) return false;
     if(!Check(ExportSession(Before) && ImportSession(Before) && State->Journey.battleReview.momentum.broken,TEXT("the earned effect survives save28"))) return false;
     if(!Check(PrepareWarCampaignPreview(2) && State->HUD.CampaignChapters.Num()==5 && State->HUD.CampaignChapters[3].bCompleted &&
         !State->HUD.CampaignChapters[4].bCompleted && State->HUD.CampaignChapters[4].Memory.IsEmpty(),TEXT("chronicle uses actual four-battle history and leaves future outcomes unknown"))) return false;

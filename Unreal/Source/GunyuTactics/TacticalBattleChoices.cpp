@@ -37,8 +37,9 @@ void ATacticalField::BuildBattleChoices()
     for(const auto& Plan:State->BattleChoices)
     {
         FTacticalPresentation::FBattleChoice Choice;Choice.Actor=Plan.orders.front().army;
+        Choice.Target=Plan.target;Choice.MomentumTargets=Plan.shakenEnemies;
         const FString Name=JourneyText(J.world.generals[J.world.armies[Choice.Actor].general].name);
-        FString Tactics;
+        FString Tactics,TacticDetail;
         Choice.Outcome=Plan.damage>=Seen->observed.troops ? TEXT("この敵を撃破できる見込み"):FString::Printf(TEXT("敵兵%dを減らす見込み"),Plan.damage);
         if(Plan.disordered && !J.chain.disordered[Plan.target]) Choice.Outcome+=TEXT("・混乱");
         else if(Plan.pressured && !J.chain.pressured[Plan.target]) Choice.Outcome+=TEXT("・隙を作る");
@@ -48,18 +49,27 @@ void ATacticalField::BuildBattleChoices()
         {
             int Count=0;for(int A=3;A<11;++A) if(Plan.shakenEnemies&(1<<A)) ++Count;
             Choice.Outcome+=FString::Printf(TEXT("\n指揮を崩し、捕捉中の敵%d隊へ動揺の見込み"),Count);
+            Choice.Detail=TEXT("指揮崩しの波及先（見込み）：");
+            for(int A=3;A<11;++A) if(Plan.shakenEnemies&(1<<A))
+            {
+                const auto* Contact=J.intelligence[0].Find(A);
+                if(Contact && Contact->current) Choice.Detail+=JourneyText(J.world.generals[Contact->observed.general].name)+TEXT(" ／ ");
+            }
+            Choice.Detail+=TEXT("\nカードに触れると琥珀色の点線で波及先を表示。未知の敵は含めない。\n");
         }
+        else if(Plan.brokenFlags) Choice.Outcome+=TEXT("\n指揮を崩す見込み ／ 捕捉中の波及先なし");
         for(const auto& Order:Plan.orders)
         {
             if(!Tactics.IsEmpty()) Tactics+=TEXT(" → ");
             Tactics+=JourneyText(TacticChain::Name(Order.tactic));
-            if(!Choice.Detail.IsEmpty()) Choice.Detail+=TEXT(" → ");
+            if(!TacticDetail.IsEmpty()) TacticDetail+=TEXT(" → ");
             const auto Officer=JourneyText(J.world.generals[J.world.armies[Order.army].general].name);
-            Choice.Detail+=Officer+TEXT("「")+JourneyText(TacticChain::Name(Order.tactic))+TEXT("」");
+            TacticDetail+=Officer+TEXT("「")+JourneyText(TacticChain::Name(Order.tactic))+TEXT("」");
             if(TacticChain::Definition(Order.tactic).unique)
-            { Choice.Cost+=TEXT("（固有）");Choice.Detail+=TEXT("（一戦一度）"); }
-            if(Order.tactic==ChainTactic::Lure) Choice.Detail+=FString::Printf(TEXT("（%d,%dへ後退）"),Order.destination%Width,Order.destination/Width);
+            { Choice.Cost+=TEXT("（固有）");TacticDetail+=TEXT("（一戦一度）"); }
+            if(Order.tactic==ChainTactic::Lure) TacticDetail+=FString::Printf(TEXT("（%d,%dへ後退）"),Order.destination%Width,Order.destination/Width);
         }
+        Choice.Detail+=TacticDetail;
         Choice.Title=Plan.orders.size()==1 ? Name+TEXT("「")+Tactics+TEXT("」"):
             FString::Printf(TEXT("連鎖%d手："),int(Plan.orders.size()))+Tactics;
         int Ready=0;
