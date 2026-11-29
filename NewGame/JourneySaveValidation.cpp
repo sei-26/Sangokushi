@@ -82,6 +82,12 @@ namespace frontline
         bool Review(const JourneyBattleReview& r)
         {
             if(!ReliefReview(r)) return false;
+            const auto& m=r.momentum;
+            if((m.broken & ~((1<<3)|(1<<8)|(1<<9))) || !Range(m.source,-1,10) || !Range(m.actor,-1,2) ||
+                !Range(m.turn,0,64) || !Range(m.affected,0,2047) ||
+                (m.source>=0 && (!(m.broken&(1<<m.source)) || m.actor<0 || !m.turn)) ||
+                (m.source<0 && (m.broken || m.actor!=-1 || m.turn || m.affected)) ||
+                (!m.tracked && (m.broken || m.source!=-1 || m.actor!=-1 || m.turn || m.affected))) return false;
             const auto& d=r.campaign;
             if(!Enum(d.aim,3) || !Range(d.gateOpenedOn,0,64) || !Range(d.fastEntryOn,0,64) ||
                 !Range(d.escortBy,-1,2) || !Range(d.escortOn,0,64) || ((d.escortBy<0)!=(d.escortOn==0)) ||
@@ -171,6 +177,7 @@ namespace frontline
         bool Journey(const StrategistJourney& j)
         {
             const auto& w=j.world;const auto n=w.armies.size();
+            if(j.battleReview.momentum.tracked && (!j.HasGrandBattle() || j.battleReview.momentum.turn>j.turn)) return false;
             const auto& decision=j.battleReview.campaign;
             if((decision.aim!=JourneyBattleReview::CouncilAim::None && j.mission!=LuoyangMission) ||
                 (decision.columnPacing && (!HasLuoyangColumn(j) || j.mission!=LuoyangMission)) ||

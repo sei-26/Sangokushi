@@ -1,6 +1,7 @@
 ﻿#include "StrategistJourney.hpp"
 #include "JourneyBattlefield.hpp"
 #include "JourneyLuoyangGate.hpp"
+#include "JourneyBattleMomentum.hpp"
 #include <memory>
 
 namespace frontline
@@ -142,6 +143,7 @@ namespace frontline
         if(battleReview.yangren.tracked) RecordYangrenAction(army,enemy,before,ReadYangrenEnemies(),false);
         if(IsPortAssault()) RecordPortClearance(army,enemy,portBefore,PortBlockers());
         intelligence[0].RecordAttackResult(world,enemy);
+        RecordBattleMomentumAttack(*this,army,enemy);
         if(HasYangrenStrategy() && battleReview.grand.yangren.counterOn) CheckYangrenCounter();
         return true;
     }

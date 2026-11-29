@@ -9,6 +9,34 @@ namespace frontline
         const auto& w=j.world;
         CoordinateCoalitionReturn(j,plan);
         CoordinateYangrenRally(j,plan);
+        // Public estimates only: step around a cell both sides are approaching.
+        // Otherwise two opposing columns can wait on the same empty hex forever.
+        const auto estimates=j.HasGrandBattle() ? j.ReadEnemyPlans():std::vector<JourneyEnemyPlan>{};
+        std::vector<int> flankArrivals;
+        for(int a=0;a<3;++a)
+        {
+            const auto order=plan.movement.orders[a];
+            if(order.kind!=JourneyDirective::Attack || j.chain.moved[a] || !TacticChain::Living(w,a)) continue;
+            const auto* target=j.intelligence[0].Find(order.target);if(!target || !target->current) continue;
+            const auto route=plan.movement.Route(j,a);if(route.size()<2) continue;
+            const bool contested=std::any_of(estimates.begin(),estimates.end(),[&](const auto& e){return e.next!=e.from && e.next==route[1];});
+            if(!contested) continue;
+            int best=-1,score=100000;
+            for(int tile:w.MapNeighbors(w.armies[a].tile))
+            {
+                if(std::find(flankArrivals.begin(),flankArrivals.end(),tile)!=flankArrivals.end() ||
+                    std::any_of(estimates.begin(),estimates.end(),[&](const auto& e){return e.next==tile;})) continue;
+                bool reserved=false;
+                for(int other=0;other<3;++other) if(other!=a && plan.movement.orders[other].kind==JourneyDirective::March &&
+                    plan.movement.orders[other].arrival==JourneyArrival::Hold && plan.movement.orders[other].destination==tile) reserved=true;
+                if(reserved || (j.HasConvoy() && std::find(j.ConvoyPath().begin(),j.ConvoyPath().end(),tile)!=j.ConvoyPath().end())) continue;
+                auto movement=plan.movement;if(!movement.Queue(j,a,JourneyDirective::March,tile) || movement.Route(j,a).size()!=2) continue;
+                const int distance=w.MapDistance(tile,target->observed.tile);
+                if(distance>w.MapDistance(w.armies[a].tile,target->observed.tile)+1) continue;
+                if(distance<score) {best=tile;score=distance;}
+            }
+            if(best>=0) {plan.movement.Queue(j,a,JourneyDirective::March,best);flankArrivals.push_back(best);plan.reasons[a]=U"敵の進路とぶつかる。別の側へ回り、迎え撃つ！";}
+        }
         for(int a=0;a<3;++a)
         {
             if(!TacticChain::Living(w,a) || j.chain.moved[a]) continue;

@@ -2,6 +2,7 @@
 #include "JourneyEpisode.hpp"
 #include "JourneyLuoyangGate.hpp"
 #include "JourneyCouncil.hpp"
+#include "JourneyBattleMomentum.hpp"
 #include <memory>
 
 namespace frontline
@@ -252,6 +253,7 @@ namespace frontline
 		PrepareGrandBattle();
         PrepareLuoyangColumn(*this);
         ApplyCouncilDeployment(*this);
+        PrepareBattleMomentum(*this);
 		stage = JourneyStage::Battle;
 		chain.Reset(world);
 		if (choice == 0)
@@ -369,6 +371,7 @@ namespace frontline
 		if (lastChain.events.empty())
 			message = U"担当・戦法・対象を予約してから発動する。最大３手。";
         intelligence[0].RecordTacticResult(world,lastChain);
+        RecordBattleMomentum(*this,lastChain);
 		RefreshIntelligence();
 		Evaluate();
 		return lastChain;

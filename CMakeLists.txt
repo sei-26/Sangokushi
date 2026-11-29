@@ -6,6 +6,8 @@ project(SangokushiRules LANGUAGES CXX)
 # into another engine through a deliberately small adapter.
 add_library(sangokushi_rules STATIC
     NewGame/JourneyCouncil.cpp
+    NewGame/JourneyBattleMomentum.cpp
+    NewGame/JourneyCampaignOverview.cpp
     NewGame/JourneyReserveWork.cpp
     NewGame/JourneyLuoyangGate.cpp
     NewGame/TacticBattlefield.cpp
@@ -159,6 +161,7 @@ if(BUILD_TESTING)
     add_rules_test(journey_luoyang_gate tests/JourneyLuoyangGateTests.cpp)
     add_rules_test(journey_pacing_decision tests/JourneyPacingDecisionTests.cpp)
     add_rules_test(journey_command_clarity tests/JourneyCommandClarityTests.cpp)
+    add_rules_test(journey_battle_momentum tests/JourneyBattleMomentumTests.cpp)
     add_rules_test(journey_council_decision tests/JourneyCouncilDecisionTests.cpp)
     add_rules_test(journey_epic_campaign tests/JourneyEpicCampaignTests.cpp)
     add_rules_test(journey_coalition_grand tests/JourneyCoalitionGrandTests.cpp)

@@ -58,6 +58,11 @@ int main()
         for(int c=0;c<60 && j.stage==JourneyStage::Battle;++c)
         {
             auto p=PlanJourneyAutoBattle(j);
+            if(j.turn>=20 && ya==YangrenApproach::Advance && d==JourneyDifficulty::Story)
+            {
+                const auto* c=j.intelligence[0].Find(8);
+                std::cerr<<" counter diagnostic t="<<j.turn<<" seen="<<(c && c->current)<<" tactics="<<p.tactics.size()<<" a2="<<int(p.movement.orders[2].kind)<<":"<<p.movement.orders[2].target<<" spent="<<j.chain.spent[2]<<" disorder="<<j.chain.disordered[2]<<"\n";
+            }
             if(!p.tactics.empty()) j.Execute(p.tactics);if(j.stage==JourneyStage::Battle) assert(p.movement.Resolve(j));
             if(j.battleReview.grand.yangren.counterOn && !savedCounter) { RoundTrip(*s);savedCounter=true; }
         }

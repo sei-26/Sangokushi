@@ -37,6 +37,7 @@ namespace frontline
     };
     struct JourneyBattleReview
     {
+        struct BattleMomentum {bool tracked=false;int broken=0,source=-1,actor=-1,turn=0,affected=0;} momentum;
         enum class CouncilAim { None, Rescue, Regroup, Pursuit };
         struct CampaignDecision
         {

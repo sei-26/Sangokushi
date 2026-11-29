@@ -44,6 +44,14 @@ namespace frontline
     std::u32string CouncilMemory(const StrategistJourney& j,int officer)
     {
         if(officer<0 || officer>2) return {};
+        const auto& yangren=j.history[YangrenMission];const auto& earned=yangren.review.momentum;
+        if(yangren.completed && earned.broken && earned.actor==officer)
+        {
+            if(!yangren.won) return officer==0 ? U"陽人では敵の旗を崩しても、任務を果たせなかった。今度は兵の帰る道を守りたい。":
+                officer==1 ? U"陽人の一手だけでは足りなかった。次は、本隊が通る足場まで引き受ける。":U"陽人の悔しさは残ってる。軍師、今度は最後まで役を果たさせてくれ！";
+            return officer==0 ? U"陽人では敵の指揮を崩した。次は、最後の兵が通る道まで見ていたい。":
+                officer==1 ? U"陽人で敵の指揮を断った。次は、本隊が通る門前を引き受ける。":U"陽人じゃ俺が敵の旗を崩した！ 次は、逃げる荷駄を押さえてえ。";
+        }
         const auto& ford=j.history[CoalitionMission];const auto& c=ford.review.grand.coalition;
         if(ford.completed && ford.won && c.returnedOn && c.rescuedBy==officer)
             return officer==0 ? U"汴水で皆が渡り切るのを見た。今度も、最後の兵まで通したい。":

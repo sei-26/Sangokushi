@@ -1,6 +1,7 @@
 ﻿#include "JourneyBattleChoices.hpp"
 #include <algorithm>
 #include "JourneyReserveWork.hpp"
+#include "JourneyBattleMomentum.hpp"
 #include <limits>
 namespace frontline
 {
@@ -19,6 +20,7 @@ namespace frontline
         for(int a=3;a<int(j.world.armies.size());++a) if(j.world.armies[a].faction==j.world.player) Add(a,j.world.armies[a]);
         key.insert(key.end(),{int(j.battleReview.campaign.aim),j.battleReview.campaign.escortOn,j.battleReview.campaign.columnMovedOn,int(j.world.tiles[j.goal].owner)});
         key.push_back(j.depotInterception);
+        key.push_back(j.battleReview.momentum.tracked);key.push_back(j.battleReview.momentum.broken);
         // Stale contacts and private enemy positions never invalidate a visible choice.
         for(const auto& c:j.intelligence[0].contacts) if(c.current) Add(c.id,c.observed);
         for(int y=0;y<StrategistJourney::Rows;++y) for(int x=0;x<StrategistJourney::Columns;++x)
@@ -131,7 +133,11 @@ namespace frontline
         }
         if(team.orders.size()>1 && (team.damage>solo.damage || (team.disordered && !solo.disordered) ||
             (team.pressured && !solo.pressured) || (team.opensDepotColumn && !solo.opensDepotColumn))) result.push_back(std::move(team));
-        for(auto& choice:result) for(const auto& work:ReadReserveWork(j,choice.orders)) choice.reserveWork.push_back(work.text);
+        for(auto& choice:result)
+        {
+            choice.shakenEnemies=PreviewBattleMomentum(j,choice.orders);
+            for(const auto& work:ReadReserveWork(j,choice.orders)) choice.reserveWork.push_back(work.text);
+        }
         return result;
     }
 }
