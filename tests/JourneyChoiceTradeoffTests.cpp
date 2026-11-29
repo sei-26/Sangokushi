@@ -44,13 +44,18 @@ int main()
             if(read.participants&(1<<a)) assert(actual->chain.spent[a]);
         }
         assert(cost==plan.moraleCost);
-        const auto forecast=ForecastJourneyChoice(*j,plan.orders);assert(forecast);
+        const auto forecast=ForecastJourneyChoice(*j,plan.orders);assert(forecast && forecast->intelligence[0].visible==j->intelligence[0].visible);
         for(int a=3;a<int(j->world.armies.size());++a)
         {
             const auto* seen=j->intelligence[0].Find(a);
             if(seen && seen->current) assert(forecast->world.armies[a].morale==actual->world.armies[a].morale);
         }
     }
+    const std::vector<ChainOrder> rally{{0,-1,ChainTactic::Oath,-1}};
+    const auto rallyRead=ReadJourneyChoiceTradeoff(*j,rally);auto rallied=std::make_unique<StrategistJourney>(*j);
+    assert(rallyRead.valid && rallied->Execute(rally).completed==1);
+    assert(rallyRead.moraleCost[0]==25 && rallyRead.moraleAfter[0]==rallied->world.armies[0].morale);
+    assert(j->world.armies[0].morale-rallyRead.moraleAfter[0]!=rallyRead.moraleCost[0]); // Recovery is not a discount.
     auto weak=std::make_unique<StrategistJourney>(*j);weak->chain.spent[2]=true;
     const auto spent=ReadJourneyChoiceTradeoff(*weak,solo.orders);assert(!(spent.readyReserves&(1<<2)) && spent.reserveReason[2]==U"行動済み");
     weak->chain.spent[2]=false;weak->world.armies[2].morale=10;

@@ -1,6 +1,7 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "TacticalSettledTarget.h"
+#include "JourneyChoiceTradeoff.hpp"
 bool ATacticalField::BattleChoicesSmokeTest()
 {
     const bool Mode=bRealtimeCommand,Council=bStartWithCouncil,Legacy=bLegacyJourney,Playback=State->bNoPlayback;
@@ -14,6 +15,17 @@ bool ATacticalField::BattleChoicesSmokeTest()
         for(const auto& Order:State->BattleChoices[I].orders)
             if(!Check(State->HUD.BattleChoices[I].Title.Contains(JourneyText(frontline::TacticChain::Name(Order.tactic))),
                 TEXT("each visible proposal names the tactics it will actually execute"))) return false;
+    if(!Check(State->HUD.BattleChoices[1].Outcome.Contains(TEXT("単独比")),TEXT("combo compares its marginal gain and morale cost with the shown solo plan"))) return false;
+    for(int I=0;I<State->HUD.BattleChoices.Num();++I)
+    {
+        const auto Read=frontline::ReadJourneyChoiceTradeoff(State->Journey,State->BattleChoices[I].orders);
+        if(!Check(Read.valid && State->HUD.BattleChoices[I].Cost.Contains(TEXT("消費士気")),TEXT("normal cards expose per-officer payments"))) return false;
+        for(const auto& Order:State->BattleChoices[I].orders)
+        {
+            const FString Cost=FString::Printf(TEXT("士気%d消費→残%d"),Read.moraleCost[Order.army],Read.moraleAfter[Order.army]);
+            if(!Check(State->HUD.BattleChoices[I].Detail.Contains(Cost),TEXT("officer payments and remaining morale match the actual legal forecast"))) return false;
+        }
+    }
     std::vector<std::uint8_t> Before,After;
     if(!Check(ExportSession(Before),TEXT("initial decision state exports"))) return false;
     const int Version=State->BattleChoiceVersion;const auto Plan=State->BattleChoices[0];
