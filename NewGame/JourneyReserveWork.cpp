@@ -1,21 +1,13 @@
 #include "JourneyReserveWork.hpp"
 #include "JourneyLuoyangGate.hpp"
 #include "JourneyRealtime.hpp"
-#include <memory>
+#include "JourneyChoiceTradeoff.hpp"
 namespace frontline
 {
     std::vector<JourneyReserveWork> ReadReserveWork(const StrategistJourney& j,const std::vector<ChainOrder>& prefix)
     {
-        std::vector<JourneyReserveWork> result;auto forecast=std::make_unique<StrategistJourney>(j);
-        for(int a=0;a<int(forecast->world.armies.size());++a) if(j.world.Hostile(j.world.player,j.world.armies[a].faction))
-        {
-            const auto* seen=j.intelligence[0].Find(a);
-            if(seen && seen->current) forecast->world.armies[a]=seen->observed;
-            else forecast->world.armies[a].troops=0;
-        }
-        if(!prefix.empty() && forecast->chain.Execute(forecast->world,j.intelligence[0],prefix,j.campaignFlow).completed!=int(prefix.size())) return result;
-        // No visibility refresh from a hypothetical position.
-        for(auto& contact:forecast->intelligence[0].contacts) if(contact.current) contact.observed=forecast->world.armies[contact.id];
+        std::vector<JourneyReserveWork> result;auto forecast=ForecastJourneyChoice(j,prefix);
+        if(!forecast) return result;
         const auto& w=forecast->world;
         const bool main=w.armies.size()>5 && TacticChain::Living(w,5) && w.armies[5].faction==w.player && !j.HasConvoy();
         for(int a=0;a<3;++a)
@@ -24,7 +16,6 @@ namespace frontline
             JourneyReserveWork r;r.officer=a;const auto& actor=w.armies[a];const std::u32string name=w.generals[actor.general].name+U"：";
             if(!TacticChain::Living(w,a) || actor.troops<150) r.text=name+U"兵が足りず援護不可";
             else if(forecast->chain.spent[a]) r.text=name+U"この指揮は行動済み";
-            else if(forecast->chain.disordered[a]) r.text=name+U"混乱中・まず立て直す";
             else if(actor.morale<15) r.text=name+U"士気不足・まず立て直す";
             else if(CanGuideColumn(*forecast,a)) { r.priority=100;r.text=name+U"本隊の露払い（行動・士気8）"; }
             else if(main)

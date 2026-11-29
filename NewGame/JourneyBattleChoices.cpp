@@ -29,10 +29,11 @@ namespace frontline
     }
     namespace
     {
-        JourneyBattleChoice Evaluate(const StrategistJourney& j,int target,const std::vector<ChainOrder>& orders)
+        struct RatedChoice { JourneyBattleChoice plan;int score=std::numeric_limits<int>::min(); };
+        RatedChoice Evaluate(const StrategistJourney& j,int target,const std::vector<ChainOrder>& orders)
         {
-            JourneyBattleChoice out;const auto preview=j.Preview(orders);
-            if(preview.completed!=int(orders.size()) || preview.events.size()!=orders.size()) return out;
+            RatedChoice rated;auto& out=rated.plan;const auto preview=j.Preview(orders);
+            if(preview.completed!=int(orders.size()) || preview.events.size()!=orders.size()) return rated;
             out.target=target;out.orders=orders;
             std::array<int,3> survivors{};
             const auto* column=j.depotInterception ? j.intelligence[0].Find(4):nullptr;
@@ -70,18 +71,19 @@ namespace frontline
             const auto wave=ReadBattleMomentumForecast(j,preview);out.shakenEnemies=wave.affected;out.brokenFlags=wave.sources;
             if(roadblock>=0 && target==3 && j.DepotGuardProtects(column->observed.tile,initialTargetTile,initialTargetTroops,j.chain.disordered[3]))
                 out.opensDepotColumn=!j.DepotGuardProtects(column->observed.tile,targetTile,targetTroops,out.disordered);
-            return out;
+            rated.score=out.damage+(out.disordered && !j.chain.disordered[target] ? 180:0)+
+                (out.pressured && !j.chain.pressured[target] ? 80:0)-out.friendlyLoss+(out.opensDepotColumn ? 250:0)+wave.moraleLoss*2;
+            for(int a=3;a<GrandBattleArmyCount;++a) if(wave.newPressure&(1<<a)) rated.score+=30;
+            return rated;
         }
-        int Value(const StrategistJourney& j,const JourneyBattleChoice& choice)
+        bool Better(const RatedChoice& a,const RatedChoice& b)
         {
-            if(choice.orders.empty()) return std::numeric_limits<int>::min();
-            const bool disordered=j.chain.disordered[choice.target],pressured=j.chain.pressured[choice.target];
-            return choice.damage+(choice.disordered && !disordered ? 180:0)+(choice.pressured && !pressured ? 80:0)-
-                choice.friendlyLoss+(choice.opensDepotColumn ? 250:0);
+            return a.score>b.score || (a.score==b.score && !a.plan.orders.empty() &&
+                (a.plan.moraleCost<b.plan.moraleCost || (a.plan.moraleCost==b.plan.moraleCost && a.plan.orders.size()<b.plan.orders.size())));
         }
-        JourneyBattleChoice Extend(const StrategistJourney& j,int target,const std::vector<ChainOrder>& prefix)
+        RatedChoice Extend(const StrategistJourney& j,int target,const std::vector<ChainOrder>& prefix,std::vector<RatedChoice>* starts=nullptr)
         {
-            JourneyBattleChoice best;int score=std::numeric_limits<int>::min();
+            RatedChoice best;
             for(int a=0;a<3;++a)
             {
                 if(!TacticChain::Living(j.world,a) || j.chain.spent[a] ||
@@ -92,9 +94,9 @@ namespace frontline
                     const auto& info=TacticChain::Definition(tactic);
                     if((info.unique && !j.depotInterception) || !info.targetsEnemy || tactic==ChainTactic::Lure) continue;
                     auto orders=prefix;orders.push_back({a,target,tactic,-1});
-                    auto choice=Evaluate(j,target,orders);const int value=Value(j,choice);
-                    if(value>score || (value==score && !choice.orders.empty() && choice.moraleCost<best.moraleCost))
-                    { score=value;best=std::move(choice); }
+                    auto choice=Evaluate(j,target,orders);
+                    if(starts && !choice.plan.orders.empty()) starts->push_back(choice);
+                    if(Better(choice,best)) best=std::move(choice);
                 }
             }
             return best;
@@ -106,9 +108,10 @@ namespace frontline
         if(j.depotInterception && target==4) return {};
         if(j.stage!=JourneyStage::Battle || !seen || !seen->current || seen->observed.troops<=0 ||
            !j.world.Hostile(0,seen->observed.faction) || target<0 || target>=int(j.chain.disordered.size())) return {};
-        auto solo=Extend(j,target,{});
-        if(solo.orders.empty() || Value(j,solo)<=0) return {};
-        std::vector<JourneyBattleChoice> result{solo},starts{solo};auto team=solo;
+        std::vector<RatedChoice> starts;
+        auto solo=Extend(j,target,{},&starts);
+        if(solo.plan.orders.empty() || solo.score<=0) return {};
+        auto team=solo;
         // A bait-and-pincer plan can be worthwhile even when the bait alone is not.
         for(int a=0;a<3;++a)
         {
@@ -119,21 +122,24 @@ namespace frontline
                 if(!StrategistJourney::OnMap(tile) || !j.intelligence[0].visible[tile]) continue;
                 if(j.HasConvoy() && std::find(j.ConvoyPath().begin(),j.ConvoyPath().end(),tile)!=j.ConvoyPath().end()) continue;
                 auto bait=Evaluate(j,target,{{a,target,ChainTactic::Lure,tile}});
-                if(!bait.orders.empty()) starts.push_back(std::move(bait));
+                if(!bait.plan.orders.empty()) starts.push_back(std::move(bait));
             }
         }
         for(auto candidate:starts)
         {
             for(int step=1;step<3;++step)
             {
-                auto next=Extend(j,target,candidate.orders);
-                if(next.orders.empty() || Value(j,next)<=Value(j,candidate)) break;
+                auto next=Extend(j,target,candidate.plan.orders);
+                if(next.plan.orders.empty() || !Better(next,candidate)) break;
                 candidate=std::move(next);
             }
-            if(candidate.orders.size()>1 && Value(j,candidate)>Value(j,team)) team=std::move(candidate);
+            if(candidate.plan.orders.size()>1 && Better(candidate,team)) team=std::move(candidate);
         }
-        if(team.orders.size()>1 && (team.damage>solo.damage || (team.disordered && !solo.disordered) ||
-            (team.pressured && !solo.pressured) || (team.opensDepotColumn && !solo.opensDepotColumn))) result.push_back(std::move(team));
+        const auto& t=team.plan;
+        std::vector<JourneyBattleChoice> result{std::move(solo.plan)};
+        if(t.orders.size()>1 && (t.damage>result[0].damage || (t.disordered && !result[0].disordered) ||
+            (t.pressured && !result[0].pressured) || (t.opensDepotColumn && !result[0].opensDepotColumn) ||
+            (t.brokenFlags&~result[0].brokenFlags) || (t.shakenEnemies&~result[0].shakenEnemies))) result.push_back(std::move(team.plan));
         for(auto& choice:result)
         {
             for(const auto& work:ReadReserveWork(j,choice.orders)) choice.reserveWork.push_back(work.text);
