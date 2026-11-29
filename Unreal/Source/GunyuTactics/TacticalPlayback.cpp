@@ -64,6 +64,9 @@ void ATacticalField::QueueAction(EBattleCue Kind, int Actor, int Target, const T
         Beat.PortCaptor=State->Journey.battleReview.port.capturedBy;
     if(Kind==EBattleCue::March) Beat.MissionBefore=Beat.MissionAfter=CaptureMissionProgress();
     Beat.MissionBefore.Grand=GrandBefore;Beat.MissionAfter.Grand=CaptureMissionProgress().Grand;
+    const auto MomentumAfter=CaptureMissionProgress();
+    Beat.MissionBefore.MomentumBroken=MissionBefore.MomentumBroken;Beat.MissionBefore.MomentumSource=MissionBefore.MomentumSource;Beat.MissionBefore.MomentumActor=MissionBefore.MomentumActor;
+    Beat.MissionAfter.MomentumBroken=MomentumAfter.MomentumBroken;Beat.MissionAfter.MomentumSource=MomentumAfter.MomentumSource;Beat.MissionAfter.MomentumActor=MomentumAfter.MomentumActor;Beat.MissionAfter.MomentumSeenAffected=MomentumAfter.MomentumSeenAffected;
     if(Kind==EBattleCue::March || Kind==EBattleCue::Enemy) AttachMissionCredit(Beat);
     if(State->bNoPlayback) return;
     const TCHAR* Names[] = {TEXT("進軍"), TEXT("通常攻撃"), TEXT("誘導"), TEXT("伏兵"), TEXT("突破"), TEXT("固守"), TEXT("伏兵準備"), TEXT("敵の指揮 / 交戦と補給"), TEXT("連鎖停止"), TEXT("全軍撤収 / 生存兵と残りの糧を回収"), TEXT("牽制"), TEXT("攪乱"), TEXT("全軍へ補給"), TEXT("青龍"), TEXT("咆哮")};
@@ -144,6 +147,8 @@ void ATacticalField::QueueChain(const TArray<FVisualUnit>& Before,FMissionProgre
     if(!State->Beats.IsEmpty() && State->Journey.IsPortAssault() && State->Journey.stage==JourneyStage::Debrief)
         State->Beats.Last().PortCaptor=State->Journey.battleReview.port.capturedBy;
     if(!State->Beats.IsEmpty()) State->Beats.Last().MissionBefore.Grand=MissionBefore.Grand;
+    if(!State->Beats.IsEmpty())
+    {auto& First=State->Beats[0].MissionBefore;First.MomentumBroken=MissionBefore.MomentumBroken;First.MomentumSource=MissionBefore.MomentumSource;First.MomentumActor=MissionBefore.MomentumActor;First.MomentumSeenAffected=MissionBefore.MomentumSeenAffected;}
     BeginPlayback();
 }
 

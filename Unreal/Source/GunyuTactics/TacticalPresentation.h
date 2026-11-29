@@ -186,6 +186,8 @@ struct FMissionProgress
     int VeteranOfficer=-1,VeteranReadyDay=0,VeteranOrigin=-1;
     int GuideOfficer=-1,GuidedSteps=0;
     int ColumnState=-1;
+    int MomentumBroken=0,MomentumSource=-1,MomentumActor=-1;
+    int MomentumSeenAffected=0;
     FGrandProgress Grand;
     int Convoy=-1,Total=0,Held=-1,Required=0;
     int ConvoyNext=-1,DirectedMovers=0;
@@ -233,6 +235,9 @@ struct FTacticalPresentation
     FString ArrivalMemory;
     struct FCouncilProposal { FString Title,Voice,Effect;int Aim=0,Turn=0,Revision=0;bool bAvailable=false; };
     TArray<FCouncilProposal> CouncilProposals;
+    struct FCampaignChapter {FString Title,Date,Purpose,Outcome,Memory;bool bCurrent=false,bCompleted=false,bWon=false;};
+    TArray<FCampaignChapter> CampaignChapters;
+    bool bMomentumEnabled=false;int MomentumBroken=0;
     bool bColumnAidVisible=false,bColumnAidReady=false;
     int ColumnAidOfficer=-1,ColumnAidTurn=0,ColumnAidRevision=0;
     FString ColumnAidLabel,ColumnStatus,ColumnDetail;

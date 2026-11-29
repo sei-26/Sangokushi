@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-11-29：`JourneyBattleMomentum.*` が指揮の旗と近隣への一度限りの波及、`JourneyCampaignOverview.*` が五章の実履歴。UEの `TacticalBattleMomentum.cpp` が実再生後の応答、`TacticalCampaignChronicle.cpp` がF3の戦役記録、`TacticalCampaignFlow.h` が汴水から陽人の軍議への正規処理の接続。保存28。[仕様・移行・検証の範囲](WAR_CAMPAIGN_UPGRADE.md)。
+
 2026-11-29：実際の戦法から本隊の前進・敵地の占有への応答は `TacticalBattlePayoff.cpp`、本隊の停止原因は `JourneyLuoyangGate.*` の `ReadLuoyangColumn`。三案の本隊配置と履歴由来の声は `JourneyCouncil.*`。`JourneyCommandClarityTests.cpp` が不可理由・無駄な費用・視界の境界を検証する。[六項目の改修](TACTICAL_PAYOFF_AND_COUNCIL_ROUTES.md)。
 
 2026-11-29：`JourneyCouncil.*` が三人の提案・初期配置・追撃隊の再登場、`JourneyReserveWork.*` が視界を増やさない温存役の予測、`JourneyLuoyangGate.*` が確認済みの入城と有料の露払いを担当する。UEの `TacticalCampaignCouncil*` が軍議、`TacticalPlaytest*` が任意のローカル試遊記録。保存27。[仕様と互換](PACING_DECISIONS_AND_PLAYTEST.md)。

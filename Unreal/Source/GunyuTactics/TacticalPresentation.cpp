@@ -2,6 +2,7 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "JourneyBattlefield.hpp"
+#include "JourneyCampaignOverview.hpp"
 #include <algorithm>
 #include <memory>
 
@@ -83,6 +84,13 @@ void ATacticalField::BuildPresentation()
         : J.stage == JourneyStage::Debrief && J.won ? TEXT("戦果を引き継いで次へ") : TEXT("設定した任務から再開");
     BuildJourneyPresentation();
     BuildCampaignCouncil();
+    HUD.bMomentumEnabled=State->Journey.battleReview.momentum.tracked;HUD.MomentumBroken=State->Journey.battleReview.momentum.broken;
+    if(State->Journey.mission==CoalitionMission && HUD.Journey.bDebrief && State->Journey.CanContinue()) HUD.Journey.PrimaryLabel=TEXT("陽人の軍議へ ／ Enter");
+    for(const auto& Chapter:ReadCampaignOverview(State->Journey))
+    {
+        FTacticalPresentation::FCampaignChapter P;P.Title=JourneyText(Chapter.title);P.Date=JourneyText(Chapter.date);P.Purpose=JourneyText(Chapter.purpose);
+        P.Outcome=JourneyText(Chapter.outcome);P.Memory=JourneyText(Chapter.memory);P.bCurrent=Chapter.current;P.bCompleted=Chapter.completed;P.bWon=Chapter.won;HUD.CampaignChapters.Add(MoveTemp(P));
+    }
     if (!HUD.bBattle)
     {
         HUD.Title = TEXT("群雄戦線  /  ") + JourneyText(J.MissionName());

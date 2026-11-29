@@ -65,12 +65,26 @@ bool ATacticalController::TacticTargetInterfaceSmokeTest()
     if(Passed)
     {
         bool Reserved=false;
-        for(int Actor=0;Actor<3 && !Reserved;++Actor)
+        for(int Pass=0;Pass<4 && !Reserved;++Pass)
         {
-            Field->SelectOfficer(Actor);Field->SelectTactic(int(frontline::ChainTactic::Feint));
-            const auto* Available=Field->Presentation().TacticTargets.FindByPredicate([](const FTacticTargetPresentation& T) { return T.bReady; });
-            if(Available)
-            { Field->SelectAt(Available->Tile);Field->Issue(ETacticalCommand::QueueTactic);Reserved=!Field->Presentation().Orders.IsEmpty(); }
+            for(int Actor=0;Actor<3 && !Reserved;++Actor)
+            for(int Tactic=1;Tactic<8 && !Reserved;++Tactic)
+            {
+                if(Tactic==int(frontline::ChainTactic::Oath)) continue;
+                Field->SelectOfficer(Actor);Field->SelectTactic(Tactic);
+                const auto* Available=Field->Presentation().TacticTargets.FindByPredicate([](const FTacticTargetPresentation& T) { return T.bReady; });
+                if(Available)
+                {Field->SelectAt(Available->Tile);Field->Issue(ETacticalCommand::QueueTactic);Reserved=!Field->Presentation().Orders.IsEmpty();}
+            }
+            // Counterattack timing may leave the preceding actors spent. Use
+            // a real command pulse instead of manufacturing an action reset.
+            if(!Reserved && Pass<3 && Field->CanIssue(ETacticalCommand::RealtimeStep))
+            {
+                Field->SelectOfficer(0);
+                if(Field->CanIssue(ETacticalCommand::ReleaseGuard)) Field->Issue(ETacticalCommand::ReleaseGuard);
+                const auto March=Field->Presentation().MissionMarch;if(March.bCanIssue) Field->IssueMissionMarch(March);
+                Field->Issue(ETacticalCommand::RealtimeStep);Field->AdvancePresentation(60);
+            }
         }
         Passed=Reserved;
         Stage(TEXT("reserve a real tactic"));

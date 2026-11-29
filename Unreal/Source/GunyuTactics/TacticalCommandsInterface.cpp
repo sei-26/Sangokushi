@@ -5,6 +5,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Notifications/SProgressBar.h"
+#include "Widgets/SToolTip.h"
 using namespace gunyuui;
 void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
 {
@@ -114,7 +115,7 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
     Content->AddSlot().AutoHeight().Padding(0,0,0,6)[CommandFocusWidget()];
     Content->AddSlot().AutoHeight().Padding(0,0,0,6)
       [SNew(SBox).Visibility_Lambda([this] { return Field->Presentation().CommandFocus.IsEmpty() && !ShowOpeningOrder() && !Field->Presentation().MissionAdvice.IsEmpty() && !Field->Presentation().Decision.bVisible ? EVisibility::Visible:EVisibility::Collapsed; })
-       .ToolTipText_Lambda([this] { const auto& H=Field->Presentation();return FText::FromString(H.MissionDetail+TEXT("\n")+H.GrandOrderStatus); })
+       .ToolTip(SNew(SToolTip)[SNew(SBox).WidthOverride(560)[Label([this] { const auto& H=Field->Presentation();return H.MissionDetail+TEXT("\n")+H.GrandOrderStatus; },14)]])
        [SNew(SVerticalBox)
          + SVerticalBox::Slot().AutoHeight()[Label([] { return TEXT("今の役目"); },11,Gold)]
          + SVerticalBox::Slot().AutoHeight()[Label([this] { return Field->Presentation().MissionAdvice; },14)]]];

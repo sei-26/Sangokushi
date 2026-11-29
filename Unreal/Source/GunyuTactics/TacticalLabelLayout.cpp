@@ -136,10 +136,17 @@ FString ATacticalController::UnitMapStatus(int Index) const
     if(Field->IsPlaying()) return Field->ReadUnitActivity(Index).Caption;
     if(Index==5 && !Field->Presentation().ColumnStatus.IsEmpty()) return Field->Presentation().ColumnStatus;
     if(U.Troops<=0) return TEXT("戦闘不能");
+    if(U.bEnemy && Field->Presentation().bMomentumEnabled && (Index==3 || Index==8 || Index==9))
+    {
+        if(Field->Presentation().MomentumBroken&(1<<Index)) return U.Morale<=25 ? TEXT("指揮崩壊・敗走"):TEXT("旗崩し済／戦意回復");
+        if(U.bPressured) return TEXT("指揮の旗 ／ 隙あり");
+        return U.bDisordered ? TEXT("指揮の旗 ／ 混乱"):U.bGuarded ? TEXT("指揮の旗 ／ 固守"):TEXT("指揮の旗を支える隊");
+    }
     if(U.bEnemy && !bDetailedBattle && !Field->Presentation().GrandOrderStatus.IsEmpty())
     {
         if(U.Morale<25) return TEXT("戦意低下・敗走");
         if(U.bDisordered) return TEXT("混乱");
+        if(U.bPressured) return TEXT("戦意動揺・隙あり");
         if(U.bGuarded) return TEXT("固守");
         return Index==8 ? TEXT("北の敵軍"):Index==9 ? TEXT("南の敵軍"):Index==10 ? TEXT("敵本陣"):TEXT("前陣の敵軍");
     }

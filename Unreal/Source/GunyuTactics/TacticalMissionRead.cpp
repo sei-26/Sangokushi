@@ -181,5 +181,6 @@ void ATacticalField::BuildMissionPresentation()
         }
         H.MissionDetail=H.MissionStep+TEXT("\n指揮を引き取るか、Spaceで武将に任せたまま再開できます。\n")+H.MissionDetail;
     }
+    if(J.battleReview.momentum.tracked) H.MissionDetail+=TEXT("\n指揮の旗を持つ前陣・北陣・南陣を戦法や攻撃で崩すと、一度だけ3マス以内の敵が士気12を失い隙が生まれる。どこから崩すかで、周りの戦線も変わる。");
     BuildDecisionBrief();
 }

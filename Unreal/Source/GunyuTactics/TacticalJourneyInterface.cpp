@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalWidgets.h"
+#include "TacticalCampaignFlow.h"
 #include "Widgets/SCanvas.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBorder.h"
@@ -179,7 +180,8 @@ void ATacticalController::BuildJourneyInterface(TSharedRef<SCanvas> Canvas)
             {
                 if (Field->CanIssue(ETacticalCommand::Dialogue)) Field->Issue(ETacticalCommand::Dialogue);
                 else if (Field->Presentation().Journey.bPreparation) { OpenEpisode();OpenNovelPlan(); }
-                else if (Field->CanIssue(ETacticalCommand::Continue)) Field->Issue(ETacticalCommand::Continue);
+                else if (Field->CanIssue(ETacticalCommand::Continue))
+                {if(!gunyuflow::AdvanceBianshui(Field)) Field->Issue(ETacticalCommand::Continue);if(Field->Presentation().Journey.bPreparation) OpenJourneyEntry();}
                 else if (Field->CanIssue(ETacticalCommand::Retry)) Field->Issue(ETacticalCommand::Retry);
                 else if (Field->CanIssue(ETacticalCommand::LuoyangGate)) OpenEpisode();
                 else if (Field->Presentation().Journey.bComplete) Field->Issue(ETacticalCommand::Restart);

@@ -216,6 +216,8 @@ public:
     bool CampaignArcSmokeTest();
     bool CommandFocusSmokeTest();
     bool PacingDecisionSmokeTest();
+    bool WarCampaignSmokeTest();
+    bool PrepareWarCampaignPreview(int Phase);
     bool PreparePacingDecisionPreview(int Phase);
     bool PrepareCommandFocusPreview(int Phase);
     bool BattleChoicesSmokeTest();
@@ -549,6 +551,10 @@ private:
     bool bChainReviewOpen=false;
     TSharedPtr<FChainReview> ChainReviewSnapshot;
     void BuildSaveInterface(TSharedRef<class SCanvas> Canvas);
+    void BuildCampaignChronicle(TSharedRef<class SCanvas> Canvas);
+    void ToggleCampaignChronicle();
+    bool CampaignChronicleSmokeTest();
+    bool bCampaignChronicleOpen=false;
     void ToggleSaveMenu();
     void RefreshSaveSlots();
     void RequestSaveAction(int Slot,bool bLoad);

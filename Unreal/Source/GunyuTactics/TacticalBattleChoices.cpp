@@ -44,6 +44,11 @@ void ATacticalField::BuildBattleChoices()
         else if(Plan.pressured && !J.chain.pressured[Plan.target]) Choice.Outcome+=TEXT("・隙を作る");
         if(Plan.opensDepotColumn) Choice.Outcome=TEXT("護衛を崩す見込み");
         if(Plan.friendlyLoss>0) Choice.Outcome+=FString::Printf(TEXT(" / 味方損耗%d"),Plan.friendlyLoss);
+        if(Plan.shakenEnemies)
+        {
+            int Count=0;for(int A=3;A<11;++A) if(Plan.shakenEnemies&(1<<A)) ++Count;
+            Choice.Outcome+=FString::Printf(TEXT("\n指揮を崩し、捕捉中の敵%d隊へ動揺の見込み"),Count);
+        }
         for(const auto& Order:Plan.orders)
         {
             if(!Tactics.IsEmpty()) Tactics+=TEXT(" → ");

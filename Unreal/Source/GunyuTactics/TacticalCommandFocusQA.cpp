@@ -57,7 +57,7 @@ bool ATacticalField::CommandFocusSmokeTest()
     if(!Check(PrepareCommandFocusPreview(2) && State->HUD.BattlePhases.Num()==3 && !State->HUD.ArrivalMemory.IsEmpty(),TEXT("new Luoyang deployment explains the carried main force and three phases"))) return false;
     gunyuinfantry::FBatches Ranks;BuildFollowingRanks(Ranks);
     if(!Check(Ranks.Cloth.Num()>72 && Ranks.Poles.Num()>2,TEXT("the public main force has representative following ranks and an actual gate"))) return false;
-    if(!Check(PrepareCommandFocusPreview(3) && J.stage==JourneyStage::Battle && J.world.tiles[J.goal].owner==0,TEXT("opening the real gate still leaves a live escort battle"))) return false;
+    if(!Check(PrepareCommandFocusPreview(3) && State->Journey.stage==JourneyStage::Battle && State->Journey.world.tiles[State->Journey.goal].owner==0,TEXT("opening the real gate still leaves a live escort battle"))) return false;
     if(!ExportSession(Before) || !ImportSession(Before) || !HasLuoyangColumn(State->Journey)) return false;
     if(!Check(PrepareCommandFocusPreview(5) && State->Journey.won && State->Journey.world.armies[5].tile==LuoyangEntry,
         TEXT("the real fifth battle finishes only after the main force enters"))) return false;

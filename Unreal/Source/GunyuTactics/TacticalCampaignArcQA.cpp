@@ -19,7 +19,7 @@ namespace
 }
 bool ATacticalField::PrepareCampaignArcPreview(int Phase)
 {
-    if(Phase<0 || Phase>4) return false;
+    if(Phase<0 || Phase>5) return false;
     if(Phase==4)
     {
         if(!PrepareStrategicDepthPreview(0)) return false;
@@ -34,7 +34,10 @@ bool ATacticalField::PrepareCampaignArcPreview(int Phase)
     auto Deploy=[&] { State->BeforeBattle=std::make_unique<StrategistJourney>(J);return J.Prepare(J.CanPrepare(1) ? 1:0,0); };
     if(!Deploy() || !ResolveArcBattle(J) || !J.Continue() || !Deploy() || !J.ChooseGrandApproach(GrandApproach::RelieveLeft) ||
         !ResolveArcBattle(J) || !J.Continue() || !J.ChooseCoalitionPlan(CoalitionPlan::Protect) || !Deploy() ||
-        !ResolveArcBattle(J) || !J.Continue() || !J.Continue() || !Deploy() || !J.ChooseYangrenApproach(YangrenApproach::Forest)) return false;
+        !ResolveArcBattle(J)) return false;
+    if(Phase==5)
+    {State->Realtime.Reset();State->Orders.clear();State->bAutoBattle=State->bAutoCyclePending=false;State->bNoPlayback=false;Refresh();return J.won;}
+    if(!J.Continue() || !J.Continue() || !Deploy() || !J.ChooseYangrenApproach(YangrenApproach::Forest)) return false;
     if(!HasBianshuiSupport(J)) return false;
     State->Realtime.Reset();State->bAutoBattle=State->bAutoCyclePending=false;State->bRealtimeInBattle=false;
     State->Orders.clear();State->Selected=0;State->Target=3;Refresh();

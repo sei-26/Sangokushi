@@ -22,6 +22,12 @@ int main()
     for(auto t:TacticChain::Loadout(j.world,0)) if(TacticChain::Definition(t).targetsEnemy && j.Preview({{0,3,t,-1}}).completed==1) {orders={{0,3,t,-1}};break;}
     assert(!orders.empty() && j.battleReview.momentum.tracked);
     const auto overview=ReadCampaignOverview(j);assert(overview.size()==5 && overview[1].current && !overview[4].completed && overview[4].memory.empty());
+    auto ledger=std::make_unique<StrategistJourney>(j);auto& north=ledger->history[YellowTurbanMission];
+    north.completed=true;north.won=false;north.review.grand.relievedOn=1;north.review.grand.leftReturned=500;
+    assert(ReadCampaignOverview(*ledger)[1].memory.find(U"北で救った")==std::u32string::npos);
+    north.won=true;assert(ReadCampaignOverview(*ledger)[1].memory.find(U"北で救った")!=std::u32string::npos);
+    auto& ford=ledger->history[CoalitionMission];ford.completed=true;ford.won=false;ford.review.grand.coalition.rescuedOn=1;ford.review.grand.coalition.reliefReturned=500;
+    assert(ReadCampaignOverview(*ledger)[2].memory.find(U"同行")==std::u32string::npos);
     std::vector<std::uint8_t> before,after;assert(EncodeJourneySave(*s,before));
     const int expected=PreviewBattleMomentum(j,orders);assert(expected&(1<<4));
     assert(EncodeJourneySave(*s,after) && before==after);

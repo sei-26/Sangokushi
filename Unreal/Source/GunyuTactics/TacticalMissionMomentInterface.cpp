@@ -7,7 +7,7 @@ using namespace gunyuui;
 void ATacticalController::BuildMissionMomentInterface(TSharedRef<SCanvas> Canvas)
 {
     auto Read=[this] { return Field->ReadMissionResponse(); };
-    auto Panel=SNew(STacticalChrome).Padding(FMargin(12,10)).Opacity(1.f)
+    auto Panel=SNew(STacticalChrome).Padding(FMargin(12,10)).Opacity(1.f).Clipping(EWidgetClipping::ClipToBounds)
       .Visibility_Lambda([this,Read] { return bTacticCinema && !bEpisodeOpen && !bSaveMenuOpen && !bBattleLogOpen && !bMarchPlanOpen && Read().Weight>.001f ? EVisibility::Visible:EVisibility::Collapsed; })
       [SNew(SVerticalBox)
        + SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
@@ -18,5 +18,5 @@ void ATacticalController::BuildMissionMomentInterface(TSharedRef<SCanvas> Canvas
        + SVerticalBox::Slot().AutoHeight().Padding(80,5,0,0)[Label([Read] { return Read().Reply; },14,Gold)]];
     MissionMomentPanel=Panel;Panel->SetRenderOpacity(0);
     InputPanels.Add(Panel);
-    Canvas->AddSlot().Position(FVector2D(32,120)).Size(FVector2D(700,140))[Panel];
+    Canvas->AddSlot().Position(FVector2D(32,120)).Size(FVector2D(700,200))[Panel];
 }

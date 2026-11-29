@@ -63,13 +63,13 @@ bool ATacticalField::PacingDecisionSmokeTest()
     auto& J=State->Journey;++J.turn;AdvanceLuoyangColumn(J);
     if(!Check(J.world.armies[5].tile==LuoyangEntry && J.battleReview.campaign.fastEntryOn==J.turn,TEXT("confirmed road finishes marching on the next command"))) return false;
     if(!Check(PreparePacingDecisionPreview(1),TEXT("uncertain road keeps paid escort available"))) return false;
-    const int Morale=J.world.armies[2].morale,Turn=J.turn,Food=J.world.cities[0].food,Revision=J.world.revision;
-    if(!Check(UseColumnAid(2,Turn,Revision) && !UseColumnAid(2,Turn,Revision) && J.chain.spent[2] && J.world.armies[2].morale==Morale-8 && J.turn==Turn && J.world.cities[0].food==Food,TEXT("escort spends an ordinary action and morale, no free time or supplies"))) return false;
-    AdvanceLuoyangColumn(J);
-    if(!Check(J.battleReview.campaign.guidedSteps==1,TEXT("paid escort grants only the second actual step"))) return false;
+    auto& Aid=State->Journey;const int Morale=Aid.world.armies[2].morale,Turn=Aid.turn,Food=Aid.world.cities[0].food,Revision=Aid.world.revision;
+    if(!Check(UseColumnAid(2,Turn,Revision) && !UseColumnAid(2,Turn,Revision) && Aid.chain.spent[2] && Aid.world.armies[2].morale==Morale-8 && Aid.turn==Turn && Aid.world.cities[0].food==Food,TEXT("escort spends an ordinary action and morale, no free time or supplies"))) return false;
+    AdvanceLuoyangColumn(Aid);
+    if(!Check(Aid.battleReview.campaign.guidedSteps==1,TEXT("paid escort grants only the second actual step"))) return false;
     if(!Check(FPlaytestRecord::SmokeTest() && ExportSession(Before),TEXT("local recorder cap and counters"))) return false;
     State->Playtest.Start(true);MarkPlaytest(TEXT("unclear"));SamplePlaytest(15,false);FinishPlaytest();FString Json;
     if(!Check(FFileHelper::LoadFileToString(Json,*State->PlaytestPath) && Json.Contains(TEXT("\"synthetic_test\":true")) && ExportSession(After) && Before==After,TEXT("synthetic local report is separate from game saves"))) return false;
-    if(!Check(PreparePacingDecisionPreview(3) && J.battleReview.campaign.aim==CouncilAim::Rescue && Presentation().Journey.BattleResponse.Num()==3,TEXT("chosen role returns through actual victory and personal aftermath"))) return false;
+    if(!Check(PreparePacingDecisionPreview(3) && State->Journey.battleReview.campaign.aim==CouncilAim::Rescue && Presentation().Journey.BattleResponse.Num()==3,TEXT("chosen role returns through actual victory and personal aftermath"))) return false;
     UE_LOG(LogTemp,Display,TEXT("GUNYU_PACING_DECISION: PASS (three plans, immutable reads, stale input, save27, confirmed entry, paid escort, actual aftermath, synthetic local record)"));return true;
 }

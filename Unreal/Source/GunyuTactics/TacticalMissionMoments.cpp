@@ -12,6 +12,8 @@ FMissionProgress ATacticalField::CaptureMissionProgress() const
 {
     const auto& J=State->Journey;FMissionProgress P;
     P.CommandTurn=J.turn;
+    P.MomentumBroken=J.battleReview.momentum.broken;P.MomentumSource=J.battleReview.momentum.source;P.MomentumActor=J.battleReview.momentum.actor;
+    for(const auto& C:J.intelligence[0].contacts) if(C.current && (J.battleReview.momentum.affected&(1<<C.id))) P.MomentumSeenAffected|=1<<C.id;
     P.GuideOfficer=J.battleReview.campaign.escortBy;P.GuidedSteps=J.battleReview.campaign.guidedSteps;
     P.bBattle=J.stage==frontline::JourneyStage::Battle;P.bRescue=J.IsRescue();
     if(frontline::HasGuangzongVeterans(J) && J.world.generals[J.world.armies[7].general].tactic==frontline::Tactic::Rally)
@@ -63,6 +65,10 @@ void ATacticalField::PublishMissionResponse()
     if(State->bNoPlayback || State->Beats.IsEmpty()) return;
     for(const auto& B:State->Beats) if(B.Kind!=EBattleCue::Stop && gunyucinema::IsTactic(B.Kind)) {MarkPlaytest(TEXT("tactic_completed"));break;}
     auto Response=State->Beats.Num()==2 ? gunyumission::ReadSupportCombo(State->Beats):gunyumission::ReadSupport(&State->Beats.Last());
+    if(Response.Line.IsEmpty())
+    {
+        Response=gunyumission::ReadBattleMomentum(State->Beats);
+    }
     if(Response.Line.IsEmpty())
     {
         Response=gunyumission::ReadTacticalPayoff(State->Beats);

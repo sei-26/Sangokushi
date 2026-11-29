@@ -17,4 +17,5 @@ namespace gunyumission
     bool SmokeTest();
     gunyuresponse::FRead ReadTacticalPayoff(const TArray<FBattleBeat>& Beats);
     bool TacticalPayoffSmokeTest();
+    gunyuresponse::FRead ReadBattleMomentum(const TArray<FBattleBeat>& Beats);
 }
