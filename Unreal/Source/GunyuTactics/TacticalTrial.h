@@ -111,7 +111,7 @@ public:
     void Action(FKey Key);
     void Issue(ETacticalCommand Command);
     bool CanIssue(ETacticalCommand Command) const;
-    FString TacticReservationBlockReason() const;
+    FString TacticReservationBlockReason(int Candidate=-2) const;
     void SelectOfficer(int Index);
     void PreferOpeningOfficer(int Officer);
     void DismissOpeningOrder();

@@ -42,20 +42,26 @@ bool ATacticalController::TacticTargetInterfaceSmokeTest()
     const auto SavedFocus=Focus;
     Field->PrepareTacticTargetPreview(2);
     bool Passed=UnitMapStatus(3).Contains(TEXT("単独可")) && UnitMapStatus(4).Contains(TEXT("単独可"));
+    auto Stage=[&](const TCHAR* Name) { if(!Passed) UE_LOG(LogTemp,Error,TEXT("GUNYU_TACTIC_TARGET_UI: FAIL at %s"),Name); };
+    Stage(TEXT("initial badges"));
     Passed=Passed && FocusNextTacticTarget();
     if(Passed)
     {
         const auto& H=Field->Presentation();const auto* Selected=H.TacticTargets.FindByPredicate([](const auto& Read) { return Read.bSelected; });
         Passed=Selected && Selected->Army==4 && Focus.Equals(Field->SurfaceLocation(Selected->Tile)) && H.Orders.IsEmpty();
     }
+    Stage(TEXT("cycle focus"));
     Field->PrepareTacticTargetPreview(1);Passed=Passed && UnitMapStatus(3).Contains(TEXT("2手目可"));
+    Stage(TEXT("reserved lure badge"));
     Field->Issue(ETacticalCommand::Move);
     Passed=Passed && !UnitMapStatus(3).Contains(TEXT("手目可")) && Field->Presentation().TacticTargetSummary.IsEmpty() && !FocusNextTacticTarget();
     Field->Issue(ETacticalCommand::Cancel);
+    Stage(TEXT("destination input"));
     std::vector<std::uint8_t> Original,Before,After,Normalised;
     const bool Council=Field->bStartWithCouncil,Legacy=Field->bLegacyJourney,Grand=Field->bGrandHistoricalBattles;
     const int Mission=Field->FirstMission;
     Passed=Passed && Field->ExportSession(Original) && Field->PrepareGrandBattlePreview(frontline::YangrenMission,3,2);
+    Stage(TEXT("actual counterattack setup"));
     if(Passed)
     {
         bool Reserved=false;
@@ -67,12 +73,14 @@ bool ATacticalController::TacticTargetInterfaceSmokeTest()
             { Field->SelectAt(Available->Tile);Field->Issue(ETacticalCommand::QueueTactic);Reserved=!Field->Presentation().Orders.IsEmpty(); }
         }
         Passed=Reserved;
+        Stage(TEXT("reserve a real tactic"));
         const auto& H=Field->Presentation();
         const auto* Other=H.TacticTargets.FindByPredicate([&](const FTacticTargetPresentation& T) { return T.Tile!=H.MissionFocusTile; });
         Passed=Passed && Other!=nullptr;
         if(Passed) Field->SelectAt(Other->Tile);
         const auto* MissionRead=gunyucommand::MissionEnemy(Field->Presentation());
         Passed=Passed && MissionRead;
+        Stage(TEXT("different target and mission target"));
         if(Passed)
         {
             const int Army=MissionRead->Army,Tile=MissionRead->Tile;
@@ -87,6 +95,7 @@ bool ATacticalController::TacticTargetInterfaceSmokeTest()
                 Passed=B->target==Army && B->realtime.paused && frontline::EncodeJourneySave(*A,Normalised) && Normalised==After;
             }
             FocusMissionObjective();Passed=Passed && Focus.Equals(Field->SurfaceLocation(Tile));
+            Stage(TEXT("exact selection and camera"));
             auto Hidden=Field->Presentation();
             for(auto& T:Hidden.TacticTargets) if(T.Army==Army) T.bSelected=false;
             Passed=Passed && gunyucommand::MissionEnemy(Hidden);
@@ -103,6 +112,7 @@ bool ATacticalController::TacticTargetInterfaceSmokeTest()
     }
     Field->bStartWithCouncil=Council;Field->bLegacyJourney=Legacy;Field->bGrandHistoricalBattles=Grand;Field->FirstMission=Mission;
     if(!Original.empty()) Passed=Field->ImportSession(Original) && Passed;
+    Stage(TEXT("input privacy and restore"));
     Focus=SavedFocus;
     if(Passed) { UE_LOG(LogTemp,Display,TEXT("GUNYU_TACTIC_TARGET_UI: PASS (public badges, actual cavalry focus, explicit target selection, unchanged reservations and budgets, stale release and destination-input isolation)")); }
     else { UE_LOG(LogTemp,Error,TEXT("GUNYU_TACTIC_TARGET_UI: FAIL (badges, focus or input isolation)")); }

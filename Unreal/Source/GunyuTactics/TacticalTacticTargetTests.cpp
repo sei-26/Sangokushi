@@ -30,6 +30,9 @@ bool ATacticalField::TacticTargetSmokeTest()
     State->bNoPlayback=false;
     auto Bytes=[this]() { std::vector<std::uint8_t> B;ExportSession(B);return B; };
     auto Target=[this](int Id) { return ReadTacticTarget(Id); };
+    PrepareTacticTargetPreview(2);State->Target=-1;Refresh();
+    if(!Check(State->Target==-1 && Target(3).bReady && Target(4).bReady && !CanIssue(ETacticalCommand::QueueTactic),
+        TEXT("explicit deselection preserves independent candidate predictions without allowing a targetless reservation"))) return false;
     PrepareTacticTargetPreview(0);const auto Solo=Target(3);
     if(!Check(Solo.bReady && Solo.Step==1 && Solo.ComboPercent==100 && Solo.Damage>0 && Presentation().ReadyTacticTargets==1,TEXT("solo candidate uses actual 100 percent preview"))) return false;
     const auto Stable=Bytes();BuildPresentation();RenderEffects();

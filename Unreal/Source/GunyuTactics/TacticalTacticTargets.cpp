@@ -9,7 +9,7 @@ FTacticTargetPresentation ATacticalField::ReadTacticTarget(int Target) const
     if(!Seen || !Seen->current || Seen->observed.troops<=0 || !StrategistJourney::OnMap(Seen->observed.tile) ||
         !J.world.Hostile(J.world.player,Seen->observed.faction)) return Read;
     Read.Army=Target;Read.Tile=Seen->observed.tile;Read.bSelected=Target==State->Target;
-    Read.Detail=TacticReservationBlockReason();Read.Badge=TEXT("予約不可");
+    Read.Detail=TacticReservationBlockReason(Target);Read.Badge=TEXT("予約不可");
     if(!Read.Detail.IsEmpty()) return Read;
     const auto Tactic=State->SelectedTactics[State->Selected];
     if(!TacticChain::Definition(Tactic).targetsEnemy) return Read;

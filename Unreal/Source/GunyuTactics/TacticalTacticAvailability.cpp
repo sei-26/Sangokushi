@@ -2,7 +2,7 @@
 #include "TacticalState.h"
 using namespace frontline;
 
-FString ATacticalField::TacticReservationBlockReason() const
+FString ATacticalField::TacticReservationBlockReason(int Candidate) const
 {
     if(IsPlaying()) return TEXT("行動を再生中。演出を終えると命令できます。");
     const auto& J=State->Journey;const int Id=State->Selected;
@@ -24,7 +24,7 @@ FString ATacticalField::TacticReservationBlockReason() const
     if(Definition.unique && J.chain.signatureUsed[Id]) return TEXT("固有戦法は使用済み。戦法▼から通常戦法へ切替。");
     if(Tactic==ChainTactic::Lure && J.chain.moved[Id]) return TEXT("移動済みで誘導できません。別の戦法か次の指揮へ。");
     if(!Definition.targetsEnemy) return FString();
-    const auto* Contact=J.intelligence[0].Find(State->Target);
+    const auto* Contact=J.intelligence[0].Find(Candidate==-2 ? State->Target:Candidate);
     if(!Contact || !Contact->current || Contact->observed.troops<=0)
         return J.HasConvoy() ? TEXT("確認中の敵なし。護送路を空け、指揮を進めよう。") : TEXT("確認中の敵なし。見えている敵を指定・索敵しよう。");
     return FString();
