@@ -56,13 +56,14 @@ namespace frontline
         auto view=std::make_unique<Campaign>(world);
         for(auto& a:view->armies) if(a.faction!=world.player) a.troops=0;
         for(const auto& c:intelligence[0].contacts) if(c.current) view->armies[c.id]=c.observed;
+        const auto relief=ReadXuzhouRelief(*this);
         for(int id=5;id<8;++id)
         {
             if(!TacticChain::Living(world,id) || chain.disordered[id]) continue;
             JourneyEnemyPlan p;p.army=id;p.from=p.next=world.armies[id].tile;
             if(id==5 && battleReview.grand.openedOn)
             {
-                const auto r=ReadXuzhouRelief(*this);
+                const auto& r=relief;
                 p.target=XuzhouArrival;p.occupyTarget=true;
                 if(r.reason==XuzhouStop::Ready && r.route.size()>1) p.next=r.route[1];
                 else if(r.reason==XuzhouStop::Contact) {p.targetArmy=r.enemy;p.target=r.focus;p.occupyTarget=false;}
@@ -74,10 +75,25 @@ namespace frontline
             // Wings engage only nearby observed enemies. The main column keeps
             // its mission route instead of abandoning the city for the HQ.
             for(const auto& c:intelligence[0].contacts)
-                if(c.current && c.observed.troops>0 && c.observed.faction!=world.player &&
+                if(c.current && CanOccupyObjective(c.observed) && c.observed.faction!=world.player &&
                     world.MapDistance(p.from,c.observed.tile)<=1)
                 {p.target=c.observed.tile;p.targetArmy=c.id;p.occupyTarget=false;break;}
             p.next=JourneyAdvanceStep(*view,p.from,p.target,p.occupyTarget);
+            if(id>=6 && battleReview.grand.openedOn && p.targetArmy<0)
+            {
+                auto InPassage=[&](int tile) {return std::find(relief.route.begin(),relief.route.end(),tile)!=relief.route.end();};
+                if(relief.reason==XuzhouStop::Ally && relief.blocker==id)
+                {
+                    for(int tile:view->MapNeighbors(p.from))
+                    {
+                        if(!OnMap(tile) || tile==goal || tile==XuzhouArrival || InPassage(tile) || !TacticChain::Free(*view,tile)) continue;
+                        const bool threatened=std::any_of(intelligence[0].contacts.begin(),intelligence[0].contacts.end(),[&](const auto& c)
+                            {return c.current && c.observed.faction!=world.player && CanOccupyObjective(c.observed) && world.MapDistance(tile,c.observed.tile)<=1;});
+                        if(!threatened) {p.next=tile;break;}
+                    }
+                }
+                else if((relief.reason==XuzhouStop::Ready || relief.reason==XuzhouStop::Ally) && InPassage(p.next)) p.next=p.from;
+            }
             plans.push_back(p);view->armies[id].tile=p.next;
         }
         return plans;

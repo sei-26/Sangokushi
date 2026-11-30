@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-01：`JourneyXuzhouRead.*` が現在の旗・混乱・捕捉中の交戦・味方の進路占有を読む。`JourneyXuzhou.cpp` の本隊移動と義兵の譲り合い、`JourneyAutoEngagement.cpp` の援護先、`JourneyMissionImpact.cpp` の任務への戦法説明、UEの `TacticalMissionRead.cpp` が共有。`JourneyXuzhouReadTests.cpp` と `TacticalXuzhouQA.cpp` が状態・実進行・表示を検証する。[仕様](XUZHOU_RELIEF_CLARITY.md)。
+
 2026-12-01：第三章の入口は `JourneyXuzhou.cpp`、軍議と戦後は `JourneyXuzhouDrama.cpp`。`BeginXuzhou` は洛陽の完了から移り、既存の最低兵站を使う。地形は `JourneyBattlefield.hpp` の `XuzhouRelief`、保存30は `JourneyArchiveBattle.cpp`。`JourneyYangrenYield.cpp` の譲り合いを徐州にも適用。共通の `JourneyXuzhouTests.cpp` とUEの `TacticalXuzhouQA.cpp` が実連戦を確認する。[仕様](XUZHOU_STORY_CHAPTER.md)。
 
 2026-11-30：`JourneyMissionImpact.*` が公開された戦法予測から任務への効果、`JourneyStrategyLegacy.*` が広宗の方針・信頼差・次戦の伝令隊と記憶を読む。保存29の互換は `JourneyArchiveBattle.cpp`。UEの `TacticalStrategyExperienceQA.cpp` が六項目の実操作、`TacticalPlaytest*` が任意の三問、`tools/playtests/summarize_strategy.py` が自動検証を混ぜない集計。共通21テスト。[仕様](STRATEGY_STORY_EXPERIENCE.md)。

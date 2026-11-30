@@ -56,6 +56,22 @@ int main()
     assert(ReadXuzhouRelief(blocked).reason==XuzhouStop::Ally && ReadXuzhouRelief(blocked).blocker==2);
     const auto autoPlan=PlanJourneyAutoBattle(blocked);
     assert(autoPlan.movement.orders[2].kind==JourneyDirective::March && autoPlan.movement.orders[2].destination!=XuzhouArrival);
+    auto wing=Seed();auto& friendly=wing->journey;
+    // A narrow public-terrain fixture forces the route through a wing's normal
+    // station, with one legal side cell. Without yielding it never arrives.
+    for(auto& tile:friendly.world.tiles)tile.terrain=Terrain::Sea;
+    for(int tile:{Campaign::At(8,5),Campaign::At(9,5),Campaign::At(10,5),Campaign::At(11,6),Campaign::At(12,6),XuzhouArrival,
+        Campaign::At(10,4),friendly.goal,Campaign::At(11,5),Campaign::At(13,9),Campaign::At(9,9)})friendly.world.tiles[tile].terrain=Terrain::Plain;
+    friendly.world.armies[5].tile=friendly.world.armies[5].target=Campaign::At(8,5);
+    friendly.world.armies[6].tile=friendly.world.armies[6].target=Campaign::At(9,5);
+    friendly.world.armies[7].tile=friendly.world.armies[7].target=Campaign::At(9,9);friendly.RefreshIntelligence();
+    const auto waiting=ReadXuzhouRelief(friendly);
+    assert(waiting.reason==XuzhouStop::Ally && waiting.blocker>=6 && XuzhouReliefAdvice(friendly).find(U"次の合図")!=std::u32string::npos);
+    auto engaged=std::make_unique<StrategistJourney>(friendly);
+    engaged->world.armies[4].tile=engaged->world.armies[4].target=Campaign::At(10,4);engaged->world.armies[4].troops=500;engaged->RefreshIntelligence();
+    assert(ReadXuzhouRelief(*engaged).enemy==4 && XuzhouReliefAdvice(*engaged).find(U"交戦中")!=std::u32string::npos);
+    for(int n=0;n<14 && friendly.stage==JourneyStage::Battle;++n)assert(friendly.EndTurn());
+    assert(friendly.won && friendly.world.armies[5].tile==XuzhouArrival); // NPCs clear their own lane, without player orders or teleporting.
     blocked.world.armies[2].tile=Campaign::At(13,9);blocked.chain.disordered[5]=true;blocked.RefreshIntelligence();
     assert(ReadXuzhouRelief(blocked).reason==XuzhouStop::Disorder && MainStep(blocked)==blocked.world.armies[5].tile);
     blocked.chain.disordered[5]=false;blocked.world.tiles[XuzhouArrival].terrain=Terrain::River;

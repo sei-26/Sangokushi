@@ -54,7 +54,15 @@ namespace frontline
         if(passage.back()==XuzhouArrival)
             for(int tile:passage) for(int a=0;a<int(w.armies.size());++a)
                 if(a!=5 && w.armies[a].faction==w.player && TacticChain::Living(w,a) && w.armies[a].tile==tile)
-                {r.reason=XuzhouStop::Ally;r.focus=tile;r.blocker=a;return r;}
+                {
+                    r.reason=XuzhouStop::Ally;r.focus=tile;r.blocker=a;r.route=passage;
+                    if(a>=6)
+                    {
+                        r.enemy=EnemyNear(tile);
+                        if(r.enemy>=0) r.focus=j.intelligence[0].Find(r.enemy)->observed.tile;
+                    }
+                    return r;
+                }
         r.reason=XuzhouStop::NoPath;r.focus=at;return r;
     }
     std::u32string XuzhouReliefAdvice(const StrategistJourney& j)
@@ -67,7 +75,13 @@ namespace frontline
         case XuzhouStop::FlagThreat:return U"辻が交戦中。敵を引き離そう";
         case XuzhouStop::Disorder:return U"援軍が混乱中。仲間を寄せて支えよう";
         case XuzhouStop::Contact:return U"援軍が接敵中。前路の敵を崩そう";
-        case XuzhouStop::Ally:return j.world.generals[j.world.armies[r.blocker].general].name+U"が進路を塞いでいる。道を譲ろう";
+        case XuzhouStop::Ally:
+        {
+            const auto& name=j.world.generals[j.world.armies[r.blocker].general].name;
+            if(r.blocker<3) return name+U"が進路を塞いでいる。道を譲ろう";
+            if(j.chain.disordered[r.blocker]) return name+U"が混乱中。近くで支えよう";
+            return name+(r.enemy>=0 ? U"が交戦中。近くの敵を崩そう":U"が道を譲る。次の合図で通そう");
+        }
         case XuzhouStop::NoPath:return U"援路が塞がれた。本隊の前路を確認しよう";
         case XuzhouStop::Arrived:return U"援軍が郯城へ到着した";
         case XuzhouStop::Ready:return U"辻を保ち、青い進路を空けよう";

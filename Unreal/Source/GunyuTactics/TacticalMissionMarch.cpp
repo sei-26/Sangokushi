@@ -1,5 +1,6 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "JourneyXuzhouRead.hpp"
 using namespace frontline;
 
 void ATacticalField::BuildMissionMarch()
@@ -15,6 +16,15 @@ void ATacticalField::BuildMissionMarch()
        !State->Orders.empty() || State->ChainSignal.Armed())
     { P.Label=TEXT("予約・指定を終えてから行軍");return; }
     const auto& Unit=J.world.armies[Actor];const auto& Duty=J.assignments[Actor];
+    if(J.HasXuzhou())
+    {
+        const auto Relief=ReadXuzhouRelief(J);
+        if(Relief.reason==XuzhouStop::Ally && Relief.blocker==Actor)
+        {
+            P.Label=JourneyText(J.world.generals[Unit.general].name)+TEXT("を脇へ移そう");
+            P.Detail=TEXT("この隊が援軍の進路を塞いでいる。地図で脇の空きマスへ行軍を指示し、Spaceで再開しよう。旗の地点と郯城入口を空けておく。");return;
+        }
+    }
     const bool Flag=Unit.tile==J.goal && (J.Definition().kind==JourneyObjective::HoldPositions ||
         (J.HasGrandBattle() && J.battleReview.grand.openedOn));
     if(Flag || (Duty.duty==JourneyDuty::Hold && Duty.tile==Unit.tile))

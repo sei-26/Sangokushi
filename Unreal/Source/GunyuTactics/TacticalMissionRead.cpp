@@ -2,6 +2,7 @@
 #include "TacticalState.h"
 #include "JourneyDefense.hpp"
 #include "JourneyLuoyangGate.hpp"
+#include "JourneyXuzhouRead.hpp"
 using namespace frontline;
 void ATacticalField::BuildMissionPresentation()
 {
@@ -44,11 +45,13 @@ void ATacticalField::BuildMissionPresentation()
     else if(J.HasXuzhou())
     {
         const auto& G=J.battleReview.grand;const auto& Main=J.world.armies[5];
-        H.MissionFocusTile=J.goal;
-        H.MissionAdvice=G.openedOn ? TEXT("辻を保ち、援軍を東へ通そう"):TEXT("二つの橋から包囲の辻へ");
-        H.MissionStep=FString::Printf(TEXT("辻：%s ｜ 田楷 %d兵 ｜ 郯城まで%dマス"),G.openedOn ? TEXT("開通"):TEXT("未確保"),Main.troops,J.world.MapDistance(Main.tile,XuzhouArrival));
-        H.MissionDetail=TEXT("北の林橋と南の渡しで敵を分け、兵150・士気25以上の主力で辻を確保。田楷の援軍が東の郯城入口へ着くまで旗を保つ。本隊の進路を空け、隣接敵を引き離そう。曹操の本陣撃破は不要。田楷が崩れると失敗。");
-        for(const auto& P:J.PlanGrandAllies()) if(P.army==5) {H.GrandAdvanceRoute.Add(P.from);if(P.next!=P.from) H.GrandAdvanceRoute.Add(P.next);}
+        const auto R=ReadXuzhouRelief(J);
+        H.MissionFocusTile=R.focus;H.MissionAdvice=JourneyText(XuzhouReliefAdvice(J));
+        const TCHAR* Flag=!G.openedOn ? TEXT("未突破"):!R.flagHeld ? TEXT("旗が不在"):R.reason==XuzhouStop::FlagThreat ? TEXT("交戦中"):TEXT("保持");
+        H.MissionStep=FString::Printf(TEXT("辻：%s ｜ 田楷 %d兵 ｜ 郯城まで%dマス"),Flag,Main.troops,J.world.MapDistance(Main.tile,XuzhouArrival));
+        H.ColumnDetail=H.MissionAdvice;
+        H.MissionDetail=H.MissionAdvice+TEXT("\n北の林橋と南の渡しで敵を分け、兵150・士気25以上の主力で辻を確保。旗が不在・交戦中なら本隊は待つ。接敵と混乱を解消し、東の入口を空ける。青い線は現在の捕捉から読む進路の見込みで、未確認の敵への安全保証ではない。曹操本陣の撃破は不要。");
+        if(R.reason==XuzhouStop::Ready) for(int Tile:R.route) H.GrandAdvanceRoute.Add(Tile);
     }
     else if(J.HasGrandBattle())
     {

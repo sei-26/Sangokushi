@@ -1,6 +1,7 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "JourneyLuoyangGate.hpp"
+#include "JourneyXuzhouRead.hpp"
 using namespace frontline;
 void ATacticalField::BuildBattlePhases()
 {
@@ -11,7 +12,10 @@ void ATacticalField::BuildBattlePhases()
     { H.BattlePhases={TEXT("南門開放"),TEXT("本隊通過"),TEXT("入城")};H.BattlePhase=J.world.tiles[J.goal].owner!=0 ? 0:
         (J.battleReview.campaign.columnPacing && ReadLuoyangEntry(J).safe) || J.world.MapDistance(J.world.armies[5].tile,LuoyangEntry)<=2 ? 2:1; }
     else if(J.HasXuzhou())
-    {H.BattlePhases={TEXT("包囲突破"),TEXT("援軍進出"),TEXT("郯城到着")};H.BattlePhase=G.ralliedOn ? 2:G.openedOn ? 1:0;}
+    {
+        const auto R=ReadXuzhouRelief(J);H.BattlePhases={TEXT("包囲突破"),TEXT("辻の維持"),TEXT("援軍入城")};
+        H.BattlePhase=!G.openedOn ? 0:(R.reason==XuzhouStop::Ready && R.route.size()<=3) || R.reason==XuzhouStop::Arrived ? 2:1;
+    }
     else if(J.HasGrandStrategy())
     {
         const bool North=G.approach==GrandApproach::RelieveLeft;
