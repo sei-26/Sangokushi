@@ -1,4 +1,5 @@
 #include "JourneyAutoBattle.hpp"
+#include "JourneyXuzhouRead.hpp"
 #include <limits>
 
 namespace frontline
@@ -7,6 +8,7 @@ namespace frontline
                                         const std::array<int,3>& duties)
     {
         const auto& world=journey.world;
+        const int reliefThreat=journey.HasXuzhou() ? ReadXuzhouRelief(journey).enemy:-1;
         int focus=-1;
         int bestScore=std::numeric_limits<int>::min();
         for(const auto& contact:journey.intelligence[0].contacts)
@@ -38,6 +40,7 @@ namespace frontline
             }
             if(!reachable) continue;
             int score=fighters*90-travel*12;
+            if(contact.id==reliefThreat) score+=800;
             if(journey.HasCoalitionBattle() && journey.coalitionPlan==CoalitionPlan::Protect && !journey.battleReview.grand.coalition.rescuedOn && contact.id==9) score+=1500;
             if(journey.HasCoalitionBattle() && journey.coalitionPlan==CoalitionPlan::Advance && journey.battleReview.grand.openedOn && contact.id==GrandCommander) score+=1000;
             if(journey.HasYangrenStrategy() && journey.battleReview.grand.yangren.counterOn && contact.id==8) score+=1500;

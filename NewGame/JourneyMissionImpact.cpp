@@ -1,6 +1,7 @@
 #include "JourneyMissionImpact.hpp"
 #include "JourneyChoiceTradeoff.hpp"
 #include "JourneyLuoyangGate.hpp"
+#include "JourneyXuzhouRead.hpp"
 namespace frontline
 {
     JourneyMissionImpact ReadJourneyMissionImpact(const StrategistJourney& j,const std::vector<ChainOrder>& orders)
@@ -20,8 +21,13 @@ namespace frontline
             return after->world.armies[a].troops<c->observed.troops || after->world.armies[a].morale<c->observed.morale ||
                 (after->chain.disordered[a] && !j.chain.disordered[a]);
         };
-        if(j.HasXuzhou() && Weakens(3))
-            return {U"徐州への包囲を弱める",U"包囲の辻へ一隊を入れ、安全を確保する。田楷の援軍が東の郯城入口へ届くまで旗を保ち、道を空けよう。曹操本陣の撃破は不要。"};
+        if(j.HasXuzhou())
+        {
+            const auto r=ReadXuzhouRelief(j);
+            if(r.enemy>=0 && Weakens(r.enemy))
+                return {r.reason==XuzhouStop::FlagThreat ? U"辻を脅かす敵を崩す一手":U"援軍の前路を開く一手",U"戦法の後も、辻に一隊を残し、田楷の進路を空ける。止まる理由が解消すれば、通常の更新で援軍が進む。"};
+            if(Weakens(3)) return {U"徐州への包囲を弱める",U"包囲の辻へ一隊を入れ、安全を確保する。田楷の援軍が東の郯城入口へ届くまで旗を保ち、道を空けよう。曹操本陣の撃破は不要。"};
+        }
         if(j.HasGrandStrategy())
         {
             if(TacticChain::Living(j.world,6) && !j.battleReview.grand.relievedOn && Breaks(8))

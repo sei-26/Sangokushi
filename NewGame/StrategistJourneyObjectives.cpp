@@ -2,6 +2,7 @@
 #include "JourneyBattlefield.hpp"
 #include "JourneyLuoyangGate.hpp"
 #include "JourneyBattleMomentum.hpp"
+#include "JourneyXuzhouRead.hpp"
 #include <memory>
 
 namespace frontline
@@ -233,8 +234,7 @@ namespace frontline
 	}
 	std::u32string StrategistJourney::ObjectiveProgress() const
 	{
-        if(HasXuzhou()) return !battleReview.grand.openedOn ? U"包囲の辻を確保 ／ 曹操の本陣は撃破不要":
-            !battleReview.grand.ralliedOn ? U"辻を維持し、田楷の援軍を東の郯城入口へ通す":U"援軍が郯城へ到着した";
+        if(HasXuzhou()) return stage==JourneyStage::Battle ? XuzhouReliefAdvice(*this):won ? U"田楷の援軍が郯城へ到着した":Definition().objective;
 		if (IsRescue())
 		{
 			if (stage != JourneyStage::Battle) return history[0].rescued ? U"季安の避難車を送り届けた" : U"避難車の護送は未達";

@@ -1,5 +1,6 @@
 #include "StrategistJourney.hpp"
 #include "JourneyEpisode.hpp"
+#include "JourneyXuzhouRead.hpp"
 #include <memory>
 
 namespace frontline
@@ -59,6 +60,14 @@ namespace frontline
         {
             if(!TacticChain::Living(world,id) || chain.disordered[id]) continue;
             JourneyEnemyPlan p;p.army=id;p.from=p.next=world.armies[id].tile;
+            if(id==5 && battleReview.grand.openedOn)
+            {
+                const auto r=ReadXuzhouRelief(*this);
+                p.target=XuzhouArrival;p.occupyTarget=true;
+                if(r.reason==XuzhouStop::Ready && r.route.size()>1) p.next=r.route[1];
+                else if(r.reason==XuzhouStop::Contact) {p.targetArmy=r.enemy;p.target=r.focus;p.occupyTarget=false;}
+                plans.push_back(p);view->armies[id].tile=p.next;continue;
+            }
             p.target=id==5 ? (battleReview.grand.openedOn ? XuzhouArrival:Campaign::At(7,7)):
                 id==6 ? Campaign::At(9,5):Campaign::At(9,9);
             p.occupyTarget=true;

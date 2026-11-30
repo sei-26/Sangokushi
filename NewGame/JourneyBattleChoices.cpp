@@ -21,6 +21,7 @@ namespace frontline
         key.insert(key.end(),{int(j.battleReview.campaign.aim),j.battleReview.campaign.escortOn,j.battleReview.campaign.columnMovedOn,int(j.world.tiles[j.goal].owner)});
         key.push_back(j.depotInterception);
         key.push_back(j.battleReview.momentum.tracked);key.push_back(j.battleReview.momentum.broken);
+        if(j.HasXuzhou()) key.push_back(j.battleReview.grand.openedOn);
         // Stale contacts and private enemy positions never invalidate a visible choice.
         for(const auto& c:j.intelligence[0].contacts) if(c.current) Add(c.id,c.observed);
         for(int y=0;y<StrategistJourney::Rows;++y) for(int x=0;x<StrategistJourney::Columns;++x)

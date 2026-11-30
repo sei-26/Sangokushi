@@ -1,4 +1,5 @@
 #include "JourneyAutoBattle.hpp"
+#include "JourneyXuzhouRead.hpp"
 #include <memory>
 namespace frontline
 {
@@ -10,7 +11,12 @@ namespace frontline
         const int arrival=xuzhou ? XuzhouArrival:YangrenRally;
         // The column cannot march while engaged. Reserving its future lane
         // here would prevent its escort from reaching the very enemy blocking it.
-        if(j.chain.disordered[5] || j.intelligence[0].EnemyNear(j.world,j.world.armies[5].tile,1)) return;
+        if(xuzhou)
+        {
+            const auto r=ReadXuzhouRelief(j);
+            if(r.reason!=XuzhouStop::Ready && r.reason!=XuzhouStop::Ally) return;
+        }
+        else if(j.chain.disordered[5] || j.intelligence[0].EnemyNear(j.world,j.world.armies[5].tile,1)) return;
         auto seen=std::make_unique<Campaign>(j.world);
         for(auto& a:seen->armies) if(a.faction!=0) a.troops=0;
         for(const auto& c:j.intelligence[0].contacts) if(c.current) seen->armies[c.id]=c.observed;
