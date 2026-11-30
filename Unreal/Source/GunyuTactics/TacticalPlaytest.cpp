@@ -7,7 +7,7 @@
 void ATacticalField::TogglePlaytest()
 {
     if(State->Playtest.bActive) { FinishPlaytest();Refresh();return; }
-    State->Playtest.Start();MarkPlaytest(TEXT("start"));
+    State->Playtest.Start();State->PlaytestPath.Reset();MarkPlaytest(TEXT("start"));
     State->Playtest.ObserveBattle(State->Journey.stage==frontline::JourneyStage::Battle,State->Journey.won,State->Journey.mission,State->Journey.turn);
     State->Report=TEXT("10分の試遊記録を開始。迷ったらF7、終了はF8。操作の種類と時間をこのPCへ記録する。");Refresh();
 }
@@ -40,3 +40,14 @@ FString ATacticalField::PlaytestStatus() const
 }
 void ATacticalField::EndPlay(const EEndPlayReason::Type Reason)
 { FinishPlaytest();Super::EndPlay(Reason); }
+bool ATacticalField::CanRatePlaytest() const
+{ return State && State->Playtest.bStarted && (State->Playtest.bActive || !State->PlaytestPath.IsEmpty()); }
+int ATacticalField::PlaytestFeedback(int Question) const
+{ return State && Question>=0 && Question<3 ? State->Playtest.Feedback[Question]:-1; }
+bool ATacticalField::RatePlaytest(int Question,int Answer)
+{
+    if(!CanRatePlaytest() || !State->Playtest.Answer(Question,Answer)) return false;
+    if(!State->Playtest.bActive && !FFileHelper::SaveStringToFile(State->Playtest.Json(),*State->PlaytestPath,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+    { State->Report=TEXT("ふり返りを保存できなかった。記録フォルダーを確認しよう。");Refresh();return false; }
+    MarkPlaytest(TEXT("feedback_")+FString::FromInt(Question));Refresh();return true;
+}

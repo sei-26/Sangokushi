@@ -14,6 +14,7 @@ bool ATacticalField::UseGrandApproach(int Index)
     const bool Chosen=J.HasYangrenStrategy() ? J.ChooseYangrenApproach(Index==0 ? YangrenApproach::Forest:YangrenApproach::Advance):
         J.ChooseGrandApproach(Index==0 ? GrandApproach::RelieveLeft:GrandApproach::CentralAssault);
     if(!Chosen) return false;
+    MarkPlaytest(TEXT("battle_approach_")+FString::FromInt(Index));
     State->Realtime.paused=true;
     State->Report=JourneyText(State->Journey.message);
     Refresh();return true;

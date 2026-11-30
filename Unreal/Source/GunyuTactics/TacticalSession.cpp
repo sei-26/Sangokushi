@@ -40,5 +40,9 @@ bool ATacticalField::ImportSession(const std::vector<std::uint8_t>& Bytes)
     Restored->SupportVersion=State->SupportVersion+1; // A press from before loading cannot match a newly displayed proposal.
     Restored->BattleChoiceVersion=State->BattleChoiceVersion+1;
     Restored->Report=TEXT("記録から再開しました。戦況と命令を確認し、Spaceで作戦を再開できます。");
+    // Finish only after decoding succeeds. A rejected load keeps the current
+    // recording active; a valid load preserves its completed feedback record.
+    FinishPlaytest();
+    Restored->Playtest=State->Playtest;Restored->PlaytestPath=State->PlaytestPath;
     State=MoveTemp(Restored);Refresh();return true;
 }

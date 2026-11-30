@@ -3,6 +3,7 @@
 #include "TacticalSettledTarget.h"
 #include "JourneyStrategicResponse.hpp"
 #include "JourneyChoiceTradeoff.hpp"
+#include "JourneyMissionImpact.hpp"
 using namespace frontline;
 void ATacticalField::BuildBattleChoices()
 {
@@ -20,7 +21,7 @@ void ATacticalField::BuildBattleChoices()
     { H.BattleChoiceReason=TEXT("命令を実行待ち。完了してから次の一手を選ぼう。");return; }
     if(!State->Orders.empty() || State->ChainSignal.Armed())
     { H.BattleChoiceReason=State->ChainSignal.Armed() ? TEXT("連鎖は合図待ち。\n変更は詳しい采配へ。"):
-        TEXT("右上の「今発動」で実行。\n順番は詳しい采配で変更。");return; }
+        TEXT("「今発動」で実行。\n順番は詳しい采配で変更。");return; }
     if(BuildSupportActionChoices()) return;
     const auto* Seen=J.intelligence[0].Find(State->Target);
     if(J.depotInterception && State->Target==4)
@@ -38,11 +39,13 @@ void ATacticalField::BuildBattleChoices()
     for(const auto& Plan:State->BattleChoices)
     {
         const auto Tradeoff=ReadJourneyChoiceTradeoff(J,Plan.orders);
+        const auto Impact=ReadJourneyMissionImpact(J,Plan.orders);
         FTacticalPresentation::FBattleChoice Choice;Choice.Actor=Plan.orders.front().army;
         Choice.Target=Plan.target;Choice.MomentumTargets=Plan.shakenEnemies;
         const FString Name=JourneyText(J.world.generals[J.world.armies[Choice.Actor].general].name);
         FString Tactics,TacticDetail;
         Choice.Outcome=Plan.damage>=Seen->observed.troops ? TEXT("この敵を撃破できる見込み"):FString::Printf(TEXT("敵兵%dを減らす見込み"),Plan.damage);
+        if(!Impact.summary.empty()) Choice.Outcome=JourneyText(Impact.summary)+FString::Printf(TEXT("（兵−%d）"),Plan.damage);
         if(Plan.disordered && !J.chain.disordered[Plan.target]) Choice.Outcome+=TEXT("・混乱");
         else if(Plan.pressured && !J.chain.pressured[Plan.target]) Choice.Outcome+=TEXT("・隙を作る");
         if(Plan.opensDepotColumn) Choice.Outcome=TEXT("護衛を崩す見込み");
@@ -60,6 +63,7 @@ void ATacticalField::BuildBattleChoices()
             Choice.Detail+=TEXT("\nカードに触れると琥珀色の点線で波及先を表示。未知の敵は含めない。\n");
         }
         else if(Plan.brokenFlags) Choice.Outcome+=TEXT("\n指揮を崩す見込み ／ 捕捉中の波及先なし");
+        if(!Impact.next.empty()) Choice.Detail+=TEXT("\n任務へのつながり：")+JourneyText(Impact.next)+TEXT("\n");
         if(Plan.orders.size()>1 && !State->BattleChoices.empty())
         {
             const auto& Solo=State->BattleChoices[0];
@@ -139,7 +143,10 @@ bool ATacticalField::UseBattleChoice(int Index,int ExpectedVersion)
     // Preserve standing movement and all normal action budgets; finish paused again.
     const bool WasPaused=bRealtimeCommand && State->Realtime.paused;
     if(WasPaused) { State->bRealtimeStepping=true;State->bRealtimePauseAfterPlayback=true; }
+    const int Attempts=State->Journey.battleReview.tacticAttempts;
+    const auto MissionRole=ReadJourneyMissionImpact(State->Journey,Plan.orders);
     DispatchQueuedChain();
+    if(!MissionRole.summary.empty() && State->Journey.battleReview.tacticAttempts>Attempts && State->Journey.lastChain.completed>0) MarkPlaytest(TEXT("role_proposal_used"));
     if(Support.goal>=0) for(auto& Beat:State->Beats)
     { Beat.SupportGoal=Support.goal;Beat.SupportGuard=Support.guard;Beat.SupportNorth=Support.goal==State->Journey.goal; }
     if(Support.goal>=0 && Plan.orders.size()==1 && !Support.guardActs && !Support.followup && State->Beats.Num()==1)

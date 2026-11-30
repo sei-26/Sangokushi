@@ -35,11 +35,27 @@ void ATacticalController::BuildSaveInterface(TSharedRef<SCanvas> Canvas)
       + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] { return TEXT("10分の試遊記録／F8"); },[this] { Field->TogglePlaytest(); })]
       + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] {return TEXT("戦役の地図／F3");},[this]{ToggleCampaignChronicle();},[this]{return !Field->IsPlaying() && Field->Presentation().CampaignChapters.Num()==5;})]
       + SHorizontalBox::Slot().FillWidth(1)[Label([this] { return Field->PlaytestStatus(); },12,Gold)]];
+    auto Feedback=SNew(SHorizontalBox).Visibility_Lambda([this] { return Field->CanRatePlaytest() ? EVisibility::Visible:EVisibility::Collapsed; });
+    const TCHAR* Questions[]={TEXT("目的が分かった？"),TEXT("自分で策を選べた？"),TEXT("一手の結果が伝わった？")};
+    for(int Q=0;Q<3;++Q)
+    {
+        auto Answers=SNew(SHorizontalBox);
+        for(int A=1;A>=0;--A) Answers->AddSlot().FillWidth(1).Padding(0,0,5,0)
+          [Button([this,Q,A] { return FString(Field->PlaytestFeedback(Q)==A ? TEXT("● "):TEXT("○ "))+(A ? TEXT("できた"):TEXT("迷った")); },
+            [this,Q,A] { Field->RatePlaytest(Q,A); },[this] { return Field->CanRatePlaytest(); },true)];
+        Feedback->AddSlot().FillWidth(1).Padding(0,0,12,0)[SNew(SVerticalBox)
+          + SVerticalBox::Slot().AutoHeight()[Label([Question=FString(Questions[Q])] { return Question; },13,Gold)]
+          + SVerticalBox::Slot().AutoHeight().Padding(0,5)[Answers]];
+    }
+    Content->AddSlot().AutoHeight().Padding(0,8)
+      [SNew(SVerticalBox).Visibility_Lambda([this] { return Field->CanRatePlaytest() ? EVisibility::Visible:EVisibility::Collapsed; })
+       + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,5)[Label([] { return TEXT("任意：記録した試遊のふり返り"); },12,Gold)]
+       + SVerticalBox::Slot().AutoHeight()[Feedback]];
     auto Shade=SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0,0,0,.72f))
         .Visibility_Lambda([this] { return bSaveMenuOpen ? EVisibility::Visible : EVisibility::Collapsed; });
     auto Panel=SNew(STacticalChrome).Padding(24).Accent(FLinearColor(.56f,.42f,.18f))
         .Visibility_Lambda([this] { return bSaveMenuOpen ? EVisibility::Visible : EVisibility::Collapsed; })[Content];
     InputPanels.Add(Shade);InputPanels.Add(Panel);
     Canvas->AddSlot().Position(FVector2D::ZeroVector).Size(FVector2D(1600,900))[Shade];
-    Canvas->AddSlot().Position(FVector2D(300,140)).Size(FVector2D(1000,640))[Panel];
+    Canvas->AddSlot().Position(FVector2D(300,90)).Size(FVector2D(1000,720))[Panel];
 }

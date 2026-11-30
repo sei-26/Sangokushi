@@ -159,6 +159,7 @@ void ATacticalField::PostEditChangeProperty(FPropertyChangedEvent& PropertyChang
 #endif
 void ATacticalField::StartTrial()
 {
+    FinishPlaytest(); // Keep separate attempts in separate opt-in records.
     State->DecisionPending={};State->DecisionPaused={};
     State->bAutoBattle=State->bAutoCyclePending=false;
     State->MissionResponse={};State->MissionResponseRemaining=0;

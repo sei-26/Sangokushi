@@ -98,6 +98,7 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
       })]];
     Simple->AddSlot().AutoHeight().Padding(0,6,0,2)[BuildBattleChoicesInterface()];
     Simple->AddSlot().AutoHeight().Padding(0,2,0,4)[BuildSupportChoicesInterface()];
+    Simple->AddSlot().AutoHeight().Padding(0,2,0,6)[ManualTacticsWidget()];
     Simple->AddSlot().AutoHeight().Padding(0,2,0,6)[SNew(SBox).HeightOverride(38)
       .Visibility_Lambda([this] { return Field->Presentation().bDecisionPaused ? EVisibility::Collapsed:EVisibility::Visible; })
       .ToolTipText_Lambda([this] { return FText::FromString(Field->CanIssue(ETacticalCommand::AutoBattle) ? TEXT("味方3隊の移動と戦法を任せる。危険時停止がONなら、重要な戦況の変化で止まる。いつでも指揮を引き取れる。"):TEXT("予約した戦法や合図を実行・解除してから任せよう。") ); })
@@ -119,7 +120,6 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
        [SNew(SVerticalBox)
          + SVerticalBox::Slot().AutoHeight()[Label([] { return TEXT("今の役目"); },11,Gold)]
          + SVerticalBox::Slot().AutoHeight()[Label([this] { return Field->Presentation().MissionAdvice; },14)]]];
-    Content->AddSlot().AutoHeight().Padding(0,0,0,6)[ManualTacticsWidget()];
     Content->AddSlot().AutoHeight().Padding(0,0,0,8)[SNew(SHorizontalBox).Visibility_Lambda([this] { return Field->IsAutoBattle() ? EVisibility::Collapsed:EVisibility::Visible; })
       + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,4,0)
         [SNew(SBox).ToolTipText(FText::FromString(TEXT("隣接1歩の移動後に、選んだ戦法が届くか比べる。仮選択だけでは動かない。自動指揮中は采配を引き取る。")))

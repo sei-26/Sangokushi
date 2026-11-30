@@ -4,6 +4,7 @@
 #include "JourneyBattleChoices.hpp"
 #include "JourneyCampaignSupport.hpp"
 #include "JourneyStrategicResponse.hpp"
+#include "JourneyStrategyLegacy.hpp"
 using namespace frontline;
 void ATacticalField::BuildCommandFocus()
 {
@@ -13,6 +14,7 @@ void ATacticalField::BuildCommandFocus()
     {
         if(HasBianshuiSupport(J)) H.ArrivalMemory=TEXT("汴水で帰した兵が、南の援護隊に加わっている。");
         else if(HasGuangzongVeterans(J)) H.ArrivalMemory=TEXT("広宗で救った兵が、救援した武将のそばから出陣。");
+        else if(HasGuangzongDispatch(J)) H.ArrivalMemory=TEXT("広宗の中央突破を受け、伝令隊が曹操へ同行。通常の鼓舞で支える。");
         else if(HasLuoyangColumn(J)) H.ArrivalMemory=FString::Printf(TEXT("陽人から進んだ孫堅本隊 %d兵が、開門の合図を待つ。"),J.world.armies[5].troops);
     }
     const bool Free=State->Input==ETacticalInput::Select && State->Orders.empty() && !State->ChainSignal.Armed() &&

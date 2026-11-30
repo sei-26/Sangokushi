@@ -2,6 +2,7 @@
 #include "JourneyAutoBattle.hpp"
 #include "JourneyArchive.hpp"
 #include "JourneyEpisode.hpp"
+#include "JourneyCampaignOverview.hpp"
 #include <cassert>
 #include <memory>
 #include <iostream>
@@ -41,6 +42,12 @@ int main()
         assert(!StrategyLegacyMemory(j,0).empty() && StrategyLegacyMemory(j,0)!=StrategyLegacyMemory(j,2));
         std::vector<std::uint8_t> before,after;assert(EncodeJourneySave(*s,before) && before[4]==29);
         BuildJourneyEpisode(j);StrategyLegacyMemory(j,1);assert(EncodeJourneySave(*s,after) && before==after);
+        if(plan==GrandApproach::CentralAssault)
+        {
+            auto both=std::make_unique<StrategistJourney>(j);auto& g=both->history[YellowTurbanMission].review.grand;
+            g.relievedOn=1;g.reliefOfficer=1;g.leftReturned=600;
+            assert(ReadCampaignOverview(*both)[1].memory.find(U"両立")!=std::u32string::npos);
+        }
         auto loaded=std::make_unique<JourneySaveData>();assert(DecodeJourneySave(before,*loaded) && loaded->journey.officerTrust==j.officerTrust);
         const bool earned=EarnedGuangzongDispatch(j);
         assert(loaded->journey.Continue() && loaded->journey.ChooseCoalitionPlan(CoalitionPlan::Advance));

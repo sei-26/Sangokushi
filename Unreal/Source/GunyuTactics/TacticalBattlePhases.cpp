@@ -11,7 +11,11 @@ void ATacticalField::BuildBattlePhases()
     { H.BattlePhases={TEXT("南門開放"),TEXT("本隊通過"),TEXT("入城")};H.BattlePhase=J.world.tiles[J.goal].owner!=0 ? 0:
         (J.battleReview.campaign.columnPacing && ReadLuoyangEntry(J).safe) || J.world.MapDistance(J.world.armies[5].tile,LuoyangEntry)<=2 ? 2:1; }
     else if(J.HasGrandStrategy())
-    { H.BattlePhases={TEXT("前陣"),TEXT("本隊合流"),TEXT("本陣")};H.BattlePhase=G.ralliedOn ? 2:G.openedOn ? 1:0; }
+    {
+        const bool North=G.approach==GrandApproach::RelieveLeft;
+        H.BattlePhases={G.approach==GrandApproach::None ? TEXT("方針"):North ? TEXT("北の救援"):TEXT("中央突破"),North ? TEXT("前陣合流"):TEXT("本隊合流"),TEXT("本陣")};
+        H.BattlePhase=G.ralliedOn ? 2:(G.openedOn || (North && G.relievedOn)) ? 1:0;
+    }
     else if(J.HasCoalitionBattle())
     {
         if(J.coalitionPlan==CoalitionPlan::Protect)

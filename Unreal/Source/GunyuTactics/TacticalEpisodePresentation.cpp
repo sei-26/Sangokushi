@@ -3,6 +3,7 @@
 #include "JourneyEpisode.hpp"
 #include "JourneyCampaignSupport.hpp"
 #include "JourneyCouncil.hpp"
+#include "JourneyStrategyLegacy.hpp"
 void ATacticalField::BuildEpisodePresentation()
 {
     const auto& J=State->Journey;
@@ -23,6 +24,20 @@ void ATacticalField::BuildEpisodePresentation()
     Copy(frontline::BuildJourneyEpisode(J),Journey.Episode);
     if(Journey.bDebrief && J.campaignFlow)
     {
+        if(J.mission==frontline::YellowTurbanMission && J.battleReview.strategyConsequences && J.battleReview.grand.approach!=frontline::GrandApproach::None)
+        {
+            for(int A:{0,2})
+            {
+                FDialoguePresentation D;D.Speaker=A;D.Name=JourneyText(frontline::EpisodeSpeakerName(A));D.Text=JourneyText(frontline::StrategyLegacyMemory(J,A));Journey.BattleResponse.Add(MoveTemp(D));
+            }
+            FDialoguePresentation Hero;Hero.Speaker=3;Hero.bProtagonist=true;Hero.Name=TEXT("主人公");
+            Hero.Text=J.won ? FString(TEXT("選んだ進路は、次の戦いにも残る。"))+
+                (J.battleReview.grand.leftReturned>0 ? TEXT("勝ちも、持ちこたえた仲間の働きも引き受ける。"):TEXT("勝ちも、帰れなかった北の旗も引き受ける。"))+
+                TEXT("次は残す一隊まで、皆と決めよう。"):
+                TEXT("選んだ進路の責任は、俺も負う。皆の話を聞こう。次に進む時は、届かなかった一手を皆と直す。");
+            Journey.BattleResponse.Add(MoveTemp(Hero));
+            Journey.CampaignChange=JourneyText(frontline::StrategyLegacyOutcome(J.battleReview,J.won));return;
+        }
         int Preferred=-1;
         if(J.HasCoalitionBattle() && J.won && J.battleReview.grand.coalition.rescuedOn && J.battleReview.grand.coalition.reliefReturned>0)
             Preferred=J.battleReview.grand.coalition.rescuedBy;

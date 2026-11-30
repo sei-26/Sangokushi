@@ -8,6 +8,9 @@ struct FPlaytestRecord
     int Takeovers=0,Unclear=0,Commands=0,Blocked=0;
     double FirstTactic=-1,FirstVictory=-1;
     bool bObservedBattle=false;
+    bool bStarted=false;
+    int Feedback[3]={-1,-1,-1};
+    bool Answer(int Question,int Value);
     TMap<int,double> MissionSeconds;
     TArray<FString> Events;
     void Start(bool Synthetic=false);

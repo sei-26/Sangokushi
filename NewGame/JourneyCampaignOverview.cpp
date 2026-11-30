@@ -22,7 +22,7 @@ namespace frontline
                 if(i==1 && r.strategyConsequences) p.memory=StrategyLegacyOutcome(r,h.won);
                 p.outcome=h.won ? U"勝利の戦果を残した":h.withdrawn ? U"兵を帰し、次の局面へ":U"結果を受け止め、先へ進んだ";
                 if(r.resolution==JourneyResolution::Unfought || r.resolution==JourneyResolution::JoinedMainForce) p.outcome=U"主力へ合流し、次の局面へ";
-                if(i==1 && h.won && r.grand.relievedOn && r.grand.leftReturned>0) p.memory=U"北で救った兵が、後の戦いにも旗を運ぶ";
+                if(i==1 && p.memory.empty() && h.won && r.grand.relievedOn && r.grand.leftReturned>0) p.memory=U"北で救った兵が、後の戦いにも旗を運ぶ";
                 if(i==2 && r.grand.coalition.returnedOn) p.memory=U"曹操の本隊が帰還した";
                 if(i==2 && h.won && r.grand.coalition.rescuedOn && r.grand.coalition.reliefReturned>0) p.memory+=U" ／ 救援した兵が同行";
                 if(i==3 && r.grand.yangren.repelledOn) p.memory=U"合流後の騎兵の反撃を退けた";

@@ -22,7 +22,7 @@ namespace frontline
         };
         if(j.HasGrandStrategy())
         {
-            if(!j.battleReview.grand.relievedOn && Breaks(8))
+            if(TacticChain::Living(j.world,6) && !j.battleReview.grand.relievedOn && Breaks(8))
                 return {U"北の救援路を開く見込み",U"北陣を崩した後も、主力が左翼の隣か北の林道へ届く必要がある。左翼の帰還まで支えよう。"};
             if(!j.battleReview.grand.openedOn && Weakens(3))
                 return {U"前陣の守りを削る一手",U"この戦法だけでは前陣を確保しない。旗を立てる隊と、続く皇甫嵩本隊の道を残そう。"};
@@ -31,7 +31,7 @@ namespace frontline
         }
         if(j.HasCoalitionBattle())
         {
-            if(j.coalitionPlan==CoalitionPlan::Protect && !j.battleReview.grand.coalition.rescuedOn && Weakens(9))
+            if(j.coalitionPlan==CoalitionPlan::Protect && TacticChain::Living(j.world,6) && !j.battleReview.grand.coalition.rescuedOn && Weakens(9))
                 return {U"援軍の包囲を弱める",U"包囲隊を崩すだけでなく、援軍のそばへ主力を届ける。救出後は曹操と援軍の二隊を西岸へ帰そう。"};
             if(j.coalitionPlan==CoalitionPlan::Protect && j.battleReview.grand.coalition.rescuedOn)
             {

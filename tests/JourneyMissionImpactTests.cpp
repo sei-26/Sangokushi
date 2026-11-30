@@ -26,6 +26,8 @@ int main()
     auto north=Seed(YellowTurbanMission);const auto northOrders=Neighbour(*north,8,GrandNorthPass);
     const auto a=ReadJourneyMissionImpact(*north,northOrders);assert(a.summary.find(U"救援")!=std::u32string::npos && !a.next.empty());
     assert(north->world.armies[8].troops==50 && !north->chain.spent[0]);
+    auto lostLeft=std::make_unique<StrategistJourney>(*north);lostLeft->world.armies[6].troops=0;
+    assert(ReadJourneyMissionImpact(*lostLeft,northOrders).summary.find(U"救援")==std::u32string::npos);
     for(auto& c:north->intelligence[0].contacts) if(c.id==8)c.current=false;
     assert(ReadJourneyMissionImpact(*north,northOrders).summary.empty());
     auto river=Seed(CoalitionMission);const auto riverOrders=Neighbour(*river,9,Campaign::At(12,9));

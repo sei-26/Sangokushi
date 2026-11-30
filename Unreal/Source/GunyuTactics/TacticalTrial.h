@@ -146,6 +146,11 @@ public:
     void SamplePlaytest(float Delta,bool bInMenu);
     void MarkPlaytest(const FString& Kind);
     FString PlaytestStatus() const;
+    bool CanRatePlaytest() const;
+    int PlaytestFeedback(int Question) const;
+    bool RatePlaytest(int Question,int Answer);
+    bool PrepareStrategyExperiencePreview(int View);
+    bool StrategyExperienceSmokeTest();
     bool BeginTacticPositionComparison();
     void SelectTacticPosition(int Tile);
     bool CommitTacticPosition();
