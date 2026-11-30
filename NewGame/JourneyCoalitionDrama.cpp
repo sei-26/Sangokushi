@@ -2,6 +2,7 @@
 #include "StrategistJourney.hpp"
 #include "JourneyStrategicResponse.hpp"
 
+#include "JourneyStrategyLegacy.hpp"
 namespace frontline
 {
     JourneyEpisode BuildCoalitionGrandEpisode(const StrategistJourney& j)
@@ -28,6 +29,11 @@ namespace frontline
             e.lines={{CaoCao,U"合図は聞こえた。届かなかった道を、今度は一緒に見よう。兵をまた出すなら、同じ橋へ同じようには並べぬ。",U"汴水からの撤収。曹操の使者が軍師の陣を訪ねる。"},
                 {3,U"戻れた者の話を先に聞く。南か北か、どこで離れたか。それから、次の渡り方を決める。",U"主人公は兵の名と、最後に見た場所を記した。"}};
         const int veteran=GuangzongVeteranOfficer(j);
+        if(j.stage==JourneyStage::Preparation && EarnedGuangzongDispatch(j))
+        {
+            e.lines.push_back({CaoCao,U"広宗で中央の道を通した軍師か。皇甫嵩の旧部からも使いが来た。今回は伝令を俺の旗へつないでくれ。兵を増やす話じゃない。動く順を、合わせよう。",U"広宗の戦果を聞いた曹操が、官軍の伝令を受け入れる。この協力は本作のIF。"});
+            for(int a=0;a<3;++a) e.lines.push_back({a,StrategyLegacyMemory(j,a),U"広宗で選んだ方針と、戻った旗の記憶が軍議へ続く。"});
+        }
         if(j.stage==JourneyStage::Debrief && j.won && c.rescuedOn && c.reliefReturned>0 && c.rescuedBy>=0 && c.rescuedBy<3 && e.lines.size()>3)
         {
             e.lines[2]={c.rescuedBy,c.rescuedBy==1 ?

@@ -1,6 +1,7 @@
 #include "JourneyEpisode.hpp"
 #include "StrategistJourney.hpp"
 
+#include "JourneyStrategyLegacy.hpp"
 namespace frontline
 {
     void BuildGrandStrategyDrama(const StrategistJourney& journey,JourneyEpisode& episode)
@@ -15,9 +16,20 @@ namespace frontline
                 U"関羽は北の林道を、張飛は中央の橋を見つめる。"};
             episode.lines[5]={3,U"救いに行くなら、北陣を崩して帰ってくる。本隊を中央へ出すなら、その時間で前陣を取る。……出陣したら、俺が方針を伝えます。",
                 U"主人公の手元に、二本の進路を記した旗が残る。遠くから、北の太鼓が届いた。"};
+            episode.lines.insert(episode.lines.begin()+2,{
+                {0,U"北で待っている兵を、先に帰したい。勝った後に『間に合わなかった』とは言いたくないんだ。",U"劉備は北の旗を、地図の端から中央へ戻す。"},
+                {2,U"兄者の言うことは分かる。だが全員で北へ行けば、橋も詰まる。俺は中央を開けたい。助ける隊と押す隊を分けようぜ。",U"張飛は北の駒を払わず、その隣へ中央の旗を置いた。"},
+                {1,U"どちらを選ぶにせよ、決めた役を果たすことだ。北なら帰還まで、中央なら本隊が通るまで。軍師、我らもお前と責を負う。",U"関羽が三つの駒を主人公へ渡す。"}});
             return;
         }
-        if(!journey.won || episode.lines.size()<3) return;
+        if(episode.lines.size()<3) return;
+        if(journey.history[YellowTurbanMission].review.strategyConsequences && journey.stage!=JourneyStage::Complete)
+        {
+            for(int a=0;a<3;++a)
+                episode.lines.push_back({a,StrategyLegacyMemory(journey,a),U"選んだ采配を三人が別々の立場から振り返る。"});
+            episode.question=StrategyLegacyOutcome(journey.history[YellowTurbanMission].review,journey.won);
+        }
+        if(!journey.won) return;
         const auto& grand=journey.history[YellowTurbanMission].review.grand;
         if(journey.stage!=JourneyStage::Complete && grand.approach==GrandApproach::CentralAssault && grand.forcedSteps>0)
             episode.lines[1]={HuangfuSong,U"軍師、君が橋の先を開けたから、本隊の旗がここまで届いた。前陣を取って終わらず、最後まで道を残した。あの采配を、兵たちも覚えている。",

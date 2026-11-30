@@ -95,6 +95,7 @@ namespace frontline
                 (d.fastEntryOn && (!d.columnPacing || !d.gateOpenedOn || d.fastEntryOn<d.gateOpenedOn)) ||
                 (d.guidedSteps && !d.escortOn)) return false;
             const auto& g=r.grand;
+            if(r.strategyConsequences && (!g.active || !g.ordersEnabled)) return false;
             const auto& c=g.coalition;
             if(!Range(c.rescuedBy,-1,2) || !Range(c.rescuedOn,0,64) || ((c.rescuedBy<0)!=(c.rescuedOn==0)) ||
                 !Range(c.returnedOn,0,64) || (c.returnedOn && (!c.rescuedOn || c.returnedOn<c.rescuedOn)) ||
@@ -177,6 +178,7 @@ namespace frontline
         bool Journey(const StrategistJourney& j)
         {
             const auto& w=j.world;const auto n=w.armies.size();
+            if(j.battleReview.strategyConsequences && j.mission!=YellowTurbanMission) return false;
             if(j.battleReview.momentum.tracked && (!j.HasGrandBattle() || j.battleReview.momentum.turn>j.turn)) return false;
             const auto& decision=j.battleReview.campaign;
             if((decision.aim!=JourneyBattleReview::CouncilAim::None && j.mission!=LuoyangMission) ||

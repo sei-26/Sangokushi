@@ -1,4 +1,5 @@
 ﻿#include "StrategistJourney.hpp"
+#include "JourneyStrategyLegacy.hpp"
 namespace frontline
 {
     namespace
@@ -103,8 +104,10 @@ namespace frontline
             else if(story.pledge==JourneyPledge::Preserve) { delta[0]-=1;delta[1]-=3; }
             else delta[2]-=3;
         }
+        const auto strategy=StrategyTrustDelta(battleReview,success);
         for(int i=0;i<3;++i)
         {
+            delta[i]+=strategy[i];
             if(success && assignments[i].completed && TacticChain::Living(world,i)) delta[i]+=2;
             const int old=officerTrust[i];officerTrust[i]=std::clamp(old+delta[i],-20,100);
             story.trustDelta[i]=officerTrust[i]-old;

@@ -1,5 +1,6 @@
 ﻿#include "JourneyCampaign.hpp"
 #include "StrategistJourney.hpp"
+#include "JourneyStrategyLegacy.hpp"
 namespace frontline
 {
     void StrategistJourney::ResetCampaign() { Reset();campaignFlow=true; }
@@ -81,6 +82,8 @@ namespace frontline
         if(previous.won && grand.relievedOn && grand.leftReturned>0)
             Report(std::u32string(U"広宗で生還した左翼の兵から激励が届いた。")+
                 world.generals[grand.reliefOfficer].name+U"隊は案内を受けて先行配置、出陣士気＋10（上限100）。北でつないだ道を、兵たちは覚えている。");
+        else if(EarnedGuangzongDispatch(*this))
+            Report(U"広宗の中央突破を聞いた官軍の伝令が、曹操の旗をつなぐ役を引き受けた。次の出陣では、既存の後陣が前から同行し、通常の鼓舞で支える。");
         return true;
     }
     int StrategistJourney::SunJianTrust() const

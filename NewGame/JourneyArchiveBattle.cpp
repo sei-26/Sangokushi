@@ -56,7 +56,8 @@ namespace frontline
       else if(reading) decision={};
       auto& momentum=v.momentum;
       if(version>=28) (*this)(momentum.tracked,momentum.broken,momentum.source,momentum.actor,momentum.turn,momentum.affected);
-      else if(reading) momentum={}; }
+      else if(reading) momentum={};
+      if(version>=29) IO(v.strategyConsequences);else if(reading) v.strategyConsequences=false; }
     void JourneyArchive::IO(JourneyAssignment& v)
     { (*this)(v.duty,v.tile,v.completed); }
     void JourneyArchive::IO(JourneyResult& v)

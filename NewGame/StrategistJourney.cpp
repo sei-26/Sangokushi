@@ -254,6 +254,7 @@ namespace frontline
         PrepareLuoyangColumn(*this);
         ApplyCouncilDeployment(*this);
         PrepareBattleMomentum(*this);
+        battleReview.strategyConsequences=campaignFlow && mission==YellowTurbanMission && battleReview.grand.ordersEnabled;
 		stage = JourneyStage::Battle;
 		chain.Reset(world);
 		if (choice == 0)

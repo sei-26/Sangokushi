@@ -1,4 +1,5 @@
 #include "JourneyCampaignOverview.hpp"
+#include "JourneyStrategyLegacy.hpp"
 namespace frontline
 {
     std::vector<JourneyCampaignChapter> ReadCampaignOverview(const StrategistJourney& j)
@@ -18,6 +19,7 @@ namespace frontline
             else
             {
                 const auto& r=h.review;
+                if(i==1 && r.strategyConsequences) p.memory=StrategyLegacyOutcome(r,h.won);
                 p.outcome=h.won ? U"勝利の戦果を残した":h.withdrawn ? U"兵を帰し、次の局面へ":U"結果を受け止め、先へ進んだ";
                 if(r.resolution==JourneyResolution::Unfought || r.resolution==JourneyResolution::JoinedMainForce) p.outcome=U"主力へ合流し、次の局面へ";
                 if(i==1 && h.won && r.grand.relievedOn && r.grand.leftReturned>0) p.memory=U"北で救った兵が、後の戦いにも旗を運ぶ";

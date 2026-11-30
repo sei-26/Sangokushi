@@ -1,5 +1,6 @@
 #include "StrategistJourney.hpp"
 #include "JourneyStrategicResponse.hpp"
+#include "JourneyStrategyLegacy.hpp"
 #include <memory>
 
 namespace frontline
@@ -30,6 +31,12 @@ namespace frontline
             // The earned survivors join the existing rear; saving them must
             // never replace a larger allied company with a weaker reward.
             world.armies[7].troops+=history[YellowTurbanMission].review.grand.leftReturned;
+        }
+        else if(EarnedGuangzongDispatch(*this))
+        {
+            world.generals[world.armies[7].general].name=U"広宗の伝令隊";
+            const int start=Campaign::At(7,4);
+            if(TacticChain::Free(world,start)) world.armies[7].tile=world.armies[7].target=start;
         }
         const int rate=CombatSettings(difficulty).enemyPercent;
         Add(1,U"徐栄軍・北岸",10,3,1600*rate/100,73);
@@ -66,6 +73,9 @@ namespace frontline
             }
             if(a==6 && g.coalition.rescuedOn) target=withdraw ? (p.from%Width>7 ? CoalitionBridge:Campaign::At(5,10)):Campaign::At(10,8);
             if(a==7) target=withdraw ? Campaign::At(4,8):Campaign::At(9,4);
+            if(a==7 && HasGuangzongDispatch(*this))
+                target=withdraw && g.coalition.rescuedOn ? Campaign::At(4,8):
+                    world.MapDistance(p.from,world.armies[5].tile)>2 ? world.armies[5].tile:p.from;
             if(a==7 && HasGuangzongVeterans(*this))
             {
                 const int officer=GuangzongVeteranOfficer(*this);

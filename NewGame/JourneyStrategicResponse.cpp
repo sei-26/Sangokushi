@@ -1,4 +1,5 @@
 #include "JourneyStrategicResponse.hpp"
+#include "JourneyStrategyLegacy.hpp"
 #include <algorithm>
 #include <memory>
 namespace frontline
@@ -52,9 +53,9 @@ namespace frontline
     }
     bool QueueGuangzongVeteranSupport(StrategistJourney& j)
     {
-        if(j.stage!=JourneyStage::Battle || !HasGuangzongVeterans(j) || !TacticChain::Living(j.world,7) || j.chain.disordered[7]) return false;
+        if(j.stage!=JourneyStage::Battle || (!HasGuangzongVeterans(j) && !HasGuangzongDispatch(j)) || !TacticChain::Living(j.world,7) || j.chain.disordered[7]) return false;
         if(j.world.generals[j.world.armies[7].general].tactic!=Tactic::Rally) return false;
-        const int officer=GuangzongVeteranOfficer(j);
+        const int officer=HasGuangzongDispatch(j) ? 5:GuangzongVeteranOfficer(j);
         if(!TacticChain::Living(j.world,officer) || j.world.armies[officer].morale>75 ||
             j.world.MapDistance(j.world.armies[7].tile,j.world.armies[officer].tile)>2) return false;
         // Use the ordinary rally: queued now, paid and resolved by battle day,

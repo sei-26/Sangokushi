@@ -1,5 +1,6 @@
 #include "JourneyCouncil.hpp"
 #include "JourneyLuoyangGate.hpp"
+#include "JourneyStrategyLegacy.hpp"
 namespace frontline
 {
     bool CanChooseCouncil(const StrategistJourney& j,CouncilAim aim)
@@ -57,6 +58,7 @@ namespace frontline
             return officer==0 ? U"汴水で皆が渡り切るのを見た。今度も、最後の兵まで通したい。":
                 officer==1 ? U"汴水の帰路は、足場を保ったから通せた。今回も門前を引き受ける。":
                 U"汴水じゃ逃げる兵を帰した。今度は敵の荷駄を逃がしたくねえ。";
+        const auto legacy=StrategyLegacyMemory(j,officer);if(!legacy.empty()) return legacy;
         const auto& north=j.history[YellowTurbanMission];const auto& g=north.review.grand;
         if(north.completed && north.won && g.relievedOn && g.leftReturned>0 && g.reliefOfficer==officer)
             return officer==0 ? U"広宗で救った兵の顔を、今も覚えている。":officer==1 ? U"広宗の北道で学んだ。通す道には、残る者が要る。":U"広宗じゃ北へ走った。あの時みてえに、今度も俺を使え！";
