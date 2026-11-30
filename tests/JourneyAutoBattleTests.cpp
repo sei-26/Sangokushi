@@ -269,6 +269,10 @@ static void VerifyCampaignSetbacks()
     assert(j.CanPrepare(0) && !j.CanAcceptCampaignSetback() && j.world.cities[0].gold==0);
     j.world.cities[0].food=0; // Spend the new chapter's basic aid before testing an unfought result.
     StayInCamp();
+    assert(j.stage==JourneyStage::Complete && j.CanBeginXuzhou() && j.CanContinue() && !j.CanAcceptCampaignSetback());
+    assert(j.Continue() && j.HasXuzhou() && j.CanPrepare(0));Round();
+    j.world.cities[0].food=0;
+    StayInCamp();
     assert(j.stage==JourneyStage::Complete && !j.CanContinue() && !j.CanAcceptCampaignSetback());
 }
 
@@ -819,7 +823,7 @@ int main()
             for(int army=0;army<3;++army) expectedFood+=w.armies[army].food;
             assert(payout->Move(0,west ? DepotColumnStart+1:payout->goal) && payout->won && w.cities[0].food==expectedFood);
             assert(j.Continue() && EncodeJourneySave(*next,bytes) && DecodeJourneySave(bytes,*next) &&
-                j.luoyangPlan==route && j.history[LuoyangMission].won && !j.CanContinue());
+                j.luoyangPlan==route && j.history[LuoyangMission].won && j.CanBeginXuzhou() && j.CanContinue());
         }
         battle.ResetCampaign();
         assert(battle.coalitionPlan==CoalitionPlan::None && !battle.history[CoalitionMission].completed && EncodeJourneySave(*old,before));

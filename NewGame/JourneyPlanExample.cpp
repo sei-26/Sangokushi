@@ -17,7 +17,15 @@ namespace frontline
     JourneyPlanExample PlanExample(const StrategistJourney& j)
     {
         JourneyPlanExample p;
-        if(j.HasCoalitionBattle())
+        if(j.HasXuzhou())
+        {
+            p.name=U"北の林橋で引きつけ、南から辻へ";
+            p.purpose=U"関羽は北橋の林で援護し、張飛は南の渡しへ。劉備を辻の占領役に残す。";
+            p.assignments={JourneyAssignment{JourneyDuty::Hold,XuzhouPass},JourneyAssignment{JourneyDuty::Ambush,Campaign::At(6,5)},JourneyAssignment{}};
+            p.manualTask=U"二つの橋で包囲を分け、辻を確保。田楷の援軍が東の郯城入口へ着くまで旗を保ち、進路を空ける。";
+            p.caution=U"曹操本陣への追撃は不要。辻を取っただけでは勝利せず、田楷が崩れると任務失敗。";
+        }
+        else if(j.HasCoalitionBattle())
         {
             const bool retreat=j.coalitionPlan==CoalitionPlan::Protect;
             p.name=retreat ? U"南で包囲を開き、西岸で迎える":U"二つの橋から曹操へ合流する";

@@ -84,7 +84,7 @@ namespace frontline
         bool AssignDuty(int officer,int tile,JourneyDuty);
         std::u32string AssignmentStatus(int officer) const;
 		bool withdrawn = false;
-		std::array<JourneyResult, LuoyangMission+1> history{};
+		std::array<JourneyResult, XuzhouMission+1> history{};
         CoalitionPlan coalitionPlan=CoalitionPlan::None;
         LuoyangPlan luoyangPlan=LuoyangPlan::None;
         bool depotInterception=false;
@@ -112,6 +112,9 @@ namespace frontline
 		bool IsRescue() const { return mission == 0 && promise == JourneyPromise::EscortRefugees; }
 		bool HasConvoy() const { return IsRescue() || Definition().kind == JourneyObjective::Escort; }
         bool HasSunJian() const { return mission==YangrenMission; }
+        bool HasXuzhou() const { return campaignFlow && mission==XuzhouMission; }
+        bool CanBeginXuzhou() const;
+        bool BeginXuzhou();
         bool HasGrandBattle() const { return battleReview.grand.active; }
         bool HasGrandStrategy() const { return mission==YellowTurbanMission &&
             ((stage==JourneyStage::Preparation && grandCampaign && grandStrategyCampaign) || battleReview.grand.ordersEnabled); }
@@ -136,7 +139,7 @@ namespace frontline
         void ApplyCoalitionEnemyRoles(const Campaign&,std::vector<JourneyEnemyPlan>&) const;
         void CheckCoalitionBattle();
         bool PlansGrandBattle() const { return grandCampaign && campaignFlow &&
-            (mission==YellowTurbanMission || mission==YangrenMission || HasCoalitionBattle()) && (stage==JourneyStage::Preparation || HasGrandBattle()); }
+            (mission==YellowTurbanMission || mission==YangrenMission || HasCoalitionBattle() || HasXuzhou()) && (stage==JourneyStage::Preparation || HasGrandBattle()); }
         int GrandRallyTile() const { return HasSunJian() ? YangrenRally:GrandRally; }
         bool IsPortAssault() const { return campaignFlow && mission==1; }
         int GuangzongCommandsLeft() const;
@@ -144,7 +147,7 @@ namespace frontline
         static constexpr int PortOpeningCycles=2;
         bool SunJianAtRally() const;
         bool HasDepotInterception() const
-        { return luoyangPlan==LuoyangPlan::WesternDepot && (stage==JourneyStage::Preparation || depotInterception); }
+        { return mission==LuoyangMission && luoyangPlan==LuoyangPlan::WesternDepot && (stage==JourneyStage::Preparation || depotInterception); }
         int DepotMovesIn() const { return 2-(turn-1)%2; }
         bool DepotGuardProtects(int columnTile,int guardTile,int guardTroops,bool disordered) const;
         int TurnBudget() const;
@@ -205,6 +208,9 @@ namespace frontline
 		const char32_t* MissionName() const;
 
 	private:
+        void PrepareXuzhou();
+        void CheckXuzhou();
+        std::vector<JourneyEnemyPlan> PlanXuzhouAllies() const;
         void PrepareGrandBattle();
         void CheckGrandBattle();
         friend class JourneyRealtime;

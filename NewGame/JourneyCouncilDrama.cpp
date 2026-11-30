@@ -4,6 +4,13 @@ namespace frontline
 {
     std::vector<JourneyDialogueLine> JourneyCouncilConversation(const StrategistJourney& j,int who)
     {
+        if(j.HasXuzhou())
+        {
+            const char32_t* voices[]={U"曹操殿を助けた日の私も、徐州へ向かう今日の私も、本当だ。君は、どの旗を最後まで見てくれる？",
+                U"北の林橋へ私を置くなら、南へ回す隊も決めておけ。片方で引きつけ、片方で道を開く。",
+                U"本陣まで行くな、だろ？ 分かってるって。辻を開いたら、田楷殿の旗が来るまで踏ん張るさ！"};
+            return {{who,voices[std::clamp(who,0,2)]},{3,U"開く隊と残る隊をつなぐ。曹操の旗より先に、城へ通す仲間の旗を見る。"}};
+        }
         if(j.HasCoalitionBattle())
         {
             const char32_t* advice[]={U"曹操殿も張邈殿の兵も、同じ側で戦っている。旗へ届く道を、私たちからつなごう。",

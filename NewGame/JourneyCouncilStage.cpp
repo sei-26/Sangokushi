@@ -30,7 +30,7 @@ namespace frontline
         { e.beats.push_back({{speaker,text,direction},{liu,guan,zhang}}); };
         if(j.mission>=YellowTurbanMission && voice==-1 && accepted==CouncilDecision::None)
         {
-            e.subject=j.mission==LuoyangMission ? LuoyangPlanName(j.luoyangPlan):
+            e.subject=j.HasXuzhou() ? U"第三章・徐州へ旗を届ける":j.mission==LuoyangMission ? LuoyangPlanName(j.luoyangPlan):
                 j.HasSunJian() ? U"陽人で孫堅と合流":j.mission==CoalitionMission ? CoalitionPlanName(j.coalitionPlan):U"広宗の前陣へ、二つの道";
             for(const auto& line:BuildJourneyEpisode(j).lines) e.beats.push_back({line,{}});
             return e;

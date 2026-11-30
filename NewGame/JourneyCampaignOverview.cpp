@@ -5,12 +5,12 @@ namespace frontline
     std::vector<JourneyCampaignChapter> ReadCampaignOverview(const StrategistJourney& j)
     {
         if(!j.campaignFlow) return {};
-        const int ids[]={0,YellowTurbanMission,CoalitionMission,YangrenMission,LuoyangMission};
-        const char32_t* names[]={U"序章　名もなき軍師",U"黄巾の乱　広宗",U"反董卓連合　汴水",U"陽人　虎とともに",U"洛陽　都へ続く道"};
-        const char32_t* dates[]={U"一八四年・街道",U"一八四年・広宗",U"一九〇年・汴水",U"一九一年・陽人",U"一九一年・洛陽"};
-        const char32_t* purposes[]={U"三人と策を交わし、最初の帰路を開く",U"北の救援か、中央突破か。大軍の進路を決める",U"連合の中で協力先を選び、帰る旗を支える",U"孫堅と合流し、騎兵の反撃へ備える",U"本隊を通す南門か、逃げる荷駄への先回りか"};
+        const int ids[]={0,YellowTurbanMission,CoalitionMission,YangrenMission,LuoyangMission,XuzhouMission};
+        const char32_t* names[]={U"序章　名もなき軍師",U"黄巾の乱　広宗",U"反董卓連合　汴水",U"陽人　虎とともに",U"洛陽　都へ続く道",U"徐州　かつての友の旗"};
+        const char32_t* dates[]={U"一八四年・街道",U"一八四年・広宗",U"一九〇年・汴水",U"一九一年・陽人",U"一九一年・洛陽",U"一九四年・徐州"};
+        const char32_t* purposes[]={U"三人と策を交わし、最初の帰路を開く",U"北の救援か、中央突破か。大軍の進路を決める",U"連合の中で協力先を選び、帰る旗を支える",U"孫堅と合流し、騎兵の反撃へ備える",U"本隊を通す南門か、逃げる荷駄への先回りか",U"曹操の包囲を開き、田楷の援軍を郯城へ通す"};
         const int current=j.mission<YellowTurbanMission ? 0:j.mission;std::vector<JourneyCampaignChapter> out;
-        for(int i=0;i<5;++i)
+        for(int i=0;i<6;++i)
         {
             JourneyCampaignChapter p;p.mission=ids[i];p.current=current==ids[i];p.title=names[i];p.date=dates[i];p.purpose=purposes[i];
             const auto& h=j.history[ids[i]];p.completed=h.completed;p.won=h.won;
@@ -26,6 +26,7 @@ namespace frontline
                 if(i==2 && r.grand.coalition.returnedOn) p.memory=U"曹操の本隊が帰還した";
                 if(i==2 && h.won && r.grand.coalition.rescuedOn && r.grand.coalition.reliefReturned>0) p.memory+=U" ／ 救援した兵が同行";
                 if(i==3 && r.grand.yangren.repelledOn) p.memory=U"合流後の騎兵の反撃を退けた";
+                if(i==5 && h.won) p.memory=h.story.costly ? U"援軍は届いた。犠牲も記録した":U"敵本陣を追わず、城へ旗を届けた";
                 if(i==4 && r.campaign.aim!=JourneyBattleReview::CouncilAim::None)
                 {const char32_t* choices[]={U"",U"劉備の護衛案を採用",U"関羽の門前確保案を採用",U"張飛の荷駄追撃案を採用"};p.memory=choices[int(r.campaign.aim)];}
                 if(r.momentum.broken) p.memory+=p.memory.empty() ? U"敵の指揮の旗を崩した":U" ／ 敵の指揮の旗を崩した";

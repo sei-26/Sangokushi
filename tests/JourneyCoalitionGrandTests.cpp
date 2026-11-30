@@ -95,7 +95,7 @@ int main()
             }
             else if(j.CanContinue()) assert(j.Continue());else break;
         }
-        assert(battles==5 && j.history[LuoyangMission].won && j.history[CoalitionMission].review.grand.coalition.active);
+        assert(battles==6 && j.history[LuoyangMission].won && j.history[CoalitionMission].review.grand.coalition.active && j.history[XuzhouMission].won);
     }
     auto lost=Start(CoalitionPlan::Protect,JourneyDifficulty::Story);lost->journey.world.armies[6].troops=0;
     lost->journey.EndTurn();assert(!lost->journey.won && lost->journey.stage==JourneyStage::Debrief && !lost->journey.HasCoalitionGuide());Save(*lost);

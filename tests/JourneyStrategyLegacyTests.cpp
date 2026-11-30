@@ -40,7 +40,7 @@ int main()
         const auto delta=StrategyTrustDelta(j.battleReview,true);
         for(int a=0;a<3;++a) assert(j.officerTrust[a]-old->journey.officerTrust[a]==delta[a]);
         assert(!StrategyLegacyMemory(j,0).empty() && StrategyLegacyMemory(j,0)!=StrategyLegacyMemory(j,2));
-        std::vector<std::uint8_t> before,after;assert(EncodeJourneySave(*s,before) && before[4]==29);
+        std::vector<std::uint8_t> before,after;assert(EncodeJourneySave(*s,before) && before[4]==JourneySaveVersion);
         BuildJourneyEpisode(j);StrategyLegacyMemory(j,1);assert(EncodeJourneySave(*s,after) && before==after);
         if(plan==GrandApproach::CentralAssault)
         {

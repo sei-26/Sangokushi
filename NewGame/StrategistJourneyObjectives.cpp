@@ -225,7 +225,7 @@ namespace frontline
 			return false;
 		int adjacentEnemies = 0;
 		for (const auto& army : world.armies)
-            if (army.troops > 0 && (!(HasGrandStrategy() || HasYangrenStrategy() || HasCoalitionBattle()) || CanOccupyObjective(army)) && world.Hostile(world.player, army.faction) &&
+            if (army.troops > 0 && (!(HasGrandStrategy() || HasYangrenStrategy() || HasCoalitionBattle() || HasXuzhou()) || CanOccupyObjective(army)) && world.Hostile(world.player, army.faction) &&
 			    world.MapDistance(army.tile, tile) <= 1)
 				++adjacentEnemies;
 		return adjacentEnemies == 0 ||
@@ -233,6 +233,8 @@ namespace frontline
 	}
 	std::u32string StrategistJourney::ObjectiveProgress() const
 	{
+        if(HasXuzhou()) return !battleReview.grand.openedOn ? U"包囲の辻を確保 ／ 曹操の本陣は撃破不要":
+            !battleReview.grand.ralliedOn ? U"辻を維持し、田楷の援軍を東の郯城入口へ通す":U"援軍が郯城へ到着した";
 		if (IsRescue())
 		{
 			if (stage != JourneyStage::Battle) return history[0].rescued ? U"季安の避難車を送り届けた" : U"避難車の護送は未達";

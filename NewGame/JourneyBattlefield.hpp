@@ -8,10 +8,11 @@
 
 namespace frontline
 {
-    enum class JourneyMap { Retreat, Port, Valley, Guangzong, CoalitionFord, RefugeeRoad, RefugeeWood, PortNorth, CoalitionRoad, Yangren, LuoyangGate, LuoyangDepot, GuangzongFronts, YangrenCounter, CoalitionFronts };
+    enum class JourneyMap { Retreat, Port, Valley, Guangzong, CoalitionFord, RefugeeRoad, RefugeeWood, PortNorth, CoalitionRoad, Yangren, LuoyangGate, LuoyangDepot, GuangzongFronts, YangrenCounter, CoalitionFronts, XuzhouRelief };
     inline JourneyMap SelectJourneyMap(int mission,bool rescue,JourneyConvoyRoute route,bool north,CoalitionPlan coalition,bool legacy,
         LuoyangPlan luoyang=LuoyangPlan::None)
     {
+        if(mission==XuzhouMission) return JourneyMap::XuzhouRelief;
         if(mission==LuoyangMission) return luoyang==LuoyangPlan::WesternDepot ? JourneyMap::LuoyangDepot:JourneyMap::LuoyangGate;
         if(mission==YangrenMission) return JourneyMap::Yangren;
         if(!legacy)
@@ -33,6 +34,11 @@ namespace frontline
     };
     inline const JourneyBattlefield& BattlefieldDefinition(JourneyMap map)
     {
+        static const JourneyBattlefield xuzhou{U"徐州・二つの援路",U"北の林橋と南の渡しから包囲の辻へ。援軍の通る東の道を空ける",
+            {{"MM.....~......","MMM....~..FF..","..FFF..~......","..FFFF.~......",
+              "...FFF.=......",".......~...FF.",".......~......",".......~...FF.",
+              ".......=......","..FF...~...FF.","..FFF..~......","...FF..~..MMM."}}};
+        if(map==JourneyMap::XuzhouRelief) return xuzhou;
         static const std::array<JourneyBattlefield, 15> fields{{
             {U"林間の退路", U"森で誘い、街道を開く",
              {{"..MMM...MMMMM.",

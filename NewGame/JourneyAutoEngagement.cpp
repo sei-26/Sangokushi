@@ -19,7 +19,8 @@ namespace frontline
                (journey.HasGrandStrategy() && journey.battleReview.grand.approach==GrandApproach::CentralAssault &&
                    !journey.battleReview.grand.openedOn && world.MapDistance(contact.observed.tile,journey.goal)>2) ||
                !world.Hostile(world.player,contact.observed.faction) ||
-               (journey.depotInterception && contact.id==4)) continue;
+               (journey.depotInterception && contact.id==4) ||
+               (journey.HasXuzhou() && (contact.id==GrandCommander || contact.observed.morale<25))) continue;
             int fighters=0;
             int reachable=0;
             int travel=0;

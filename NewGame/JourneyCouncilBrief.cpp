@@ -6,6 +6,11 @@ namespace frontline
 {
     CouncilBattleBrief BuildCouncilBattleBrief(const StrategistJourney& j)
     {
+        if(j.stage==JourneyStage::Preparation && j.HasXuzhou())
+            return {U"曹操の包囲に道を開く",U"敵本陣を追わず、辻を保って田楷の援軍を城へ届ける。",
+                {{{XuzhouPass,U"包囲の辻に旗を残す",U"ここは私に任せられる。取った後も、本隊が城へ着くまで旗を保とう。"},
+                  {8+5*Width,U"北の林橋で引きつける",U"林で構え、南へ向かう隊へ合図を送る。二つの橋を一緒に使おう。"},
+                  {8+9*Width,U"南の渡しから突破",U"南は俺が開く！ 辻の先へ行きすぎたら、軍師、戻れと呼べよ！"}}}};
         if(j.stage==JourneyStage::Preparation && j.HasCoalitionBattle())
             return {j.coalitionPlan==CoalitionPlan::Protect ? U"南の援軍を救い、連合の旗を連れ帰す":U"二つの橋から、曹操の旗へ続く",
                 U"対岸には曹操、南には張邈の援軍。味方へ届く道と、その後の動きを一緒に決めよう。",

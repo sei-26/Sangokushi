@@ -74,6 +74,7 @@ namespace frontline
                    (j.HasGrandStrategy() && j.battleReview.grand.approach==GrandApproach::CentralAssault &&
                        !j.battleReview.grand.openedOn && w.MapDistance(c.observed.tile,j.goal)>2) ||
                    (j.depotInterception && c.id==4)) continue;
+                if(j.HasXuzhou() && (c.id==GrandCommander || c.observed.morale<25)) continue;
                 int value=w.MapDistance(at,c.observed.tile);
                 if(j.HasConvoy())
                 {

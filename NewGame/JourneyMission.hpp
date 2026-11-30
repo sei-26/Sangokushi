@@ -11,6 +11,9 @@ namespace frontline
     inline constexpr int CoalitionMission=4;
     inline constexpr int YangrenMission=5;
     inline constexpr int LuoyangMission=6;
+    inline constexpr int XuzhouMission=7;
+    inline constexpr int XuzhouPass=10+7*Width;
+    inline constexpr int XuzhouArrival=12+7*Width;
     inline constexpr int YangrenRally=11+9*Width;
     inline constexpr int SunJianStart(bool guided) { return (guided ? 8:6)+10*Width; }
     enum class CoalitionPlan { None, Advance, Protect };
@@ -104,6 +107,15 @@ namespace frontline
 	}
     inline const JourneyMission& CampaignMissionDefinition(int index,bool northApproach=false,CoalitionPlan plan=CoalitionPlan::None,bool legacyMap=false)
     {
+        if(index==XuzhouMission)
+        {
+            static const JourneyMission relief{U"徐州救援 ／ かつての友の旗",
+                U"包囲の辻を確保し、田楷の援軍を郯城の入口へ届ける",
+                U"北の林橋か南の渡しから包囲を崩す。辻を保ち、田楷の進路を空ける。曹操の本陣撃破は不要。",
+                JourneyObjective::CaptureCamp,22,XuzhouPass,XuzhouArrival,0,
+                {{5+7*Width,6+5*Width,6+9*Width,XuzhouPass,11+9*Width}}};
+            return relief;
+        }
         static const JourneyMission port{U"第二策 / 河港の指揮所を奪え",
             U"川を渡り、敵の指揮所を安全に占領する",
             U"北橋で回り込むか南橋から突破。敵を退け、指揮所へ一隊を入れて確保すれば決着。護送と残敵掃討は不要。",

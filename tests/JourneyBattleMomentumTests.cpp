@@ -21,7 +21,7 @@ int main()
     auto s=Seed();auto& j=s->journey;std::vector<ChainOrder> orders;
     for(auto t:TacticChain::Loadout(j.world,0)) if(TacticChain::Definition(t).targetsEnemy && j.Preview({{0,3,t,-1}}).completed==1) {orders={{0,3,t,-1}};break;}
     assert(!orders.empty() && j.battleReview.momentum.tracked);
-    const auto overview=ReadCampaignOverview(j);assert(overview.size()==5 && overview[1].current && !overview[4].completed && overview[4].memory.empty());
+    const auto overview=ReadCampaignOverview(j);assert(overview.size()==6 && overview[1].current && !overview[4].completed && overview[4].memory.empty() && !overview[5].completed && overview[5].memory.empty());
     auto ledger=std::make_unique<StrategistJourney>(j);auto& north=ledger->history[YellowTurbanMission];
     north.completed=true;north.won=false;north.review.grand.relievedOn=1;north.review.grand.leftReturned=500;
     assert(ReadCampaignOverview(*ledger)[1].memory.find(U"北で救った")==std::u32string::npos);

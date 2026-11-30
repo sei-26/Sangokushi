@@ -8,6 +8,7 @@ namespace frontline
     void StrategistJourney::PrepareGrandBattle()
     {
         if(!PlansGrandBattle()) return;
+        if(HasXuzhou()) { PrepareXuzhou();return; }
         if(HasCoalitionBattle()) { PrepareCoalitionBattle();return; }
         auto& review=battleReview.grand;
         review.active=true;
@@ -63,6 +64,7 @@ namespace frontline
     {
         std::vector<JourneyEnemyPlan> plans;
         if(!HasGrandBattle()) return plans;
+        if(HasXuzhou()) return PlanXuzhouAllies();
         if(HasCoalitionBattle()) return PlanCoalitionAllies();
         auto observed=std::make_unique<Campaign>(world);
         for(auto& army:observed->armies) if(army.faction!=world.player) army.troops=0;
@@ -134,6 +136,7 @@ namespace frontline
 
     void StrategistJourney::CheckGrandBattle()
     {
+        if(HasXuzhou()) { CheckXuzhou();return; }
         if(HasCoalitionBattle()) { CheckCoalitionBattle();return; }
         auto& review=battleReview.grand;
         CheckGrandRelief();

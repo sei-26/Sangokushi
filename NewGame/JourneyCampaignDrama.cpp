@@ -9,9 +9,11 @@ namespace frontline
     JourneyEpisode BuildCoalitionBattleEpisode(const StrategistJourney&);
     JourneyEpisode BuildYangrenEpisode(const StrategistJourney&);
     JourneyEpisode BuildLuoyangEpisode(const StrategistJourney&);
+    JourneyEpisode BuildXuzhouEpisode(const StrategistJourney&);
     JourneyEpisode CampaignEpisode(const StrategistJourney& j)
     {
         if(j.mission==0 && j.stage==JourneyStage::Debrief) return PreludeOpeningAftermath(j);
+        if(j.HasXuzhou()) return BuildXuzhouEpisode(j);
         if(j.stage==JourneyStage::Complete && !j.won)
         {
             const auto beat=CampaignBeat(j);

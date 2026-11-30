@@ -123,6 +123,7 @@ namespace frontline
     }
     std::u32string StrategistJourney::ObjectiveBrief() const
     {
+        if(HasXuzhou()) return Definition().objective;
         if(HasCoalitionBattle()) return Definition().objective;
         if(HasYangrenStrategy()) return U"孫堅本隊と合流し、辻を守って呂布の騎兵反撃を退ける";
         if(PlansGrandBattle()) return HasSunJian() ? U"陽人の辻を開き、孫堅本隊を合流させ、董卓軍本陣を撃破する":
@@ -134,6 +135,14 @@ namespace frontline
     {
         JourneyCampaignBeat b;
         if(!j.campaignFlow) return b;
+        if(j.HasXuzhou())
+        {
+            if(j.stage==JourneyStage::Preparation) return {U"第三章 ／ 徐州救援",U"田楷と劉備は陶謙の救援に向かう。対する曹操は、汴水で共に戦った相手。",
+                U"北の林橋か南の渡しから包囲の辻を開き、援軍を郯城へ通す。敵本陣の撃破は不要。",U"徐州へ旗を届ける軍師"};
+            if(j.stage==JourneyStage::Battle) return {U"第三章 ／ 徐州救援",j.Definition().briefing,j.ObjectiveProgress(),U"徐州へ旗を届ける軍師"};
+            return {U"第三章 ／ 徐州救援",j.won ? U"包囲の辻を開き、田楷の援軍を郯城へ届けた。":U"援路をつなぎ切れなかった。帰った兵と、果たせなかった役目を記録する。",
+                j.stage==JourneyStage::Complete ? U"現在の物語はここまで。曹操の帰還後、劉備は徐州に残る道へ。":U"城へ届いた旗と払った代償を振り返り、第三章の終幕へ。",U"徐州へ旗を届ける軍師"};
+        }
         if(j.shortPrelude && j.CanJoinMainForce())
             return {U"序章 ／ 本隊へ",j.won ? U"義勇軍の最初の采配を、官軍の大きな戦いへつなぐ。":U"義勇軍の損失と未達の結果を抱え、官軍本隊へ向かう。",
                 U"皇甫嵩の軍へ合流し、広宗の大合戦へ。道中の別働任務は、選んで遊ぶこともできる。",U"英傑と歩む軍師"};
@@ -158,6 +167,8 @@ namespace frontline
         const bool finished=j.stage==JourneyStage::Debrief && j.won;
         if(j.mission==LuoyangMission)
         {
+            if(j.stage==JourneyStage::Complete) return {U"第二章 完 ／ 次は徐州へ",U"孫堅は洛陽へ。連合はほどけ、劉備は北の公孫瓚・田楷のもとへ向かう。",
+                U"194年、陶謙の救援要請が届く。第三章「徐州救援」では、かつての味方・曹操と対峙する。",U"劉備と歩む軍師"};
             const bool west=j.luoyangPlan==LuoyangPlan::WesternDepot;
             const auto* role=LuoyangPlanName(j.luoyangPlan);
             if(finished || j.stage==JourneyStage::Complete)

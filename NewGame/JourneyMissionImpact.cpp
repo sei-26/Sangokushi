@@ -20,6 +20,8 @@ namespace frontline
             return after->world.armies[a].troops<c->observed.troops || after->world.armies[a].morale<c->observed.morale ||
                 (after->chain.disordered[a] && !j.chain.disordered[a]);
         };
+        if(j.HasXuzhou() && Weakens(3))
+            return {U"徐州への包囲を弱める",U"包囲の辻へ一隊を入れ、安全を確保する。田楷の援軍が東の郯城入口へ届くまで旗を保ち、道を空けよう。曹操本陣の撃破は不要。"};
         if(j.HasGrandStrategy())
         {
             if(TacticChain::Living(j.world,6) && !j.battleReview.grand.relievedOn && Breaks(8))

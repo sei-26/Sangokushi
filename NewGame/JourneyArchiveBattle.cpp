@@ -92,6 +92,7 @@ namespace frontline
       if(version>=24) IO(v.grandStrategyCampaign);else if(reading) v.grandStrategyCampaign=false;
       if(version>=25) (*this)(v.shortPrelude,v.yangrenStrategyCampaign);else if(reading) v.shortPrelude=v.yangrenStrategyCampaign=false;
       if(version>=26) IO(v.coalitionBattleCampaign);else if(reading) v.coalitionBattleCampaign=false;
+      if(version>=30) IO(v.history[XuzhouMission]);else if(reading) v.history[XuzhouMission]={};
       if(reading && version<24)
           v.world.bonds.erase(std::remove_if(v.world.bonds.begin(),v.world.bonds.end(),[&](const auto& bond)
               { return bond.a>=int(v.world.generals.size()) || bond.b>=int(v.world.generals.size()); }),v.world.bonds.end());

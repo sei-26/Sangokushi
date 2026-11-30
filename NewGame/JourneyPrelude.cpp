@@ -36,9 +36,9 @@ namespace frontline
     {
         if(!campaignFlow) return {};
         const int current=mission<YellowTurbanMission ? 0:mission-YellowTurbanMission+1;
-        const char32_t* chapters[]={U"序章",U"黄巾の乱",U"反董卓連合",U"陽人",U"洛陽"};
+        const char32_t* chapters[]={U"序章",U"黄巾の乱",U"反董卓連合",U"陽人",U"洛陽",U"徐州救援"};
         std::u32string line;
-        for(int i=0;i<5;++i)
+        for(int i=0;i<6;++i)
         {
             if(i) line+=U" → ";
             line+=i==current ? U"【":U"";line+=chapters[i];line+=i==current ? U"】":U"";

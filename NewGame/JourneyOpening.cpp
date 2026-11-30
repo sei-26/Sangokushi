@@ -67,6 +67,7 @@ namespace frontline
     }
     const char32_t* StrategistJourney::ResolutionName() const
     {
+        if(HasXuzhou() && battleReview.resolution==JourneyResolution::Captured) return U"徐州への援路を開き、援軍が到着";
         switch (battleReview.resolution)
         {
         case JourneyResolution::Captured:return HasCoalitionBattle() ? (coalitionPlan==CoalitionPlan::Protect ? U"汴水で曹操と援軍を西岸へ救出":U"汴水で曹操と徐栄軍を崩した"):

@@ -62,7 +62,7 @@ static void PlayHistoricalCampaign()
         else if(journey.CanContinue()) assert(journey.Continue());
         else break;
     }
-    assert(completed==7 && journey.history[YellowTurbanMission].review.grand.active && journey.history[YangrenMission].review.grand.active);
+    assert(completed==8 && journey.history[YellowTurbanMission].review.grand.active && journey.history[YangrenMission].review.grand.active && journey.history[XuzhouMission].won);
 }
 
 int main()

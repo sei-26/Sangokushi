@@ -65,7 +65,7 @@ static void PlayCampaign()
         else if(j.CanContinue()) assert(j.Continue());
         else break;
     }
-    assert(completed==7 && j.history[3].review.grand.relievedOn>0);
+    assert(completed==8 && j.history[3].review.grand.relievedOn>0 && j.history[XuzhouMission].won);
 }
 
 int main()

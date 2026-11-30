@@ -18,6 +18,7 @@ namespace frontline
 	}
 	const char32_t* StrategistJourney::MissionName() const
 	{
+        if(HasXuzhou()) return Definition().title;
         if(HasCoalitionBattle()) return coalitionPlan==CoalitionPlan::Protect ? U"曹操と援軍を西岸へ連れ帰れ":U"曹操と渡河し、徐栄軍を崩せ";
 		if(HasYangrenStrategy()) return U"孫堅を守り、騎兵の反撃を退けろ";
 		if(PlansGrandBattle()) return HasSunJian() ? U"陽人大決戦 ／ 孫堅本隊と敵本陣を突け":U"広宗大決戦 ／ 官軍全軍の総攻撃";
@@ -450,6 +451,7 @@ namespace frontline
     }
 	bool StrategistJourney::Continue()
 	{
+		if(CanBeginXuzhou()) return BeginXuzhou();
 		if(shortPrelude && CanJoinMainForce()) return JoinMainForce();
 		if (!CanContinue())
 			return false;
@@ -464,7 +466,9 @@ namespace frontline
             else if(mission==YangrenMission)
                 Report(U"陽人で孫堅と合流した。次は焼けた洛陽で引き受ける役目を決める。");
             else if(mission==LuoyangMission)
-                Report(U"第二章 完。孫堅は焼け跡の残る洛陽へ入った。");
+                Report(U"第二章 完。孫堅は焼け跡の残る洛陽へ入った。連合はほどけ、劉備は北へ。その先で、徐州から救援の使者が来る。");
+            else if(mission==XuzhouMission)
+                Report(U"第三章 完。徐州で選んだ戦い方を記録した。曹操は兗州の急変を受けて軍を返し、劉備には徐州に残る道が開ける。ここまでが現在の物語。");
             else if(mission==YellowTurbanMission)
                 Report(U"第一章 完。広宗での役目を果たし、黄巾の戦いを終えた。");
             else Report(campaignFlow ? U"序章 完。退路、河港、決戦の両翼――三つの采配を経て、義勇軍の正式な軍師となった。":U"突破・護送・防衛の３戦を完了。仕官の選択と、その先の歴史戦役は今後つなぐ。");
