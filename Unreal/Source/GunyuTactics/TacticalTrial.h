@@ -151,6 +151,8 @@ public:
     bool RatePlaytest(int Question,int Answer);
     bool PrepareStrategyExperiencePreview(int View);
     bool StrategyExperienceSmokeTest();
+    bool PrepareXuzhouPreview(int View);
+    bool XuzhouSmokeTest();
     bool BeginTacticPositionComparison();
     void SelectTacticPosition(int Tile);
     bool CommitTacticPosition();

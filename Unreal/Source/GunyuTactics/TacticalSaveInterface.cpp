@@ -33,7 +33,7 @@ void ATacticalController::BuildSaveInterface(TSharedRef<SCanvas> Canvas)
     Content->AddSlot().AutoHeight().Padding(0,8)[Label([] { return TEXT("閲覧中と再開直後は一時停止。演出中は記録できません。旧作品のセーブとは別に保存します。"); },13)];
     Content->AddSlot().AutoHeight().Padding(0,6)[SNew(SHorizontalBox)
       + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] { return TEXT("10分の試遊記録／F8"); },[this] { Field->TogglePlaytest(); })]
-      + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] {return TEXT("戦役の地図／F3");},[this]{ToggleCampaignChronicle();},[this]{return !Field->IsPlaying() && Field->Presentation().CampaignChapters.Num()==5;})]
+      + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] {return TEXT("戦役の地図／F3");},[this]{ToggleCampaignChronicle();},[this]{return !Field->IsPlaying() && Field->Presentation().CampaignChapters.Num()==6;})]
       + SHorizontalBox::Slot().FillWidth(1)[Label([this] { return Field->PlaytestStatus(); },12,Gold)]];
     auto Feedback=SNew(SHorizontalBox).Visibility_Lambda([this] { return Field->CanRatePlaytest() ? EVisibility::Visible:EVisibility::Collapsed; });
     const TCHAR* Questions[]={TEXT("目的が分かった？"),TEXT("自分で策を選べた？"),TEXT("一手の結果が伝わった？")};

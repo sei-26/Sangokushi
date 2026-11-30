@@ -141,6 +141,12 @@ void ATacticalField::BuildFortifications()
                 }
             }
         }
+        else if(J.HasXuzhou())
+        {
+            const FVector P=SurfaceLocation(J.goal);
+            for(int Side:{-1,1}) Flag(P+FVector(0,Side*120,0),FLinearColor(.025f,.30f,.28f),1.05f);
+            Gate(frontline::XuzhouArrival);
+        }
         else if(J.Definition().kind==frontline::JourneyObjective::CaptureCamp)
         {
             const FVector P=SurfaceLocation(J.goal);
@@ -176,7 +182,7 @@ void ATacticalField::BuildFortifications()
             }
         }
         else Gate(J.goal);
-        if (J.mission==1 || (J.luoyangPlan==frontline::LuoyangPlan::WesternDepot && !J.depotInterception))
+        if (J.mission==1 || (J.mission==frontline::LuoyangMission && J.luoyangPlan==frontline::LuoyangPlan::WesternDepot && !J.depotInterception))
             for (int I=0;I<4;++I)
             {
                 const FVector P=SurfaceLocation(J.goal)+FVector(-62+(I%2)*28,70+(I/2)*22,0);

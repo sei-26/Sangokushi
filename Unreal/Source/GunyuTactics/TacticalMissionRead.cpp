@@ -41,6 +41,15 @@ void ATacticalField::BuildMissionPresentation()
         }
     }
     else if(J.HasCoalitionBattle()) { BuildCoalitionBattlePresentation(); }
+    else if(J.HasXuzhou())
+    {
+        const auto& G=J.battleReview.grand;const auto& Main=J.world.armies[5];
+        H.MissionFocusTile=J.goal;
+        H.MissionAdvice=G.openedOn ? TEXT("辻を保ち、援軍を東へ通そう"):TEXT("二つの橋から包囲の辻へ");
+        H.MissionStep=FString::Printf(TEXT("辻：%s ｜ 田楷 %d兵 ｜ 郯城まで%dマス"),G.openedOn ? TEXT("開通"):TEXT("未確保"),Main.troops,J.world.MapDistance(Main.tile,XuzhouArrival));
+        H.MissionDetail=TEXT("北の林橋と南の渡しで敵を分け、兵150・士気25以上の主力で辻を確保。田楷の援軍が東の郯城入口へ着くまで旗を保つ。本隊の進路を空け、隣接敵を引き離そう。曹操の本陣撃破は不要。田楷が崩れると失敗。");
+        for(const auto& P:J.PlanGrandAllies()) if(P.army==5) {H.GrandAdvanceRoute.Add(P.from);if(P.next!=P.from) H.GrandAdvanceRoute.Add(P.next);}
+    }
     else if(J.HasGrandBattle())
     {
         const auto& Grand=J.battleReview.grand;

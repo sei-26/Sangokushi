@@ -117,7 +117,8 @@ void ATacticalField::BuildJourneyPresentation()
     P.bPreparation = J.stage == JourneyStage::Preparation;
     P.bDebrief = J.stage == JourneyStage::Debrief;
     P.bComplete = J.stage == JourneyStage::Complete;
-    P.Context = J.mission==YellowTurbanMission ? TEXT("184年・黄巾の乱。広宗郊外での義勇軍の作戦、会話、主人公の関与は創作です。"):
+    P.Context = J.HasXuzhou() ? TEXT("194年・劉備と田楷の徐州救援が背景。二つの橋、包囲の辻、武将の配置・会話・主人公の関与は創作です。"):
+        J.mission==YellowTurbanMission ? TEXT("184年・黄巾の乱。広宗郊外での義勇軍の作戦、会話、主人公の関与は創作です。"):
         J.mission==LuoyangMission ? TEXT("191年・孫堅の洛陽入りを背景に、義勇軍の二つの任務と会話を創作しています。"):
         J.HasSunJian() ? TEXT("191年・陽人。孫堅の戦いを背景に、義勇軍の参加と局地戦を創作しています。"):
         J.mission==CoalitionMission ? (J.HasCoalitionBattle() ? TEXT("190年・汴水。史実では曹操が徐栄に敗戦。義勇軍の従軍と戦果はIFです。"):TEXT("190年・反董卓連合。酸棗西での義勇軍の任務は創作です。")):
@@ -224,7 +225,8 @@ void ATacticalField::BuildJourneyPresentation()
                 FString::Printf(TEXT("2　西の荷駄隊を捕らえる\n逃げ道に先回りし、護衛を崩す ／ 捕獲で兵糧＋%d"),WesternDepotFood):
                 FString::Printf(TEXT("西の荷駄隊　孫堅の信頼 %d / %d\n陽人で南道を開くか、呂布を抑えると選べる"),J.SunJianTrust(),SunJianFlankTrust);
         }
-        if(J.mission==LuoyangMission) P.Heading=TEXT("第二章 完  ―  反董卓連合");
+        if(J.mission==LuoyangMission) {P.Heading=TEXT("第二章 完  ―  反董卓連合");if(J.CanBeginXuzhou()) P.PrimaryLabel=TEXT("第三章 徐州救援へ ／ Enter");}
+        if(J.HasXuzhou()) {P.Heading=TEXT("第三章 完  ―  徐州救援");P.PrimaryLabel=TEXT("徐州救援の記録");}
         if(!J.won && J.mission<YellowTurbanMission-1)
         {
             P.Heading=P.CampaignPhase;
@@ -253,6 +255,7 @@ void ATacticalField::BuildJourneyPresentation()
             J.mission==LuoyangMission ? TEXT("反董卓連合の結末へ ／ Enter"):TEXT("次の戦役へ進む ／ Enter")):TEXT("軍議へ戻って再挑戦");
     }
     P.CampaignRoad=JourneyText(J.CampaignRoad());P.bShortPrelude=J.shortPrelude;
+    if(J.HasXuzhou() && P.bDebrief && J.won) P.PrimaryLabel=TEXT("徐州救援の終幕へ ／ Enter");
     if(P.bDebrief && J.won && J.HasCoalitionBattle()) P.PrimaryLabel=TEXT("汴水の戦果を記録する ／ Enter");
     if(J.shortPrelude && J.CanJoinMainForce()) P.PrimaryLabel=TEXT("第一章 黄巾の本戦へ ／ Enter");
 }

@@ -51,8 +51,8 @@ bool ATacticalField::StrategyExperienceSmokeTest()
     if(!Check(PrepareStrategyExperiencePreview(2) && State->HUD.Journey.BattleResponse.Num()==3 &&
         State->HUD.Journey.BattleResponse[0].Speaker==0 && State->HUD.Journey.BattleResponse[1].Speaker==2,
         TEXT("actual victory returns differing personal responses before optional full conversation"))) return false;
-    if(!Check(ExportSession(Before) && Before[4]==JourneySaveVersion && ImportSession(Before),TEXT("the earned result round-trips through save29"))) return false;
+    if(!Check(ExportSession(Before) && Before[4]==JourneySaveVersion && ImportSession(Before),TEXT("the earned result round-trips through save30"))) return false;
     if(!Check(PrepareStrategyExperiencePreview(3) && State->Journey.world.armies[7].troops==3200 &&
         State->HUD.ArrivalMemory.Contains(TEXT("曹操")),TEXT("earned central victory deploys the existing rear as Cao Cao's normal support"))) return false;
-    UE_LOG(LogTemp,Display,TEXT("GUNYU_STRATEGY_EXPERIENCE: PASS (mission roles, distinct strategy, actual personal consequences, save29, earned next-war support and optional synthetic feedback)"));return true;
+    UE_LOG(LogTemp,Display,TEXT("GUNYU_STRATEGY_EXPERIENCE: PASS (mission roles, distinct strategy, actual personal consequences, save30, earned next-war support and optional synthetic feedback)"));return true;
 }

@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-01：第三章の入口は `JourneyXuzhou.cpp`、軍議と戦後は `JourneyXuzhouDrama.cpp`。`BeginXuzhou` は洛陽の完了から移り、既存の最低兵站を使う。地形は `JourneyBattlefield.hpp` の `XuzhouRelief`、保存30は `JourneyArchiveBattle.cpp`。`JourneyYangrenYield.cpp` の譲り合いを徐州にも適用。共通の `JourneyXuzhouTests.cpp` とUEの `TacticalXuzhouQA.cpp` が実連戦を確認する。[仕様](XUZHOU_STORY_CHAPTER.md)。
+
 2026-11-30：`JourneyMissionImpact.*` が公開された戦法予測から任務への効果、`JourneyStrategyLegacy.*` が広宗の方針・信頼差・次戦の伝令隊と記憶を読む。保存29の互換は `JourneyArchiveBattle.cpp`。UEの `TacticalStrategyExperienceQA.cpp` が六項目の実操作、`TacticalPlaytest*` が任意の三問、`tools/playtests/summarize_strategy.py` が自動検証を混ぜない集計。共通21テスト。[仕様](STRATEGY_STORY_EXPERIENCE.md)。
 
 2026-11-30：`JourneyBattleChoices.cpp` が複数の初手と公開された指揮崩しを評価。`JourneyChoiceTradeoff.*` が仮の実行と武将ごとの費用・残量・残す戦法候補を読み、`JourneyReserveWork.cpp` も共有する。表示は `TacticalBattleChoices.cpp`、共通確認は `JourneyChoiceTradeoffTests.cpp`、通常ボタンの検証は `TacticalBattleChoicesTests.cpp`。[実装範囲](TACTICAL_CHOICE_TRADEOFFS.md)。

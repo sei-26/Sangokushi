@@ -39,7 +39,8 @@ TArray<FVisualUnit> ATacticalField::ObserveUnits() const
         if(J.HasSunJian() && Id==3) Unit.HistoricalSpeaker=LuBu;
         if(J.HasYangrenStrategy() && Id==8) Unit.HistoricalSpeaker=LuBu;
         if(J.HasSunJian() && Id==StrategistJourney::AlliedArmy) Unit.HistoricalSpeaker=SunJian;
-        if(J.HasGrandBattle() && !J.HasSunJian() && Id==StrategistJourney::AlliedArmy) Unit.HistoricalSpeaker=J.HasCoalitionBattle() ? CaoCao:HuangfuSong;
+        if(J.HasGrandBattle() && !J.HasSunJian() && !J.HasXuzhou() && Id==StrategistJourney::AlliedArmy) Unit.HistoricalSpeaker=J.HasCoalitionBattle() ? CaoCao:HuangfuSong;
+        if(J.HasXuzhou() && Id==GrandCommander) Unit.HistoricalSpeaker=CaoCao;
         Unit.bTransport=Seen->arm==Arm::Transport;
         Unit.bCavalry=Seen->arm==Arm::Cavalry;
         Unit.Position = SurfaceLocation(Seen->tile);

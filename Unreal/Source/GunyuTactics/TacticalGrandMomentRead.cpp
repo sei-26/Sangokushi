@@ -8,6 +8,15 @@ namespace gunyugrand
         FGrandMoment R;
         if(!A.bActive || !A.bBattle || !B.bActive || A.Mission!=B.Mission || (!B.bBattle && !B.bWon)) return R;
         R.Mission=B.Mission;R.Tile=B.Goal;
+        if(B.Mission==frontline::XuzhouMission)
+        {
+            R.Speaker=0;
+            if(!A.bWon && B.bWon)
+            {R.Kind=EGrandMoment::Victory;R.bVictory=true;R.Tile=frontline::XuzhouArrival;R.Title=TEXT("援軍、徐州へ到着！");R.Line=TEXT("劉備「城へ、私たちの旗が届いた！」");R.Reply=TEXT("主人公「追撃を止めろ。開いた道を、最後の一隊まで通す！」");}
+            else if(!A.Opened && B.Opened)
+            {R.Kind=EGrandMoment::Breach;R.Title=TEXT("徐州の包囲を突破！");R.Line=TEXT("劉備「辻が開いた！ 田楷殿の本隊を通そう！」");R.Reply=TEXT("主人公「旗を保て！ 東の入口と本隊の道を空ける！」");}
+            return R;
+        }
         const bool Coalition=B.Mission==frontline::CoalitionMission,Yangren=B.Mission==frontline::YangrenMission;
         R.Speaker=Coalition ? frontline::CaoCao:Yangren ? frontline::SunJian:frontline::HuangfuSong;
         if(B.Mission==frontline::LuoyangMission)

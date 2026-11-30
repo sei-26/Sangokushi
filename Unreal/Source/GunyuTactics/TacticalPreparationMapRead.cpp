@@ -31,7 +31,15 @@ void ATacticalField::BuildPreparationMap()
     Map.bChooseRoute=J.IsRescue();Map.bSouthern=J.convoyRoute==JourneyConvoyRoute::SouthernWood;
     auto Add=[&](int Tile,const TCHAR* Name,const FString& Description,std::initializer_list<FString> Hints)
     { FPlanningSite Site;Site.Tile=Tile;Site.Name=Name;Site.Description=Description;for(const auto& H:Hints) Site.Hints.Add(H);Map.Sites.Add(MoveTemp(Site)); };
-    if(J.HasCoalitionBattle())
+    if(J.HasXuzhou())
+    {
+        Add(XuzhouPass,TEXT("包囲の辻"),TEXT("安全を確保して一隊を置く。占領後も田楷の本隊が郯城へ着くまで保持する。"),{});
+        Add(XuzhouArrival,TEXT("郯城への援軍到着点"),TEXT("田楷の本隊が入る場所。このマスと東へ続く進路を空ける。曹操本陣の撃破は不要。"),{});
+        Add(Campaign::At(8,5),TEXT("北の林橋"),TEXT("関羽の伏兵で北の封鎖陣を引き受ける道。南へ回す隊と役目を分ける。"),{});
+        Add(Campaign::At(8,9),TEXT("南の渡し"),TEXT("北へ敵を引きつけながら、包囲の辻へ回り込む道。渡った後も本隊の進路を守ろう。"),{});
+        Add(Campaign::At(4,7),TEXT("田楷の援軍"),TEXT("辻が開くと郯城へ進む。壊滅させず、最後まで城へ届ける。"),{});
+    }
+    else if(J.HasCoalitionBattle())
     {
         const bool Retreat=J.coalitionPlan==CoalitionPlan::Protect;
         Add(J.Definition().goal,Retreat ? TEXT("西岸の帰還地点"):TEXT("曹操と合流する前陣"),JourneyText(J.ObjectiveBrief()),{});

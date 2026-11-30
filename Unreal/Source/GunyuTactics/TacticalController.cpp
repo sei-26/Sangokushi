@@ -156,6 +156,7 @@ void ATacticalController::PlayerTick(float Delta)
     int PacingView=0;const bool bPacingDecisionCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("PacingDecision="),PacingView);
     int WarView=0;const bool bWarCampaignCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("WarCampaign="),WarView);
     int ExperienceView=0;const bool bStrategyExperienceCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("StrategyExperience="),ExperienceView);
+    int XuzhouView=0;const bool bXuzhouCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("Xuzhou="),XuzhouView);
     int PortHandoffView=-1;
     const bool bPortHandoffCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("PortHandoffView="),PortHandoffView);
     const bool bAutoDecisionCapture=bCapture && FParse::Param(FCommandLine::Get(),TEXT("AutoDecisionPreview"));
@@ -166,7 +167,7 @@ void ATacticalController::PlayerTick(float Delta)
     int DutyResponse=0;const bool bDutyResponseCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("DutyResponse="),DutyResponse);
     if (Field->IsPlaying() || Field->Presentation().Journey.bVisible || bSaveMenuOpen || bEpisodeOpen || bBattleLogOpen || bMarchPlanOpen || bChainReviewOpen || WasInputKeyJustPressed(EKeys::Escape)) bTacticPickerOpen = false;
     if(!bModalInputBlocked && !bMarchPlanOpen && !bBattleLogOpen && WasInputKeyJustPressed(EKeys::F2)) ToggleTacticPicker();
-    if (!bCinemaCapture && !bDecisionCapture && !bPortHandoffCapture && !bAutoDecisionCapture && !bSupportActionCapture && !bSupportComboCapture && !bDefenseCapture && !bRetryPayoffCapture && !bDutyResponseCapture && !bGrandMomentCapture && !bStrategicCapture && !bDecisionBriefCapture && !bCampaignArcCapture && !bCommandFocusCapture && !bPacingDecisionCapture && !bWarCampaignCapture && !bStrategyExperienceCapture)
+    if (!bCinemaCapture && !bDecisionCapture && !bPortHandoffCapture && !bAutoDecisionCapture && !bSupportActionCapture && !bSupportComboCapture && !bDefenseCapture && !bRetryPayoffCapture && !bDutyResponseCapture && !bGrandMomentCapture && !bStrategicCapture && !bDecisionBriefCapture && !bCampaignArcCapture && !bCommandFocusCapture && !bPacingDecisionCapture && !bWarCampaignCapture && !bStrategyExperienceCapture && !bXuzhouCapture)
     {
         if (Field->bRealtimeCommand && !bCapture && !bSmoke && !FApp::HasFocus() && !Field->RealtimePaused())
             Field->Issue(ETacticalCommand::RealtimePause);
@@ -637,6 +638,8 @@ void ATacticalController::PlayerTick(float Delta)
     {const bool Passed=CampaignChronicleSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return;}
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuStrategyExperienceOnly")))
     {const bool Passed=Field->StrategyExperienceSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return;}
+    if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuXuzhouOnly")))
+    {const bool Passed=Field->XuzhouSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return;}
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuPacingDecisionOnly")))
     { const bool Passed=Field->PacingDecisionSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return; }
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuCommandFocusOnly")))
@@ -900,6 +903,14 @@ void ATacticalController::PlayerTick(float Delta)
         const bool Valid=Field->PrepareWarCampaignPreview(WarView);CloseEpisode();bDetailedBattle=false;ResetBattleCamera();
         if(Valid && (WarView==2 || WarView==3)) ToggleCampaignChronicle();
         UE_LOG(LogTemp,Display,TEXT("GUNYU_WAR_CAMPAIGN_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
+        if(!Valid) {FPlatformMisc::RequestExitWithStatus(false,1);return;}
+    }
+    if(bXuzhouCapture && Frames==8)
+    {
+        const bool Valid=Field->PrepareXuzhouPreview(XuzhouView);CloseEpisode();bDetailedBattle=false;ResetBattleCamera();
+        if(Valid && XuzhouView==0) {OpenEpisode();AdvanceNovel(120);}
+        if(Valid && XuzhouView==4) ToggleCampaignChronicle();
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_XUZHOU_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
         if(!Valid) {FPlatformMisc::RequestExitWithStatus(false,1);return;}
     }
     if(bStrategyExperienceCapture && Frames==8)

@@ -13,6 +13,11 @@ void ATacticalField::UpdateRoadTopology()
     const auto Map=J.Battlefield();
     auto Add=[&](std::initializer_list<std::pair<int,int>> Cells)
     { for(const auto& [X,Y]:Cells) Road.Add(TileLocation(Campaign::At(X,Y))); };
+    if(Map==JourneyMap::XuzhouRelief)
+    {
+        Add({{2,10},{4,9},{6,9},{8,9},{9,8},{10,7},{12,7},{14,7},{12,7},{10,7},{9,6},{8,5},{6,5},{5,6},{4,7},{4,9}});
+        return;
+    }
     if(Map==JourneyMap::Retreat)
     {
         Add({{2,10},{3,10},{4,11},{6,11},{8,11},{9,11},{10,11},{11,10},{12,10},{14,10},{15,10}});

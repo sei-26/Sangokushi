@@ -45,6 +45,15 @@ void ATacticalField::BuildMapScenery()
     };
     const auto Map=J.Battlefield();
     if(Map==JourneyMap::YangrenCounter) BuildYangrenScenery(Banks);
+    if(Map==JourneyMap::XuzhouRelief)
+    {
+        for(int I=0;I<5;++I) House(TileLocation(Campaign::At(15,5+I))+FVector(110+(I%2)*90,0,0),.78f+(I%2)*.12f,-8+I*7);
+        for(int I=0;I<3;++I)
+        {
+            FVector P=TileLocation(Campaign::At(0,4+I*3))+FVector(-100,0,0);P.Z=SurfaceHeight(P);
+            Tents->AddInstance(FTransform(FRotator(0,90,0),P,FVector(.9f)));
+        }
+    }
     if(Map==JourneyMap::GuangzongFronts)
     {
         // Rear camps sit beyond the two playable rims, leaving all three

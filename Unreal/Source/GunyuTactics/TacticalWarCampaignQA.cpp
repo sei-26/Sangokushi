@@ -44,14 +44,14 @@ bool ATacticalField::WarCampaignSmokeTest()
     if(!Check(J.battleReview.momentum.broken && J.battleReview.momentum.actor==0 && Shaken,TEXT("real tactics shake a nearby enemy without extra player actions"))) return false;
     if(!Check(ReadMissionResponse().Caption.Contains(TEXT("指揮の旗")),TEXT("actual playback returns the flag's effect through its officer"))) return false;
     if(!Check(ReadMissionResponse().Reply.Contains(Neighbour),TEXT("the response names the actual observed shaken enemy instead of an anonymous effect"))) return false;
-    if(!Check(ExportSession(Before) && ImportSession(Before) && State->Journey.battleReview.momentum.broken,TEXT("the earned effect survives save29"))) return false;
-    if(!Check(PrepareWarCampaignPreview(2) && State->HUD.CampaignChapters.Num()==5 && State->HUD.CampaignChapters[3].bCompleted &&
+    if(!Check(ExportSession(Before) && ImportSession(Before) && State->Journey.battleReview.momentum.broken,TEXT("the earned effect survives save30"))) return false;
+    if(!Check(PrepareWarCampaignPreview(2) && State->HUD.CampaignChapters.Num()==6 && State->HUD.CampaignChapters[3].bCompleted &&
         !State->HUD.CampaignChapters[4].bCompleted && State->HUD.CampaignChapters[4].Memory.IsEmpty(),TEXT("chronicle uses actual four-battle history and leaves future outcomes unknown"))) return false;
     if(!Check(PrepareWarCampaignPreview(4),TEXT("actual third battle reaches its paid victory"))) return false;
     const int Day=State->Journey.world.day;
     if(!Check(gunyuflow::AdvanceBianshui(this) && State->Journey.mission==YangrenMission && State->Journey.stage==JourneyStage::Preparation && State->Journey.world.day==Day+365 && CanIssue(ETacticalCommand::Deploy),
         TEXT("one input reaches the next council through the normal historical transition"))) return false;
-    UE_LOG(LogTemp,Display,TEXT("GUNYU_WAR_CAMPAIGN: PASS (actual campaign, observed forecasts, paid wave, visible response, save29, immutable history, future privacy and one-input next council)"));return true;
+    UE_LOG(LogTemp,Display,TEXT("GUNYU_WAR_CAMPAIGN: PASS (actual campaign, observed forecasts, paid wave, visible response, save30, immutable history, future privacy and one-input next council)"));return true;
 }
 bool ATacticalController::CampaignChronicleSmokeTest()
 {
