@@ -56,6 +56,6 @@ int main()
     q.world.armies[9].tile=q.world.armies[9].target=Campaign::At(10,11);q.world.armies[9].troops=1100;q.RefreshIntelligence();
     const auto southBefore=ReadXuzhouOpportunity(q);JourneyRealtime southClock;assert(southClock.Resolve(q));
     assert(CompareXuzhouOpportunity(southBefore,ReadXuzhouOpportunity(q))==1);
-    auto restored=std::make_unique<JourneySaveData>();assert(DecodeJourneySave(bytes,*restored) && bytes[4]==31 && ReadXuzhouOpportunity(restored->journey).enemies==before.enemies);
+    auto restored=std::make_unique<JourneySaveData>();assert(DecodeJourneySave(bytes,*restored) && bytes[4]==JourneySaveVersion && ReadXuzhouOpportunity(restored->journey).enemies==before.enemies);
     std::cout<<"Xu opportunity PASS: actual observed enemy departure, current bridge pressure, unknown/kill/privacy guards, immutable reads and unchanged save31\n";
 }

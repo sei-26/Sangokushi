@@ -29,7 +29,7 @@ int main()
     std::vector<std::uint8_t> before,after;assert(EncodeJourneySave(*s,before));
     for(int n=0;n<15;++n)for(int a=0;a<3;++a)ReadJourneyCommitment(j,a,focus);
     assert(EncodeJourneySave(*s,after) && before==after);
-    auto restored=std::make_unique<JourneySaveData>();assert(DecodeJourneySave(before,*restored) && before[4]==31 && ReadJourneyCommitment(restored->journey,1,focus).snapshot==ambush.snapshot);
+    auto restored=std::make_unique<JourneySaveData>();assert(DecodeJourneySave(before,*restored) && before[4]==JourneySaveVersion && ReadJourneyCommitment(restored->journey,1,focus).snapshot==ambush.snapshot);
     j.chain.spent[2]=true;assert(ReadJourneyCommitment(j,2,focus).snapshot!=free.snapshot && ReadJourneyCommitment(j,2).readiness.find(U"戦法済")!=std::u32string::npos);
     j.chain.spent[2]=false;--j.world.armies[2].morale;
     assert(ReadJourneyCommitment(j,2).snapshot!=free.snapshot);++j.world.armies[2].morale;

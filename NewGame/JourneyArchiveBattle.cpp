@@ -21,7 +21,8 @@ namespace frontline
     void JourneyArchive::IO(ChainResult& v)
     { (*this)(v.events,v.completed,v.prediction); }
     void JourneyArchive::IO(JourneyReliefRecord& v)
-    { (*this)(v.outgoing,v.incoming,v.source,v.destination,v.issuedTurn,v.departedTurn,v.arrivedTurn,v.checkedTurn,v.gapCycles,v.realtime,v.allSecured,v.outcome); }
+    { (*this)(v.outgoing,v.incoming,v.source,v.destination,v.issuedTurn,v.departedTurn,v.arrivedTurn,v.checkedTurn,v.gapCycles,v.realtime,v.allSecured,v.outcome);
+      if(version>=32) IO(v.coordinated);else if(reading) v.coordinated=false; }
     void JourneyArchive::IO(JourneyDefenseLesson& v)
     { (*this)(v.mission,v.failedGuards,v.endedAt,v.resolution); }
     void JourneyArchive::IO(JourneyBattleReview& v)

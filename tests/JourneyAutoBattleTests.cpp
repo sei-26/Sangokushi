@@ -450,7 +450,7 @@ int main()
     assert(BuildJourneyEpisode(old->journey).lines[0].text.find(U"鄒靖")!=std::u32string::npos);
     assert(BuildCoalitionEpisode(old->journey).lines.empty() && !old->journey.CanContinue());
     auto& previousReview=old->journey.history[YellowTurbanMission-1].review;
-    previousReview.relief.push_back({2,0,Campaign::At(8,9),Campaign::At(9,9),1,1,2,3,1,true,true,JourneyReliefOutcome::Recovered});
+    previousReview.relief.push_back({2,0,Campaign::At(8,9),Campaign::At(9,9),1,1,2,3,1,true,true,false,JourneyReliefOutcome::Recovered});
     assert(PlanExample(old->journey).name.find(U"前陣")!=std::u32string::npos);
     previousReview.relief.pop_back();
     assert(old->journey.ApplyPlanExample());

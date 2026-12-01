@@ -29,6 +29,20 @@ namespace frontline
                        order.kind==JourneyDirective::March && order.destination!=unit.tile)
                         seen->armies[officer].troops=0;
                 }
+            // An explicitly paired successor has a conditional route into its
+            // partner's post. Only the observation copy omits the departing guard;
+            // Resolve still checks both actual moves and all competing destinations.
+            if(clock && actor>=0 && actor<3)
+                for(const auto& r:journey.battleReview.relief) if(r.coordinated && r.realtime && r.outcome==JourneyReliefOutcome::Ordered &&
+                    r.incoming==actor && r.outgoing>=0 && r.outgoing<3 && r.outgoing!=actor)
+                {
+                    const auto& out=clock->orders[r.outgoing];const auto& in=clock->orders[actor];
+                    if(out.kind==JourneyDirective::March && out.destination==r.destination &&
+                       in.kind==JourneyDirective::March && in.destination==r.source && in.arrival==JourneyArrival::Hold &&
+                       TacticChain::Living(*seen,r.outgoing) && seen->armies[r.outgoing].tile==r.source &&
+                       seen->MapDistance(seen->armies[actor].tile,r.source)==1 &&
+                       !journey.chain.moved[actor] && !journey.chain.moved[r.outgoing]) seen->armies[r.outgoing].troops=0;
+                }
             return seen;
         }
         std::vector<int> Path(const Campaign& seen,int start,int goal)

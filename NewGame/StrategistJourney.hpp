@@ -199,7 +199,7 @@ namespace frontline
         std::u32string PledgeProgress() const;
         int StoryMoraleBonus(int officer) const;
 		void RefreshIntelligence();
-        void RecordReliefOrder(int outgoing,int incoming,int source,int destination,bool realtime);
+        void RecordReliefOrder(int outgoing,int incoming,int source,int destination,bool realtime,bool coordinated=false);
         void ValidateReliefOrders(const class JourneyRealtime&);
 		// Estimate from current player contacts, never private enemy orders.
 		std::vector<JourneyEnemyPlan> ReadEnemyPlans() const;

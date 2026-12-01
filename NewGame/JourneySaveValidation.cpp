@@ -45,7 +45,7 @@ namespace frontline
                 const auto& v=r.relief[i];
                 if(!Range(v.outgoing,0,2) || !Range(v.incoming,0,2) || v.outgoing==v.incoming ||
                     !Cell(v.source) || !Cell(v.destination) || hexgrid::Distance(v.source%Width,v.source/Width,v.destination%Width,v.destination/Width)!=1 ||
-                    !Range(v.issuedTurn,1,16) || !Range(v.departedTurn,0,16) || !Range(v.arrivedTurn,0,16) || !Range(v.checkedTurn,0,16) || !Range(v.gapCycles,0,16) || !Enum(v.outcome,6)) return false;
+                    !Range(v.issuedTurn,1,64) || !Range(v.departedTurn,0,64) || !Range(v.arrivedTurn,0,64) || !Range(v.checkedTurn,0,64) || !Range(v.gapCycles,0,64) || !Enum(v.outcome,6) || (v.coordinated && !v.realtime)) return false;
                 if((v.departedTurn && v.departedTurn<v.issuedTurn) || (v.arrivedTurn && (!v.departedTurn || v.arrivedTurn<v.departedTurn)) ||
                     (v.checkedTurn && (!v.arrivedTurn || v.checkedTurn<v.arrivedTurn)) || (!v.departedTurn && v.gapCycles)) return false;
                 using O=JourneyReliefOutcome;

@@ -1,5 +1,6 @@
 ﻿#include "JourneyRealtime.hpp"
 #include <cmath>
+#include "JourneyCoordinatedRelief.hpp"
 
 namespace frontline
 {
@@ -34,6 +35,7 @@ namespace frontline
     {
         if (journey.stage!=JourneyStage::Battle) return false;
         const auto previousReports=journey.reports.size();
+        const auto reliefLeader=PrepareCoordinatedRelief(journey,*this);
         journey.ValidateReliefOrders(*this);
         journey.RefreshIntelligence();
         // Capture enemy decisions before any friendly movement. The player UI
@@ -49,6 +51,12 @@ namespace frontline
             if (route.size()>1) next[army]=route[1];
         }
         for (const auto& plan : enemyPlans) next[plan.army]=plan.next;
+        for(int in=0;in<3;++in) if(reliefLeader[in]>=0)
+        {
+            const int out=reliefLeader[in];
+            if(!journey.chain.moved[out] && !journey.chain.moved[in] && next[out]!=from[out] && next[out]!=from[in]) next[in]=from[out];
+            else { next[out]=from[out];next[in]=from[in]; }
+        }
         const auto desired=next;
         for (int army=0;army<static_cast<int>(next.size());++army)
         {
@@ -59,7 +67,9 @@ namespace frontline
                 {
                     const bool followGate=army<3 && other<3 && journey.HasConvoy() && desired[army]==journey.goal &&
                         desired[army]==from[other] && desired[other]!=from[other] && desired[other]!=from[army];
-                    if(!followGate) { next[army]=from[army];break; }
+                    const bool followRelief=army<3 && reliefLeader[army]==other && desired[other]!=from[other] &&
+                        desired[army]==from[other] && desired[other]!=from[army];
+                    if(!followGate && !followRelief) { next[army]=from[army];break; }
                 }
         }
         // A planned departure can still lose its destination to another move.
@@ -69,6 +79,8 @@ namespace frontline
                 for(int other=0;other<3;++other)
                     if(other!=army && TacticChain::Living(world,other) && from[other]==journey.goal && next[other]==from[other])
                         next[army]=from[army];
+        for(int in=0;in<3;++in) if(reliefLeader[in]>=0 && (next[in]==from[in] || next[reliefLeader[in]]==from[reliefLeader[in]]))
+        {next[in]=from[in];next[reliefLeader[in]]=from[reliefLeader[in]];}
         auto MoveFriendly=[&](int army)
         {
             if (next[army]!=from[army])
@@ -79,8 +91,15 @@ namespace frontline
         if(journey.HasConvoy())
             for(int army=0;army<3;++army)
                 if(from[army]==journey.goal && next[army]!=from[army]) gateLeader=army;
-        if(gateLeader>=0) MoveFriendly(gateLeader);
-        for (int army=0;army<3;++army) if(army!=gateLeader) MoveFriendly(army);
+        std::array<bool,3> handled{};
+        for(int in=0;in<3;++in) if(reliefLeader[in]>=0)
+        {
+            const int out=reliefLeader[in];MoveFriendly(out);
+            if(world.armies[out].tile!=from[out]) MoveFriendly(in);
+            handled[out]=handled[in]=true;
+        }
+        if(gateLeader>=0 && !handled[gateLeader]) { MoveFriendly(gateLeader);handled[gateLeader]=true; }
+        for (int army=0;army<3;++army) if(!handled[army]) MoveFriendly(army);
         for (auto& plan : enemyPlans) plan.next=next[plan.army];
         journey.ApplyEnemyPlans(enemyPlans);
         for (int army=0;army<3 && journey.stage==JourneyStage::Battle;++army)

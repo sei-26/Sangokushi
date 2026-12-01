@@ -1,4 +1,4 @@
-﻿#include "../NewGame/JourneyArchive.hpp"
+#include "../NewGame/JourneyArchive.hpp"
 #include "../NewGame/JourneyPlanExample.hpp"
 #include <cassert>
 #include <iostream>
@@ -48,7 +48,7 @@ int main()
         assert(!j.history[2].completed && j.officerTrust==trust && j.world.cities[0].food==camp.food);
         auto neutral=std::make_unique<StrategistJourney>(j);neutral->retryRelief.reset();assert(JourneyBytes(*neutral)==expected);
         const auto before=Bytes(*s);const auto plan=PlanExample(j);assert(!plan.reason.empty() && plan.adviser==0 && !plan.warning.empty());
-        assert(plan.reason.find(U"前回の試み")!=std::u32string::npos && plan.caution.find(U"最短2周期・空白1周期")!=std::u32string::npos);
+        assert(plan.reason.find(U"前回の試み")!=std::u32string::npos && plan.caution.find(U"同じ合図で交代")!=std::u32string::npos);
         assert(plan.assignments[2].tile==Campaign::At(8,9) && plan.assignments[1].tile==j.Definition().goal);
         const int waiting=plan.assignments[0].tile;
         assert(j.world.MapDistance(waiting,plan.assignments[2].tile)==1 && waiting!=j.Definition().goal);

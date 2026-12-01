@@ -52,7 +52,7 @@ int main()
     assert(delta==expected);
     for(int a=0;a<3;++a)assert(j.officerTrust[a]-old->journey.officerTrust[a]==delta[a]);
     auto restored=std::make_unique<JourneySaveData>();const auto bytes=Save(*s);
-    assert(bytes[4]==31 && DecodeJourneySave(bytes,*restored) && restored->journey.history[XuzhouMission].review.xuzhou==j.battleReview.xuzhou);
+    assert(bytes[4]==JourneySaveVersion && DecodeJourneySave(bytes,*restored) && restored->journey.history[XuzhouMission].review.xuzhou==j.battleReview.xuzhou);
     const auto voices=XuzhouRoleVoices(j);
     assert(voices.size()==4 && voices[0].text.find(U"最後の旗")!=std::u32string::npos && voices[1].text.find(U"北の林橋")!=std::u32string::npos && voices[2].text.find(U"南の渡し")!=std::u32string::npos);
     for(int a=0;a<3;++a)
