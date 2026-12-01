@@ -40,6 +40,9 @@ int main()
         const auto delta=StrategyTrustDelta(j.battleReview,true);
         for(int a=0;a<3;++a) assert(j.officerTrust[a]-old->journey.officerTrust[a]==delta[a]);
         assert(!StrategyLegacyMemory(j,0).empty() && StrategyLegacyMemory(j,0)!=StrategyLegacyMemory(j,2));
+        const auto hero=StrategyLegacyMemory(j,3);bool heroFound=false;
+        for(const auto& line:BuildJourneyEpisode(j).lines) if(line.speaker==3 && line.text==hero) heroFound=true;
+        assert(!hero.empty() && heroFound);
         std::vector<std::uint8_t> before,after;assert(EncodeJourneySave(*s,before) && before[4]==JourneySaveVersion);
         BuildJourneyEpisode(j);StrategyLegacyMemory(j,1);assert(EncodeJourneySave(*s,after) && before==after);
         if(plan==GrandApproach::CentralAssault)
@@ -66,5 +69,9 @@ int main()
     auto unresolved=Seed(GrandApproach::RelieveLeft);auto r=unresolved->journey.battleReview;
     r.grand.leftReturned=0;assert(StrategyTrustDelta(r,true)[0]<0);
     r.strategyConsequences=false;assert((StrategyTrustDelta(r,true)==std::array<int,3>{}));
+    assert(unresolved->journey.Withdraw());bool failureHeroFound=false;
+    for(const auto& line:BuildJourneyEpisode(unresolved->journey).lines)
+        if(line.speaker==3 && line.text==StrategyLegacyMemory(unresolved->journey,3)) failureHeroFound=true;
+    assert(!StrategyLegacyMemory(unresolved->journey,3).empty() && failureHeroFound);
     std::cout<<"Strategy legacy: actual two approaches, trust consequences, next-war cooperation, save29, real v28 migration and immutable dialogue passed\n";
 }

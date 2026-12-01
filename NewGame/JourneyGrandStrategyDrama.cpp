@@ -22,13 +22,13 @@ namespace frontline
                 {1,U"どちらを選ぶにせよ、決めた役を果たすことだ。北なら帰還まで、中央なら本隊が通るまで。軍師、我らもお前と責を負う。",U"関羽が三つの駒を主人公へ渡す。"}});
             return;
         }
-        if(episode.lines.size()<3) return;
         if(journey.history[YellowTurbanMission].review.strategyConsequences && journey.stage!=JourneyStage::Complete)
         {
-            for(int a=0;a<3;++a)
-                episode.lines.push_back({a,StrategyLegacyMemory(journey,a),U"選んだ采配を三人が別々の立場から振り返る。"});
+            for(int a=0;a<4;++a)
+                episode.lines.push_back({a,StrategyLegacyMemory(journey,a),a==3 ? U"主人公も同じ戦果と代償を引き受ける。":U"選んだ采配を三人が別々の立場から振り返る。"});
             episode.question=StrategyLegacyOutcome(journey.history[YellowTurbanMission].review,journey.won);
         }
+        if(episode.lines.size()<3) return;
         if(!journey.won) return;
         const auto& grand=journey.history[YellowTurbanMission].review.grand;
         if(journey.stage!=JourneyStage::Complete && grand.approach==GrandApproach::CentralAssault && grand.forcedSteps>0)

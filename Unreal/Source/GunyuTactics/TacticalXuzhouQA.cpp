@@ -20,12 +20,19 @@ namespace
 }
 bool ATacticalField::PrepareXuzhouPreview(int View)
 {
+    if(View==11)
+    {
+        if(!PrepareXuzhouPreview(10)) return false;
+        State->bAutoBattle=true;bPauseOnBattleAlert=true;State->Realtime.paused=false;
+        RunRealtimeCycle(false);AdvancePresentation(60);DismissGrandMoment();
+        return State->DecisionPaused.Kind==gunyudecision::EKind::XuzhouNorthOpening;
+    }
     if(View==9)
     {
         if(!PrepareXuzhouPreview(8) || !UseBattleChoice(0,State->BattleChoiceVersion)) return false;
         AdvancePresentation(60);DismissGrandMoment();return State->Journey.battleReview.xuzhou.crossedBy[0]==2;
     }
-    if(View<0 || View>8 || !PrepareCampaignArcPreview(3)) return false;
+    if(View<0 || View>10 || !PrepareCampaignArcPreview(3)) return false;
     State->bNoPlayback=true;auto& J=State->Journey;
     Issue(ETacticalCommand::Continue);Issue(ETacticalCommand::LuoyangGate);
     State->PreparationChoice=J.CanPrepare(1) ? 1:0;Issue(ETacticalCommand::Deploy);
@@ -65,6 +72,17 @@ bool ATacticalField::PrepareXuzhouPreview(int View)
         J.world.armies[3].troops=600;J.world.armies[3].morale=50;
         J.chain.Reset(J.world);J.RefreshIntelligence();
     }
+    if(View==10)
+    {
+        // A paid sortie with a publicly observed northern screen following a wing.
+        // The next ordinary update, rather than this setup, creates the opening.
+        for(auto& A:J.world.armies) if(A.faction!=0) A.troops=0;
+        J.world.armies[0].tile=J.world.armies[0].target=Campaign::At(9,6);
+        J.world.armies[1].tile=J.world.armies[1].target=Campaign::At(7,8);
+        J.world.armies[6].tile=J.world.armies[6].target=Campaign::At(10,1);
+        J.world.armies[8].tile=J.world.armies[8].target=Campaign::At(9,3);J.world.armies[8].troops=1100;
+        J.chain.Reset(J.world);J.chain.disordered[6]=true;J.RefreshIntelligence();
+    }
     State->Orders.clear();State->Input=ETacticalInput::Select;State->Realtime.Reset();State->Selected=0;State->Target=3;
     if(View==6) {State->Selected=2;State->Target=4;}
     if(View==7) State->Selected=2;
@@ -75,6 +93,34 @@ bool ATacticalField::PrepareXuzhouPreview(int View)
 bool ATacticalField::XuzhouSmokeTest()
 {
     auto Check=[](bool B,const TCHAR* Why){if(!B) UE_LOG(LogTemp,Error,TEXT("GUNYU_XUZHOU: FAIL %s"),Why);return B;};
+    if(!Check(PrepareXuzhouPreview(10) && State->HUD.Crossings[0].Caption.Contains(TEXT("捕捉敵1")),TEXT("the current bridge screen is visible before its ordinary move"))) return false;
+    State->bAutoBattle=true;bPauseOnBattleAlert=true;State->Realtime.paused=false;
+    RunRealtimeCycle(false);
+    if(!Check(IsPlaying() && State->DecisionPending.Kind==gunyudecision::EKind::XuzhouNorthOpening &&
+        State->DecisionPaused.Kind==gunyudecision::EKind::None && State->HUD.Crossings[0].Caption.Contains(TEXT("捕捉敵1")),
+        TEXT("a real screen departure waits for playback before publishing its opportunity"))) return false;
+    AdvancePresentation(60);DismissGrandMoment();
+    if(!Check(RealtimePaused() && IsAutoBattle() && State->HUD.Decision.bVisible && State->HUD.Decision.Focus==Campaign::At(8,5) &&
+        State->HUD.Crossings[0].Caption.Contains(TEXT("捕捉敵なし")),TEXT("the observed opening offers the existing optional takeover at the bridge"))) return false;
+    std::vector<std::uint8_t> OpportunityBefore,OpportunityAfter;
+    if(!Check(ExportSession(OpportunityBefore),TEXT("save the opening without granting a crossing"))) return false;
+    Refresh();BuildDecisionBrief();
+    if(!Check(ExportSession(OpportunityAfter) && OpportunityBefore==OpportunityAfter && State->Journey.battleReview.xuzhou.crossedBy[0]==-1,
+        TEXT("reading the opportunity never moves an officer or grants merit"))) return false;
+    auto OpportunityBrief=State->HUD.Decision;const int OpportunityTurn=State->Journey.turn;
+    if(!Check(UseDecisionBrief(OpportunityBrief,true) && !IsAutoBattle() && RealtimePaused() && State->Journey.turn==OpportunityTurn,
+        TEXT("taking over keeps the paid turn and waits for the player's own order"))) return false;
+    if(!Check(PrepareXuzhouPreview(10),TEXT("reopen the actual enemy movement with pauses disabled"))) return false;
+    State->bAutoBattle=true;bPauseOnBattleAlert=false;State->Realtime.paused=false;
+    RunRealtimeCycle(false);AdvancePresentation(60);DismissGrandMoment();
+    if(!Check(IsAutoBattle() && !RealtimePaused() && !State->HUD.Decision.bVisible && State->Report.Contains(TEXT("封鎖隊が離れた")),
+        TEXT("disabled alert pauses report the observed opportunity without forcing a stop"))) return false;
+    if(!Check(PrepareXuzhouPreview(10),TEXT("reopen the same screen with manual command"))) return false;
+    State->Realtime.paused=false;RunRealtimeCycle(false);
+    if(!Check(IsPlaying() && !State->Report.Contains(TEXT("封鎖隊が離れた")),TEXT("manual opportunity reports also wait until the actual move is shown"))) return false;
+    AdvancePresentation(60);DismissGrandMoment();
+    if(!Check(!IsAutoBattle() && !State->HUD.Decision.bVisible && State->Report.Contains(TEXT("封鎖隊が離れた")),
+        TEXT("manual command receives the same observed report without a new decision dialog"))) return false;
     if(!Check(PrepareXuzhouPreview(8) && State->Journey.battleReview.xuzhou.crossedBy[0]==-1 &&
         !State->HUD.Crossings[0].Caption.Contains(TEXT("張飛")),TEXT("the bridge has route guidance before an actual crossing"))) return false;
     if(!Check(UseBattleChoice(0,State->BattleChoiceVersion),TEXT("a legal crossing proposal starts through the normal button"))) return false;

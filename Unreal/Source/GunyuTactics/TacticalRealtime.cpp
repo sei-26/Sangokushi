@@ -130,7 +130,7 @@ void ATacticalField::RunRealtimeCycle(bool bSingleStep)
     const auto Before=ObserveUnits();
     const auto MissionBefore=CaptureMissionProgress();
     const auto WatchBefore=JourneyBattleWatch::Capture(State->Journey,State->Realtime);
-    const bool WatchDecision=State->bAutoBattle && bPauseOnBattleAlert;
+    const bool WatchDecision=State->Journey.HasXuzhou() || (State->bAutoBattle && bPauseOnBattleAlert);
     const auto DecisionBefore=WatchDecision ? gunyudecision::Capture(State->Journey):gunyudecision::FSnapshot{};
     if (!State->Realtime.Resolve(State->Journey,State->ChainSignal.ReservedAttacks())) return;
     State->Realtime.Consume(bSingleStep);

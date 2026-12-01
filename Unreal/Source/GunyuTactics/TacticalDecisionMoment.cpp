@@ -29,6 +29,7 @@ namespace gunyudecision
             for(int A=0;A<3;++A) { R.MainForce+=J.world.armies[A].troops;if(J.world.armies[A].troops>0) R.MainTile=J.world.armies[A].tile; }
         }
         const auto& Sight=J.intelligence[0];
+        if(J.HasXuzhou()) { R.Xuzhou=ReadXuzhouOpportunity(J);return R; }
         // Modern battles have their own turning points. Do not surface the old
         // small-battle evacuation timer as a choice in the new Guangzong battle.
         if(J.HasGrandStrategy())
@@ -127,6 +128,11 @@ namespace gunyudecision
         if(!Before.bBattle || !After.bBattle) return {};
         if(Before.MainForce>=1800 && After.MainForce>0 && After.MainForce<1800)
             return {EKind::MainForceWorn,After.MainTile,TEXT("主力が消耗。戦いは続けられる。本隊の援護で目標を急ぐか、指揮を引き取り撤退を選ぶか。")};
+        const int Crossing=frontline::CompareXuzhouOpportunity(Before.Xuzhou,After.Xuzhou);
+        if(Crossing>=0)
+            return {Crossing==0 ? EKind::XuzhouNorthOpening:EKind::XuzhouSouthOpening,After.Xuzhou.bridges[Crossing].tile,
+                Crossing==0 ? TEXT("北橋の封鎖隊が離れた。先に渡すか、敵を止めるか。未確認の敵には注意。"):
+                    TEXT("南の渡しから封鎖隊が離れた。先に渡すか、敵を止めるか。未確認の敵には注意。")};
         const bool FlankMoved=Before.VisibleFlankTile>=0 && After.VisibleFlankTile>=0 && Before.VisibleFlankTile!=After.VisibleFlankTile;
         if(After.bFlankThreat && ((FlankMoved && (Before.VisibleFlankTile==frontline::GuangzongReserve || !Before.bFlankThreat)) || Before.VisibleFlankTile<0))
             return {EKind::GuangzongFlank,After.VisibleFlankTile,

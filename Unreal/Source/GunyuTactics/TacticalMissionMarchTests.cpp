@@ -81,6 +81,7 @@ bool ATacticalField::MissionMarchSmokeTest()
         for(const auto& Line:P.BattleResponse)
         {
             bool Found=false;for(const auto& Source:P.Episode.Lines) if(Source.Speaker==Line.Speaker && Source.Text==Line.Text) Found=true;
+            if(!Found) UE_LOG(LogTemp,Error,TEXT("GUNYU_MISSION_MARCH: missing outcome source mission=%d speaker=%d text=%s"),Battle,Line.Speaker,*Line.Text);
             if(!Check(Found,TEXT("the result response comes from the actual outcome scene"))) return false;
         }
         if(!ExportSession(Before)) return false;Refresh();

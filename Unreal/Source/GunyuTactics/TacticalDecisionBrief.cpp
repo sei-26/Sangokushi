@@ -16,6 +16,11 @@ void ATacticalField::BuildDecisionBrief()
     using K=gunyudecision::EKind;
     switch(Moment.Kind)
     {
+    case K::XuzhouNorthOpening:
+    case K::XuzhouSouthOpening:
+        P.Title=Moment.Kind==K::XuzhouNorthOpening ? TEXT("北橋の隙を、誰につなぐ？"):TEXT("南の渡しへ、今動く？");
+        P.KeepPlan=TEXT("任せる：現在の役目で辻と援軍を優先。この橋を使うとは限らない。");
+        P.Takeover=TEXT("指揮する：橋を渡す隊と、敵を引き受ける隊を選ぶ。");break;
     case K::MainForceWorn:
         P.Title=TEXT("兵を帰すか、勝機を追うか");
         P.KeepPlan=TEXT("続行：目標の確保を続ける。味方本隊の旗を頼ろう。");

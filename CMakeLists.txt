@@ -16,6 +16,7 @@ add_library(sangokushi_rules STATIC
     NewGame/JourneyXuzhouDrama.cpp
     NewGame/JourneyXuzhouRead.cpp
     NewGame/JourneyXuzhouRoles.cpp
+    NewGame/JourneyXuzhouOpportunity.cpp
     NewGame/JourneyLuoyangGate.cpp
     NewGame/TacticBattlefield.cpp
     NewGame/TacticChain.cpp
@@ -176,6 +177,7 @@ if(BUILD_TESTING)
     add_rules_test(journey_xuzhou tests/JourneyXuzhouTests.cpp)
     add_rules_test(journey_xuzhou_read tests/JourneyXuzhouReadTests.cpp)
     add_rules_test(journey_xuzhou_roles tests/JourneyXuzhouRoleTests.cpp)
+    add_rules_test(journey_xuzhou_opportunity tests/JourneyXuzhouOpportunityTests.cpp)
     add_rules_test(journey_council_decision tests/JourneyCouncilDecisionTests.cpp)
     add_rules_test(journey_epic_campaign tests/JourneyEpicCampaignTests.cpp)
     add_rules_test(journey_coalition_grand tests/JourneyCoalitionGrandTests.cpp)

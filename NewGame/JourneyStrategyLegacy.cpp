@@ -46,9 +46,13 @@ namespace frontline
     }
     std::u32string StrategyLegacyMemory(const StrategistJourney& j,int officer)
     {
-        if(officer<0 || officer>2) return {};
+        if(officer<0 || officer>3) return {};
         const auto& h=j.history[YellowTurbanMission];const auto& g=h.review.grand;
         if(!h.completed || !h.review.strategyConsequences || g.approach==GrandApproach::None) return {};
+        if(officer==3) return h.won ? std::u32string(U"選んだ進路は、次の戦いにも残る。")+
+            (g.leftReturned>0 ? U"勝ちも、持ちこたえた仲間の働きも引き受ける。":U"勝ちも、帰れなかった北の旗も引き受ける。")+
+            U"次は残す一隊まで、皆と決めよう。":
+            U"選んだ進路の責任は、俺も負う。皆の話を聞こう。次に進む時は、届かなかった一手を皆と直す。";
         const bool saved=g.relievedOn && g.leftReturned>0;
         if(g.approach==GrandApproach::RelieveLeft)
         {

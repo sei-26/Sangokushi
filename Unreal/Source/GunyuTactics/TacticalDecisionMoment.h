@@ -1,13 +1,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "JourneyXuzhouOpportunity.hpp"
 
 namespace frontline { class StrategistJourney; }
 
 namespace gunyudecision
 {
     enum class EKind { None, EscortBlocked, PortOpening, BeaconLost, GuangzongSplit, SunJianBlocked, DepotIntercept,
-        GrandOpening,GrandRelief,GrandRally,GrandCounter,CoalitionReturned,GuangzongFlank,MainForceWorn };
+        GrandOpening,GrandRelief,GrandRally,GrandCounter,CoalitionReturned,GuangzongFlank,MainForceWorn,XuzhouNorthOpening,XuzhouSouthOpening };
 
     struct FMoment
     {
@@ -24,6 +25,7 @@ namespace gunyudecision
         int VisibleFlankTile=-1;
         bool bFlankThreat=false;
         int MainForce=-1,MainTile=-1;
+        frontline::XuzhouOpportunity Xuzhou;
     };
 
     bool CanSeePortOpening(const frontline::StrategistJourney&);

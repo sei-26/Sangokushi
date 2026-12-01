@@ -22,8 +22,10 @@ void ATacticalField::PublishDecisionMoment()
 {
     const auto Moment=State->DecisionPending;
     State->DecisionPending={};
-    if(Moment.Kind==gunyudecision::EKind::None || !State->bAutoBattle || !bPauseOnBattleAlert ||
-        State->Journey.stage!=JourneyStage::Battle) return;
+    if(Moment.Kind==gunyudecision::EKind::None || State->Journey.stage!=JourneyStage::Battle) return;
+    if(Moment.Kind==gunyudecision::EKind::XuzhouNorthOpening || Moment.Kind==gunyudecision::EKind::XuzhouSouthOpening)
+        State->Report=Moment.Message;
+    if(!State->bAutoBattle || !bPauseOnBattleAlert) return;
     State->Realtime.paused=true;
     State->bAutoCyclePending=false;
     State->Orders.clear();

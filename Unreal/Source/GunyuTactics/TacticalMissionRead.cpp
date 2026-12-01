@@ -3,6 +3,7 @@
 #include "JourneyDefense.hpp"
 #include "JourneyLuoyangGate.hpp"
 #include "JourneyXuzhouRead.hpp"
+#include "JourneyXuzhouOpportunity.hpp"
 using namespace frontline;
 void ATacticalField::BuildMissionPresentation()
 {
@@ -52,12 +53,20 @@ void ATacticalField::BuildMissionPresentation()
         H.ColumnDetail=H.MissionAdvice;
         H.MissionDetail=H.MissionAdvice+TEXT("\n北の林橋と南の渡しで敵を分け、兵150・士気25以上の主力で辻を確保。旗が不在・交戦中なら本隊は待つ。接敵と混乱を解消し、東の入口を空ける。青い線は現在の捕捉から読む進路の見込みで、未確認の敵への安全保証ではない。曹操本陣の撃破は不要。");
         const auto& Roles=J.battleReview.xuzhou;
+        const auto Opportunity=ReadXuzhouOpportunity(J);
+        if(Opportunity.active)
+        {
+            H.MissionAdvice=JourneyText(XuzhouOpportunityAdvice(Opportunity));
+            if(Opportunity.preferred>=0) H.MissionFocusTile=Opportunity.bridges[Opportunity.preferred].tile;
+        }
+        H.MissionDetail+=TEXT("\n")+JourneyText(XuzhouBridgeCaption(Opportunity,0))+TEXT(" ／ ")+JourneyText(XuzhouBridgeCaption(Opportunity,1))+
+            TEXT("\n橋と東の出口の周囲2マスにいる捕捉中の敵を数える。捕捉敵なしは安全保証ではない。橋札は渡河後に功績の名前へ変わる。");
         for(int I=0;I<2;++I)
         {
             H.Crossings[I].Tile=Campaign::At(8,I==0 ? 5:9);
             H.Crossings[I].Caption=Roles.tracked && Roles.crossedBy[I]>=0 ?
                 FString(I==0 ? TEXT("北橋渡河 ／ "):TEXT("南渡河 ／ "))+JourneyText(EpisodeSpeakerName(Roles.crossedBy[I])):
-                FString(I==0 ? TEXT("北の林橋・伏兵"):TEXT("南の渡し・突破"));
+                JourneyText(XuzhouBridgeCaption(Opportunity,I));
         }
         if(Roles.tracked) H.MissionDetail+=TEXT("\n")+JourneyText(XuzhouRoleSummary(Roles))+TEXT("\n渡河の一番手と入城時の旗が、実際の勝利で仲間の信頼に残る。どちらか一方の橋でも任務は果たせる。");
         if(R.reason==XuzhouStop::Ready) for(int Tile:R.route) H.GrandAdvanceRoute.Add(Tile);

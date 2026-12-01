@@ -1,5 +1,9 @@
 # コードを読むための地図
 
+2026-12-01：`JourneyXuzhouOpportunity.*` が橋の周囲の現捕捉敵と前後の移動を読み、視界喪失や撃破を転進と区別する。UEの `TacticalMissionRead.cpp` が橋札と目標案内へ、`TacticalDecisionMoment.*` と `TacticalRealtime.cpp`・`TacticalAutoBattle.cpp` が再生後の伝令と任意停止へつなぐ。`JourneyXuzhouOpportunityTests.cpp` と `TacticalXuzhouQA.cpp` が実移動と操作を確認する。[仕様](XUZHOU_BRIDGE_OPPORTUNITIES.md)。
+
+広宗の主人公の戦後応答は `JourneyStrategyLegacy.cpp` の `StrategyLegacyMemory(j,3)` を短い戦後と `JourneyGrandStrategyDrama.cpp` が共有。話者0〜2は従来の三人。`JourneyStrategyLegacyTests.cpp` は勝敗それぞれの場面に同じ応答が存在することを確認する。
+
 2026-12-01：`JourneyXuzhouRoles.*` が一度だけの実渡河、決着時の旗、追加信頼と三人の応答を扱う。`RecordBattleMove` と `CompleteBattleReview` が実行時の入口。`JourneyArchiveBattle.cpp` は保存31の末尾へ記録し、旧30以前を無記録として読む。UEの橋札・戦後は同じ記録を読む。`JourneyXuzhouRoleTests.cpp` と `TacticalXuzhouQA.cpp` が実行・表示・移行を検証する。[仕様](XUZHOU_ROLE_MEMORY.md)。
 
 2026-12-01：`JourneyXuzhouRead.*` が現在の旗・混乱・捕捉中の交戦・味方の進路占有を読む。`JourneyXuzhou.cpp` の本隊移動と義兵の譲り合い、`JourneyAutoEngagement.cpp` の援護先、`JourneyMissionImpact.cpp` の任務への戦法説明、UEの `TacticalMissionRead.cpp` が共有。`JourneyXuzhouReadTests.cpp` と `TacticalXuzhouQA.cpp` が状態・実進行・表示を検証する。[仕様](XUZHOU_RELIEF_CLARITY.md)。

@@ -22,6 +22,15 @@ void ATacticalField::BuildEpisodePresentation()
         }
     };
     Copy(frontline::BuildJourneyEpisode(J),Journey.Episode);
+    const auto Response=[&](int Speaker,const FString& Memory)
+    {
+        // The full scene may prepend an earned command-flag response. Keep that
+        // same settled line, portrait and direction in the short aftermath.
+        for(const auto& Source:Journey.Episode.Lines)
+            if(Source.Speaker==Speaker && !Memory.IsEmpty() && Source.Text.Contains(Memory)) return Source;
+        FDialoguePresentation D;D.Speaker=Speaker;D.Name=JourneyText(frontline::EpisodeSpeakerName(Speaker));
+        D.Text=Memory;D.bProtagonist=Speaker==3;return D;
+    };
     if(Journey.bDebrief && J.campaignFlow)
     {
         const auto RoleVoices=frontline::XuzhouRoleVoices(J);
@@ -34,8 +43,8 @@ void ATacticalField::BuildEpisodePresentation()
             if(First<0) First=(Flag+1)%3;
             for(int Speaker:{First,Flag,3}) for(const auto& L:RoleVoices) if(L.speaker==Speaker)
             {
-                FDialoguePresentation D;D.Speaker=Speaker;D.Name=JourneyText(frontline::EpisodeSpeakerName(Speaker));
-                D.Text=JourneyText(L.text);D.Direction=JourneyText(L.direction);D.bProtagonist=Speaker==3;D.WarmMask=L.warmMask;
+                auto D=Response(Speaker,JourneyText(L.text));
+                if(D.Direction.IsEmpty()) D.Direction=JourneyText(L.direction);D.WarmMask|=L.warmMask;
                 Journey.BattleResponse.Add(MoveTemp(D));break;
             }
             return;
@@ -44,13 +53,9 @@ void ATacticalField::BuildEpisodePresentation()
         {
             for(int A:{0,2})
             {
-                FDialoguePresentation D;D.Speaker=A;D.Name=JourneyText(frontline::EpisodeSpeakerName(A));D.Text=JourneyText(frontline::StrategyLegacyMemory(J,A));Journey.BattleResponse.Add(MoveTemp(D));
+                Journey.BattleResponse.Add(Response(A,JourneyText(frontline::StrategyLegacyMemory(J,A))));
             }
-            FDialoguePresentation Hero;Hero.Speaker=3;Hero.bProtagonist=true;Hero.Name=TEXT("主人公");
-            Hero.Text=J.won ? FString(TEXT("選んだ進路は、次の戦いにも残る。"))+
-                (J.battleReview.grand.leftReturned>0 ? TEXT("勝ちも、持ちこたえた仲間の働きも引き受ける。"):TEXT("勝ちも、帰れなかった北の旗も引き受ける。"))+
-                TEXT("次は残す一隊まで、皆と決めよう。"):
-                TEXT("選んだ進路の責任は、俺も負う。皆の話を聞こう。次に進む時は、届かなかった一手を皆と直す。");
+            auto Hero=Response(3,JourneyText(frontline::StrategyLegacyMemory(J,3)));
             Journey.BattleResponse.Add(MoveTemp(Hero));
             Journey.CampaignChange=JourneyText(frontline::StrategyLegacyOutcome(J.battleReview,J.won));return;
         }
