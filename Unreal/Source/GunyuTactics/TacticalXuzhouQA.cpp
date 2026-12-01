@@ -20,7 +20,12 @@ namespace
 }
 bool ATacticalField::PrepareXuzhouPreview(int View)
 {
-    if(View<0 || View>7 || !PrepareCampaignArcPreview(3)) return false;
+    if(View==9)
+    {
+        if(!PrepareXuzhouPreview(8) || !UseBattleChoice(0,State->BattleChoiceVersion)) return false;
+        AdvancePresentation(60);DismissGrandMoment();return State->Journey.battleReview.xuzhou.crossedBy[0]==2;
+    }
+    if(View<0 || View>8 || !PrepareCampaignArcPreview(3)) return false;
     State->bNoPlayback=true;auto& J=State->Journey;
     Issue(ETacticalCommand::Continue);Issue(ETacticalCommand::LuoyangGate);
     State->PreparationChoice=J.CanPrepare(1) ? 1:0;Issue(ETacticalCommand::Deploy);
@@ -32,9 +37,9 @@ bool ATacticalField::PrepareXuzhouPreview(int View)
     if(View>0)
     {
         State->PreparationChoice=J.CanPrepare(1) ? 1:0;Issue(ETacticalCommand::Deploy);
-        if(View>=2 && !ResolveXu(J,View==2 || View>=5)) return false;
+        if(View>=2 && View<8 && !ResolveXu(J,View==2 || View>=5)) return false;
     }
-    if(View>=5)
+    if(View>=5 && View<=7)
     {
         // Explicit boundary fixtures after the real opening and pass breach.
         // They never modify the user's saves or invent a settled story result.
@@ -51,15 +56,35 @@ bool ATacticalField::PrepareXuzhouPreview(int View)
         if(View==7) J.world.armies[2].tile=J.world.armies[2].target=XuzhouArrival;
         J.chain.Reset(J.world);J.RefreshIntelligence();
     }
+    if(View==8)
+    {
+        // Fresh paid sortie: a legal crossing through an ordinary breakthrough.
+        for(auto& A:J.world.armies) if(A.faction!=0) A.troops=0;
+        J.world.armies[2].tile=J.world.armies[2].target=Campaign::At(8,5);
+        J.world.armies[3].tile=J.world.armies[3].target=Campaign::At(9,5);
+        J.world.armies[3].troops=600;J.world.armies[3].morale=50;
+        J.chain.Reset(J.world);J.RefreshIntelligence();
+    }
     State->Orders.clear();State->Input=ETacticalInput::Select;State->Realtime.Reset();State->Selected=0;State->Target=3;
     if(View==6) {State->Selected=2;State->Target=4;}
     if(View==7) State->Selected=2;
+    if(View==8) State->Selected=2;
     State->bAutoBattle=State->bAutoCyclePending=false;State->bNoPlayback=false;
     State->TerrainSnapshot.Reset();BuildTerrain();Refresh();return true;
 }
 bool ATacticalField::XuzhouSmokeTest()
 {
     auto Check=[](bool B,const TCHAR* Why){if(!B) UE_LOG(LogTemp,Error,TEXT("GUNYU_XUZHOU: FAIL %s"),Why);return B;};
+    if(!Check(PrepareXuzhouPreview(8) && State->Journey.battleReview.xuzhou.crossedBy[0]==-1 &&
+        !State->HUD.Crossings[0].Caption.Contains(TEXT("張飛")),TEXT("the bridge has route guidance before an actual crossing"))) return false;
+    if(!Check(UseBattleChoice(0,State->BattleChoiceVersion),TEXT("a legal crossing proposal starts through the normal button"))) return false;
+    if(IsPlaying() && !Check(!State->HUD.Crossings[0].Caption.Contains(TEXT("張飛")),TEXT("replay does not reveal the completed crossing early"))) return false;
+    AdvancePresentation(60);DismissGrandMoment();
+    if(!Check(State->Journey.battleReview.xuzhou.crossedBy[0]==2 && State->HUD.Crossings[0].Caption.Contains(TEXT("張飛")),
+        TEXT("an actual breakthrough crossing names its first officer on the map"))) return false;
+    std::vector<std::uint8_t> RolesSave;
+    if(!Check(ExportSession(RolesSave) && ImportSession(RolesSave) && State->Journey.battleReview.xuzhou.crossedBy[0]==2,
+        TEXT("an actual crossing round-trips through save31"))) return false;
     if(!Check(PrepareXuzhouPreview(5) && State->HUD.MissionAdvice.Contains(TEXT("旗が空いた")) &&
         State->HUD.MissionStep.Contains(TEXT("旗が不在")) && State->HUD.MissionFocusTile==XuzhouPass,
         TEXT("a previously breached pass shows its current missing flag and the correct recovery site"))) return false;
@@ -94,9 +119,19 @@ bool ATacticalField::XuzhouSmokeTest()
     if(IsAutoBattle()) StopAutoBattle();
     if(!Check(State->Journey.won && State->Journey.world.armies[5].tile==XuzhouArrival &&
         State->Journey.world.armies[10].troops>0 && State->HUD.Journey.PrimaryLabel.Contains(TEXT("終幕")),TEXT("ordinary realtime auto clears the relief mission without chasing Cao Cao's HQ and leads to its actual ending"))) return false;
-    if(!Check(ExportSession(Before) && ImportSession(Before) && State->HUD.Journey.Episode.Title.Contains(TEXT("第三章")),TEXT("actual aftermath round-trips through save30"))) return false;
+    const auto& Roles=State->Journey.battleReview.xuzhou;
+    const auto& Voices=State->HUD.Journey.BattleResponse;
+    int CrossingVoice=-1,CrossingOn=65;
+    for(int I=0;I<2;++I) if(Roles.crossedBy[I]>=0 && Roles.crossedBy[I]!=Roles.flagBy && Roles.crossedOn[I]<CrossingOn)
+    {CrossingVoice=Roles.crossedBy[I];CrossingOn=Roles.crossedOn[I];}
+    if(!Check(Roles.tracked && Roles.flagBy>=0 && Roles.flagBy<3 && Voices.Num()==3 &&
+        Voices[0].Speaker!=Voices[1].Speaker && Voices[1].Speaker==Roles.flagBy && Voices[2].bProtagonist &&
+        (CrossingVoice<0 || Voices[0].Speaker==CrossingVoice) &&
+        State->HUD.Journey.CampaignChange.Contains(JourneyText(XuzhouRoleSummary(Roles))),
+        TEXT("the actual arrival flag holder speaks once and the role summary reaches the aftermath"))) return false;
+    if(!Check(ExportSession(Before) && ImportSession(Before) && State->HUD.Journey.Episode.Title.Contains(TEXT("第三章")),TEXT("actual aftermath round-trips through save31"))) return false;
     Issue(ETacticalCommand::Continue);
     if(!Check(State->Journey.stage==JourneyStage::Complete && !CanIssue(ETacticalCommand::Continue) &&
         State->HUD.Journey.Heading.Contains(TEXT("第三章")),TEXT("chapter ends honestly at the implemented story boundary"))) return false;
-    UE_LOG(LogTemp,Display,TEXT("GUNYU_XUZHOU: PASS (actual campaign, council, native deployment, authored map, realtime auto, relief arrival, save30 and chapter ending)"));return true;
+    UE_LOG(LogTemp,Display,TEXT("GUNYU_XUZHOU: PASS (actual campaign, council, native deployment, crossing replay, role voices, realtime auto, relief arrival, save31 and chapter ending)"));return true;
 }

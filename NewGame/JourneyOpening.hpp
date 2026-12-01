@@ -2,6 +2,7 @@
 #include "CampaignTypes.hpp"
 #include "JourneyRelief.hpp"
 #include "JourneyGrandBattle.hpp"
+#include "JourneyXuzhouRoles.hpp"
 #include <vector>
 
 namespace frontline
@@ -37,6 +38,7 @@ namespace frontline
     };
     struct JourneyBattleReview
     {
+        JourneyXuzhouRoles xuzhou;
         bool strategyConsequences=false;
         struct BattleMomentum {bool tracked=false;int broken=0,source=-1,actor=-1,turn=0,affected=0;} momentum;
         enum class CouncilAim { None, Rescue, Regroup, Pursuit };

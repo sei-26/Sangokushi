@@ -10,6 +10,17 @@ namespace frontline
         if(j.stage==JourneyStage::Preparation) return JourneyCouncilConversation(j,who);
         if(j.stage!=JourneyStage::Debrief && j.stage!=JourneyStage::Complete) return {};
         const auto& s=j.history[j.mission].story;Lines lines;
+        const auto roles=XuzhouRoleVoices(j);
+        if(!roles.empty())
+        {
+            const char32_t* reply=who==0 ? U"君も覚えていたんだね。次の地図も、私の隣で広げてほしい。":
+                who==1 ? U"任せる時は、名を呼べ。進む役も、残る役も、引き受けよう。":
+                U"次も呼べよ！ ……呼ぶのは早めに頼むぜ？ 待ってる間、足が勝手に動くんだよ。";
+            if(s.costly) reply=who==0 ? U"届けた旗と、帰らなかった兵。その両方を、一緒に覚えておこう。":
+                who==1 ? U"役目を果たしたことと、失った兵は別だ。次の軍議で、どちらからも目をそらすな。":
+                U"俺たちの役目は残った。帰らなかった連中の名前も、置いていくなよ、軍師。";
+            return {{who,roles[who].text},{3,roles.back().text},{who,reply}};
+        }
         if(j.withdrawn)
         {
             if(who==0) lines={{0,U"引くと決めたんだね。まず、座ろう。君の手、まだ震えている。"},

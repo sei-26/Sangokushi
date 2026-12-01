@@ -26,7 +26,8 @@ namespace frontline
                 if(i==2 && r.grand.coalition.returnedOn) p.memory=U"曹操の本隊が帰還した";
                 if(i==2 && h.won && r.grand.coalition.rescuedOn && r.grand.coalition.reliefReturned>0) p.memory+=U" ／ 救援した兵が同行";
                 if(i==3 && r.grand.yangren.repelledOn) p.memory=U"合流後の騎兵の反撃を退けた";
-                if(i==5 && h.won) p.memory=h.story.costly ? U"援軍は届いた。犠牲も記録した":U"敵本陣を追わず、城へ旗を届けた";
+                if(i==5 && r.xuzhou.tracked) p.memory=XuzhouRoleSummary(r.xuzhou);
+                else if(i==5 && h.won) p.memory=h.story.costly ? U"援軍は届いた。犠牲も記録した":U"城へ旗を届けた";
                 if(i==4 && r.campaign.aim!=JourneyBattleReview::CouncilAim::None)
                 {const char32_t* choices[]={U"",U"劉備の護衛案を採用",U"関羽の門前確保案を採用",U"張飛の荷駄追撃案を採用"};p.memory=choices[int(r.campaign.aim)];}
                 if(r.momentum.broken) p.memory+=p.memory.empty() ? U"敵の指揮の旗を崩した":U" ／ 敵の指揮の旗を崩した";

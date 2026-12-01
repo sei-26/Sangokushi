@@ -105,9 +105,11 @@ namespace frontline
             else delta[2]-=3;
         }
         const auto strategy=StrategyTrustDelta(battleReview,success);
+        const auto roles=XuzhouRoleTrust(battleReview.xuzhou,success);
         for(int i=0;i<3;++i)
         {
             delta[i]+=strategy[i];
+            delta[i]+=roles[i];
             if(success && assignments[i].completed && TacticChain::Living(world,i)) delta[i]+=2;
             const int old=officerTrust[i];officerTrust[i]=std::clamp(old+delta[i],-20,100);
             story.trustDelta[i]=officerTrust[i]-old;

@@ -36,7 +36,7 @@ int main()
     const auto r=ReadXuzhouRelief(j);assert(r.reason==XuzhouStop::Ready && r.route.back()==XuzhouArrival && MainStep(j)==XuzhouArrival);
     std::vector<std::uint8_t> before,after;
     assert(EncodeJourneySave(*s,before));ReadXuzhouRelief(j);XuzhouReliefAdvice(j);j.PlanGrandAllies();
-    assert(EncodeJourneySave(*s,after) && before==after && before[4]==30);
+    assert(EncodeJourneySave(*s,after) && before==after && before[4]==JourneySaveVersion);
     auto loaded=std::make_unique<JourneySaveData>();assert(DecodeJourneySave(before,*loaded) && ReadXuzhouRelief(loaded->journey).route==r.route);
 
     // Losing the flag stops the real column, and restoring it resumes through

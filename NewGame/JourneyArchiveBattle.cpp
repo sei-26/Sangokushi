@@ -57,7 +57,9 @@ namespace frontline
       auto& momentum=v.momentum;
       if(version>=28) (*this)(momentum.tracked,momentum.broken,momentum.source,momentum.actor,momentum.turn,momentum.affected);
       else if(reading) momentum={};
-      if(version>=29) IO(v.strategyConsequences);else if(reading) v.strategyConsequences=false; }
+      if(version>=29) IO(v.strategyConsequences);else if(reading) v.strategyConsequences=false;
+      if(version>=31) (*this)(v.xuzhou.tracked,v.xuzhou.crossedBy,v.xuzhou.crossedOn,v.xuzhou.flagBy);
+      else if(reading) v.xuzhou={}; }
     void JourneyArchive::IO(JourneyAssignment& v)
     { (*this)(v.duty,v.tile,v.completed); }
     void JourneyArchive::IO(JourneyResult& v)

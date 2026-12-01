@@ -32,6 +32,7 @@ namespace frontline
         else r.resolution=world.armies[0].troops+world.armies[1].troops+world.armies[2].troops<1800 ? JourneyResolution::ForceLost :
             HasConvoy() && (world.armies[ConvoyArmy].troops<=0 || (!IsRescue() && recoveredCargo<Definition().requiredProgress)) ? JourneyResolution::ConvoyLost :
             HasSunJian() && !TacticChain::Living(world,AlliedArmy) ? JourneyResolution::ForceLost:JourneyResolution::Deadline;
+        SettleXuzhouRoles(*this,success);
     }
     std::u32string StrategistJourney::BattleReviewLesson() const
     {

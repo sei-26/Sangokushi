@@ -24,6 +24,7 @@ namespace frontline
 
     void StrategistJourney::PrepareXuzhou()
     {
+        battleReview.xuzhou.tracked=true;
         auto& g=battleReview.grand;g.active=true;
         world.generals[3].name=U"曹仁・包囲の前陣";
         world.generals[4].name=U"夏侯惇・遮断隊";

@@ -24,6 +24,22 @@ void ATacticalField::BuildEpisodePresentation()
     Copy(frontline::BuildJourneyEpisode(J),Journey.Episode);
     if(Journey.bDebrief && J.campaignFlow)
     {
+        const auto RoleVoices=frontline::XuzhouRoleVoices(J);
+        if(!RoleVoices.empty())
+        {
+            const auto& R=J.battleReview.xuzhou;const int Flag=R.flagBy;
+            int First=-1,FirstOn=65;
+            for(int I=0;I<2;++I) if(R.crossedBy[I]>=0 && R.crossedBy[I]!=Flag && R.crossedOn[I]<FirstOn)
+            {First=R.crossedBy[I];FirstOn=R.crossedOn[I];}
+            if(First<0) First=(Flag+1)%3;
+            for(int Speaker:{First,Flag,3}) for(const auto& L:RoleVoices) if(L.speaker==Speaker)
+            {
+                FDialoguePresentation D;D.Speaker=Speaker;D.Name=JourneyText(frontline::EpisodeSpeakerName(Speaker));
+                D.Text=JourneyText(L.text);D.Direction=JourneyText(L.direction);D.bProtagonist=Speaker==3;D.WarmMask=L.warmMask;
+                Journey.BattleResponse.Add(MoveTemp(D));break;
+            }
+            return;
+        }
         if(J.mission==frontline::YellowTurbanMission && J.battleReview.strategyConsequences && J.battleReview.grand.approach!=frontline::GrandApproach::None)
         {
             for(int A:{0,2})

@@ -45,6 +45,7 @@ void ATacticalField::BuildStoryPresentation()
             if(Story.reply!=JourneyPledge::None) P.PledgeText=TEXT("次の戦いで交わした約束：")+JourneyText(PledgeName(Story.reply));
         }
         const auto& R=J.history[J.mission].review;
+        if(J.HasXuzhou() && R.xuzhou.tracked) P.CampaignChange+=TEXT("\n")+JourneyText(XuzhouRoleSummary(R.xuzhou));
         if(R.grand.coalition.active)
         {
             const auto& C=R.grand.coalition;

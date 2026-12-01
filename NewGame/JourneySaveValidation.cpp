@@ -82,6 +82,11 @@ namespace frontline
         bool Review(const JourneyBattleReview& r)
         {
             if(!ReliefReview(r)) return false;
+            const auto& x=r.xuzhou;
+            if(!Range(x.flagBy,-1,2) || (!x.tracked && (x.crossedBy!=std::array<int,2>{-1,-1} || x.crossedOn!=std::array<int,2>{} || x.flagBy!=-1))) return false;
+            for(int side=0;side<2;++side)
+                if(!Range(x.crossedBy[side],-1,2) || !Range(x.crossedOn[side],0,64) || (x.crossedBy[side]<0)!=(x.crossedOn[side]==0)) return false;
+            if(x.tracked && (!r.grand.active || (r.resolution==JourneyResolution::Captured ? x.flagBy<0:x.flagBy!=-1))) return false;
             const auto& m=r.momentum;
             if((m.broken & ~((1<<3)|(1<<8)|(1<<9))) || !Range(m.source,-1,10) || !Range(m.actor,-1,2) ||
                 !Range(m.turn,0,64) || !Range(m.affected,0,2047) ||
@@ -178,6 +183,10 @@ namespace frontline
         bool Journey(const StrategistJourney& j)
         {
             const auto& w=j.world;const auto n=w.armies.size();
+            if(j.battleReview.xuzhou.tracked && (!j.HasXuzhou() || j.stage==JourneyStage::Preparation ||
+                j.battleReview.xuzhou.crossedOn[0]>j.turn || j.battleReview.xuzhou.crossedOn[1]>j.turn)) return false;
+            if(j.HasXuzhou() && (j.stage==JourneyStage::Debrief || j.stage==JourneyStage::Complete) &&
+                !(j.battleReview.xuzhou==j.history[XuzhouMission].review.xuzhou)) return false;
             if(j.battleReview.strategyConsequences && j.mission!=YellowTurbanMission) return false;
             if(j.battleReview.momentum.tracked && (!j.HasGrandBattle() || j.battleReview.momentum.turn>j.turn)) return false;
             const auto& decision=j.battleReview.campaign;
@@ -275,6 +284,9 @@ namespace frontline
             for(int m=0;m<int(j.history.size());++m)
             {
                 const auto& h=j.history[m];
+                if(h.review.xuzhou.tracked && (m!=XuzhouMission || !h.completed || !h.campaignFlow ||
+                    (h.won ? h.review.xuzhou.flagBy<0:h.review.xuzhou.flagBy!=-1) ||
+                    h.review.xuzhou.crossedOn[0]>h.review.endedAt || h.review.xuzhou.crossedOn[1]>h.review.endedAt)) return false;
                 if(h.review.grand.yangren.active && (m!=YangrenMission || !h.completed || !h.campaignFlow)) return false;
                 if(h.review.grand.coalition.active && (m!=CoalitionMission || !h.completed || !h.campaignFlow)) return false;
                 if(h.review.resolution==JourneyResolution::JoinedMainForce &&

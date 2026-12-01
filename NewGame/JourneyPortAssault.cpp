@@ -6,6 +6,7 @@ namespace frontline
     void StrategistJourney::RecordBattleMove(int army,int from,int to)
     {
         RecordReliefMove(army,from,to);
+        RecordXuzhouCrossing(*this,army,from,to);
         if(!IsPortAssault() || army<0 || army>=3 || !OnMap(from) || !OnMap(to) ||
             world.tiles[from].terrain!=Terrain::Bridge || to%Width<=from%Width) return;
         const int bridge=from/Width<goal/Width ? 0:1;
