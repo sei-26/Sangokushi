@@ -134,6 +134,15 @@ bool ATacticalField::MissionMarchSmokeTest()
         if(!Check(IsAutoBattle() && !RealtimePaused() && !Presentation().bDecisionPaused,TEXT("resume keeps delegation; intervention remains optional"))) return false;
     }
     Restore();
-    UE_LOG(LogTemp,Display,TEXT("GUNYU_MISSION_MARCH: PASS (actual public march, no free actions, save/reload, real cycle, stale input, reservations, ambush and flag protection, fog, three battle outcomes, failure response and modern decision pauses)"));
+    auto Defense=std::make_unique<JourneySaveData>();Defense->journey.Reset();Defense->journey.Meet();Defense->journey.mission=2;
+    Defense->beforeBattle=Defense->journey;
+    if(!Check(Defense->journey.Prepare(1,0),TEXT("legacy two-flag defense deploys normally"))) return false;
+    Defense->journey.assignments[2]={};Defense->selected=2;Defense->realtimeMode=true;
+    Defense->journey.world.armies[2].tile=Defense->journey.world.armies[2].target=Defense->journey.Definition().secondGoal;
+    Defense->journey.RefreshIntelligence();
+    if(!Check(EncodeJourneySave(*Defense,Before) && ImportSession(Before) && !Presentation().MissionMarch.bCanIssue &&
+        Presentation().Officers[2].CurrentRole.Contains(TEXT("南旗")),TEXT("the actual southern defense flag is protected even without a council assignment"))) return false;
+    Restore();
+    UE_LOG(LogTemp,Display,TEXT("GUNYU_MISSION_MARCH: PASS (actual public march, no free actions, save/reload, real cycle, stale input, reservations, ambush and both flag protection, fog, three battle outcomes, failure response and modern decision pauses)"));
     return true;
 }

@@ -1,5 +1,6 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "JourneyCommitment.hpp"
 using namespace frontline;
 
 // A view of an already published turning point. Reading never picks orders,
@@ -67,12 +68,18 @@ void ATacticalField::BuildDecisionBrief()
     default:break;
     }
     int Best=100000;FString Unspent;
-    for(int A=0;A<3;++A) if(TacticChain::Living(J.world,A))
+    for(int A=0;A<3;++A)
     {
+        const auto Read=ReadJourneyCommitment(J,A,P.Focus);
+        FTacticalPresentation::FDecisionBrief::FCandidate Candidate;
+        Candidate.Name=JourneyText(J.world.generals[J.world.armies[A].general].name);
+        Candidate.Role=JourneyText(Read.role);Candidate.Detail=JourneyText(Read.detail);Candidate.bLiving=Read.living;
+        for(int Value:Read.snapshot) Candidate.Snapshot.Add(Value);
+        P.Candidates.Add(MoveTemp(Candidate));
+        if(!Read.living) continue;
         const auto& U=J.world.armies[A];const FString Name=JourneyText(J.world.generals[U.general].name);
         if(!J.chain.spent[A]) { if(!Unspent.IsEmpty()) Unspent+=TEXT("・");Unspent+=Name; }
-        const int Score=(J.chain.spent[A] ? 100:0)+(J.chain.moved[A] ? 40:0)+(J.chain.disordered[A] ? 30:0)+
-            (J.chain.concealed[A] || J.guarding[A] || U.tile==J.goal ? 20:0)+
+        const int Score=Read.priority+(J.chain.spent[A] ? 100:0)+(J.chain.moved[A] ? 40:0)+(J.chain.disordered[A] ? 30:0)+
             (StrategistJourney::OnMap(P.Focus) ? FMath::Min(20,J.world.MapDistance(U.tile,P.Focus)):0);
         if(Score<Best) { Best=Score;P.Officer=A; }
     }
@@ -80,17 +87,22 @@ void ATacticalField::BuildDecisionBrief()
         TEXT("戦法未使用：")+Unspent+TEXT("。射程と士気は別に確認。");
 }
 
-bool ATacticalField::UseDecisionBrief(const FTacticalPresentation::FDecisionBrief& Expected,bool bTakeover)
+bool ATacticalField::UseDecisionBrief(const FTacticalPresentation::FDecisionBrief& Expected,bool bTakeover,int Officer)
 {
     const auto Pressed=Expected;Refresh();const auto Now=State->HUD.Decision;
     if(!Pressed.bVisible || !Now.bVisible || Pressed.Kind!=Now.Kind || Pressed.Turn!=Now.Turn ||
-       Pressed.Revision!=Now.Revision || Pressed.Focus!=Now.Focus || Pressed.Officer!=Now.Officer) return false;
+       Pressed.Revision!=Now.Revision || Pressed.Focus!=Now.Focus || (Officer<0 && Pressed.Officer!=Now.Officer)) return false;
     if(!bTakeover) { Issue(ETacticalCommand::RealtimePause);return true; }
+    const int Actor=Officer<0 ? Now.Officer:Officer;
+    if(!Pressed.Candidates.IsValidIndex(Actor) || !Now.Candidates.IsValidIndex(Actor) || !Now.Candidates[Actor].bLiving ||
+        Pressed.Candidates[Actor].Snapshot!=Now.Candidates[Actor].Snapshot ||
+        Pressed.Candidates[Actor].Name!=Now.Candidates[Actor].Name || Pressed.Candidates[Actor].Role!=Now.Candidates[Actor].Role ||
+        Pressed.Candidates[Actor].Detail!=Now.Candidates[Actor].Detail) return false;
     StopAutoBattle();State->Input=ETacticalInput::Select;
-    if(Now.Officer>=0)
+    if(Actor>=0)
     {
-        SelectOfficer(Now.Officer);
-        State->Report=JourneyText(State->Journey.world.generals[State->Journey.world.armies[Now.Officer].general].name)+
+        SelectOfficer(Actor);
+        State->Report=JourneyText(State->Journey.world.generals[State->Journey.world.armies[Actor].general].name)+
             TEXT("、次の一手を頼む！ 移動先や戦法は自分で選べる。兵力と使った行動はそのまま。");
     }
     Refresh();return true;

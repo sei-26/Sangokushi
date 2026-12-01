@@ -20,6 +20,17 @@ namespace
 }
 bool ATacticalField::PrepareXuzhouPreview(int View)
 {
+    if(View==12 || View==13)
+    {
+        if(!PrepareXuzhouPreview(11)) return false;
+        auto& J=State->Journey;
+        J.world.armies[0].tile=J.world.armies[0].target=J.goal;
+        J.world.armies[1].tile=J.world.armies[1].target=Campaign::At(6,5);J.chain.concealed[1]=true;
+        J.world.armies[2].tile=J.world.armies[2].target=Campaign::At(5,9);
+        J.RefreshIntelligence();Refresh();
+        if(View==13) return UseDecisionBrief(State->HUD.Decision,true,0);
+        return State->HUD.Decision.Candidates.Num()==3 && State->HUD.Decision.Officer==2;
+    }
     if(View==11)
     {
         if(!PrepareXuzhouPreview(10)) return false;

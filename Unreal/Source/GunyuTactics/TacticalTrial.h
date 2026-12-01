@@ -216,7 +216,7 @@ public:
     bool MissionMarchSmokeTest();
     bool PrepareDecisionPausePreview(bool bAlerts);
     void BuildDecisionBrief();
-    bool UseDecisionBrief(const FTacticalPresentation::FDecisionBrief& Expected,bool bTakeover);
+    bool UseDecisionBrief(const FTacticalPresentation::FDecisionBrief& Expected,bool bTakeover,int Officer=-1);
     bool DecisionBriefSmokeTest();
     bool PrepareDecisionBriefPreview(int Kind);
     bool PrepareCampaignArcPreview(int Phase);

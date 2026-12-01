@@ -54,6 +54,21 @@ bool ATacticalField::DecisionBriefSmokeTest()
         TEXT("auto decisions retain five-times speed control without advancing the battle"))) return false;
     if(!Check(UseDecisionBrief(Brief,false) && IsAutoBattle() && !RealtimePaused() && !Presentation().Decision.bVisible &&
         State->Journey.turn==ResumeTurn,TEXT("continuation resumes the existing auto clock without a free update"))) return false;
+    if(!Check(PrepareXuzhouPreview(12),TEXT("an actual observed bridge opening can compare a flag, an ambush and an uncommitted officer"))) return false;
+    Brief=Presentation().Decision;
+    if(!Check(Brief.Candidates.Num()==3 && Brief.Officer==2 && Brief.Candidates[0].Role.Contains(TEXT("旗")) &&
+        Brief.Candidates[1].Role.Contains(TEXT("伏兵")) && Presentation().Officers[0].CurrentRole==Brief.Candidates[0].Role,
+        TEXT("the default preserves the flag and ambush while all three roles remain selectable"))) return false;
+    if(!ExportSession(Before)) return false;Refresh();
+    if(!Check(ExportSession(After) && Before==After,TEXT("comparing all three commitments cannot award merit or advance the clock"))) return false;
+    --State->Journey.world.armies[2].morale;
+    if(!Check(!UseDecisionBrief(Brief,true,2) && IsAutoBattle(),TEXT("an explicit candidate rejects changed state even when its role text is unchanged"))) return false;
+    ++State->Journey.world.armies[2].morale;Refresh();Brief=Presentation().Decision;
+    const int FlagTile=State->Journey.world.armies[0].tile,FlagTurn=State->Journey.turn;
+    const auto FlagSpent=State->Journey.chain.spent;
+    if(!Check(UseDecisionBrief(Brief,true,0) && State->Selected==0 && RealtimePaused() && !IsAutoBattle() &&
+        State->Journey.world.armies[0].tile==FlagTile && State->Journey.turn==FlagTurn && State->Journey.chain.spent==FlagSpent &&
+        !Presentation().MissionMarch.bCanIssue,TEXT("explicit control of the flag holder keeps its position and actions until the player chooses an order"))) return false;
     if(!Check(PrepareDecisionBriefPreview(2),TEXT("earned Guangzong support and actual coalition victory reach the aftermath"))) return false;
     const auto& C=State->Journey.battleReview.grand.coalition;const auto& Voices=Presentation().Journey.BattleResponse;
     if(!Check(C.rescuedBy>=0 && C.reliefReturned>0 && Voices.Num()==3 && Voices[1].Speaker==C.rescuedBy && Voices[2].bProtagonist,

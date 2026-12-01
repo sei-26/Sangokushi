@@ -2,6 +2,7 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "JourneyBattlefield.hpp"
+#include "JourneyCommitment.hpp"
 #include "JourneyCampaignOverview.hpp"
 #include <algorithm>
 #include <memory>
@@ -150,6 +151,12 @@ void ATacticalField::BuildPresentation()
             Officer.Duty=Officer.Duty.IsEmpty() ? Officer.DutyBadge:Officer.DutyBadge+TEXT("\n")+Officer.Duty;
             Officer.Duty=TEXT("軍議の担当　")+Officer.Duty;
             if(bRealtimeCommand) Officer.Duty+=TEXT("\n現在　")+Officer.Command;
+        }
+        if(HUD.bBattle)
+        {
+            const auto Commitment=ReadJourneyCommitment(J,Id);
+            Officer.CurrentRole=JourneyText(Commitment.role);
+            Officer.Duty+=TEXT("\n今の役目　")+JourneyText(Commitment.detail);
         }
         HUD.Officers.Add(MoveTemp(Officer));
     }

@@ -1,6 +1,7 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "JourneyXuzhouRead.hpp"
+#include "JourneyCommitment.hpp"
 using namespace frontline;
 
 void ATacticalField::BuildMissionMarch()
@@ -15,7 +16,7 @@ void ATacticalField::BuildMissionMarch()
     if(State->Input!=ETacticalInput::Select || State->bRealtimeStepping || State->bRealtimeChainRequested ||
        !State->Orders.empty() || State->ChainSignal.Armed())
     { P.Label=TEXT("予約・指定を終えてから行軍");return; }
-    const auto& Unit=J.world.armies[Actor];const auto& Duty=J.assignments[Actor];
+    const auto& Unit=J.world.armies[Actor];
     if(J.HasXuzhou())
     {
         const auto Relief=ReadXuzhouRelief(J);
@@ -25,9 +26,9 @@ void ATacticalField::BuildMissionMarch()
             P.Detail=TEXT("この隊が援軍の進路を塞いでいる。地図で脇の空きマスへ行軍を指示し、Spaceで再開しよう。旗の地点と郯城入口を空けておく。");return;
         }
     }
-    const bool Flag=Unit.tile==J.goal && (J.Definition().kind==JourneyObjective::HoldPositions ||
-        (J.HasGrandBattle() && J.battleReview.grand.openedOn));
-    if(Flag || (Duty.duty==JourneyDuty::Hold && Duty.tile==Unit.tile))
+    const auto Commitment=ReadJourneyCommitment(J,Actor,Focus);
+    const bool Flag=Commitment.protectPosition && !J.chain.concealed[Actor];
+    if(Flag)
     { P.Label=TEXT("この隊は旗・守備を支える");P.Detail=TEXT("今いる持ち場を優先。別の隊を選んで進める。ここを離れる場合は、自分で移動先を指定しよう。");return; }
     if(J.chain.concealed[Actor])
     { P.Label=TEXT("潜伏中：動くなら場所を指定");P.Detail=TEXT("移動すると潜伏が解ける。伏兵を残すか、自分で移動先を決めよう。");return; }
@@ -53,6 +54,7 @@ void ATacticalField::BuildMissionMarch()
     { P.Label=TEXT("行軍中：進路は V で確認");P.Detail=TEXT("現在の経由地と到着後の指示を保持。別の場所へ向かうなら地図で行軍先を指定し直そう。");return; }
     const FString Name=JourneyText(J.world.generals[Unit.general].name);
     P.Label=Name+TEXT("を目標へ進める");P.bCanIssue=true;
+    P.Detail+=TEXT("\n")+JourneyText(Commitment.detail);
     P.Detail+=FString::Printf(TEXT("\n行き先 (%d,%d) ／ 捕捉情報で%d歩。敵味方が動くため到着の保証はない。前の固守・伏兵準備は置き換える。"),
         P.Destination%Width,P.Destination/Width,P.Route.Num()-1);
     if(J.chain.moved[Actor]) P.Detail+=TEXT("\n移動は使用済み。行動の回復を待ってから進む。");
@@ -64,7 +66,7 @@ bool ATacticalField::IssueMissionMarch(const FTacticalPresentation::FMissionMarc
     const auto Pressed=Expected; // The caller may pass a reference into the HUD refreshed below.
     Refresh(); // Mission, actor and route must still match the proposal that was pressed.
     const auto Now=State->HUD.MissionMarch;
-    if(!Now.bCanIssue || Now.Army!=Pressed.Army || Now.Focus!=Pressed.Focus || Now.Destination!=Pressed.Destination || Now.Route!=Pressed.Route)
+    if(!Now.bCanIssue || Now.Army!=Pressed.Army || Now.Focus!=Pressed.Focus || Now.Destination!=Pressed.Destination || Now.Route!=Pressed.Route || Now.Detail!=Pressed.Detail)
     { State->Report=TEXT("役目や進路が変わった。今の目標を確認して、もう一度指示しよう。");Refresh();return false; }
     if(!State->Realtime.Queue(State->Journey,Now.Army,JourneyDirective::March,Now.Destination)) return false;
     State->bConfirmEndTurn=State->bConfirmWithdrawal=false;

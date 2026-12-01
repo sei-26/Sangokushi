@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-01：`JourneyCommitment.*` が現在の持ち場・離れる注意・残量を読む。UEの `TacticalPresentation.cpp`・`TacticalRosterInterface.cpp` が武将カードへ、`TacticalDecisionBrief.*` が三人の任意選択へ、`TacticalMissionMarch.cpp` が両方の旗と潜伏の保護へ共有する。候補のスナップショットは表示用で保存形式を増やさない。共通 `JourneyCommitmentTests.cpp` とNativeの判断・行軍検証が確認する。[仕様](OFFICER_COMMITMENT_AND_TAKEOVER.md)。
+
 2026-12-01：`JourneyXuzhouOpportunity.*` が橋の周囲の現捕捉敵と前後の移動を読み、視界喪失や撃破を転進と区別する。UEの `TacticalMissionRead.cpp` が橋札と目標案内へ、`TacticalDecisionMoment.*` と `TacticalRealtime.cpp`・`TacticalAutoBattle.cpp` が再生後の伝令と任意停止へつなぐ。`JourneyXuzhouOpportunityTests.cpp` と `TacticalXuzhouQA.cpp` が実移動と操作を確認する。[仕様](XUZHOU_BRIDGE_OPPORTUNITIES.md)。
 
 広宗の主人公の戦後応答は `JourneyStrategyLegacy.cpp` の `StrategyLegacyMemory(j,3)` を短い戦後と `JourneyGrandStrategyDrama.cpp` が共有。話者0〜2は従来の三人。`JourneyStrategyLegacyTests.cpp` は勝敗それぞれの場面に同じ応答が存在することを確認する。

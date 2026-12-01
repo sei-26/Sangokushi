@@ -17,7 +17,7 @@ enum class ETacticalInput : uint8 { Select, Move, Lure, Position };
 
 struct FOfficerPresentation
 {
-    FString Name, Status, Tactic, Command, Duty, DutyBadge;
+    FString Name, Status, Tactic, Command, Duty, DutyBadge,CurrentRole;
     bool bLiving = false, bSelected = false;
     int Tile = -1, DutyTile = -1;
 };
@@ -280,6 +280,8 @@ struct FTacticalPresentation
     int BattlePhase=0;
     struct FDecisionBrief
     {
+        struct FCandidate { FString Name,Role,Detail;TArray<int> Snapshot;bool bLiving=false; };
+        TArray<FCandidate> Candidates;
         bool bVisible=false;
         int Kind=0,Turn=-1,Revision=-1,Focus=-1,Officer=-1;
         FString Title,Context,KeepPlan,Takeover,Ready;
