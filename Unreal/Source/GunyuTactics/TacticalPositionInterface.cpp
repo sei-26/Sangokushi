@@ -84,7 +84,7 @@ void ATacticalController::BuildTacticPositionInterface(TSharedRef<SCanvas> Canva
       [SNew(SBox).Visibility_Lambda([this] { const auto& R=Field->Presentation().Position.Relief;return R.Approach.bVisible && Field->bRealtimeCommand ? EVisibility::Visible:EVisibility::Collapsed; })
        [SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight()[Label([this] { return Field->Presentation().Position.Relief.Approach.Warning; },11,FLinearColor(1.f,.73f,.35f))]
-        + SVerticalBox::Slot().AutoHeight()[Button([this] { return Field->Presentation().Position.Relief.Approach.ConfirmLabel; },[this] { Field->QueueReliefApproach();IgnoreMapInputThroughFrame=Frames+1; },[this] { return Field->CanQueueReliefApproach(); },true)]]];
+        + SVerticalBox::Slot().AutoHeight()[Button([this] { return Field->Presentation().Position.Relief.Approach.ConfirmLabel; },[this] { Field->QueueGuardedReliefApproach();IgnoreMapInputThroughFrame=Frames+1; },[this] { return Field->CanQueueGuardedReliefApproach(); },true)]]];
     Texts->AddSlot().AutoHeight().Padding(0,6,0,0)
       [SNew(SBox).Visibility_Lambda([this] { const auto& R=Field->Presentation().Position.Relief;return R.bVisible && !(R.Approach.bVisible && Field->bRealtimeCommand) ? EVisibility::Visible:EVisibility::Collapsed; })
        [Button([this] { return Field->Presentation().Position.Relief.ConfirmLabel; },[this] { Field->CommitRelief();IgnoreMapInputThroughFrame=Frames+1; },[this] { return !Field->IsPlaying() && Field->Presentation().Position.Relief.bCanIssue; },true)]];

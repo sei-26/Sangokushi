@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "JourneyCoordinatedRelief.hpp"
 using namespace frontline;
 void ATacticalField::SelectReliefOfficer(int Officer)
 {
@@ -12,13 +13,9 @@ bool ATacticalField::CommitRelief()
     const int Out=State->Selected,In=State->ComparedRelief,From=ReliefSource(),To=State->ComparedPosition;
     if(bRealtimeCommand)
     {
-        auto Orders=State->Realtime;
-        if(!Orders.Queue(State->Journey,Out,JourneyDirective::March,To) || !Orders.Queue(State->Journey,In,JourneyDirective::March,From) ||
-            !Orders.SetArrival(State->Journey,In,JourneyArrival::Hold)) return false;
-        Orders.paused=true;State->Realtime=std::move(Orders);
-        State->Journey.RecordReliefOrder(Out,In,From,To,true);
+        if(!QueueCoordinatedRelief(State->Journey,State->Realtime,Out,In,To)) return false;
         State->Input=ETacticalInput::Select;State->bConfirmEndTurn=State->bConfirmWithdrawal=false;
-        State->Report=TEXT("2隊の交代行軍を指示して停止。後任は同じ周期に入れず、守備に空白が出る。予約と合図は保持。再開後の状況を確認しよう。");
+        State->Report=TEXT("同じ合図で交代する指示を出して停止。再開後、各隊の通常移動を1回使う。進路が塞がれば両隊が待つ。後任の取消・戦闘不能時は元の前進も止める。到着後の守備は実際の戦況で判定。");
         Refresh();return true;
     }
     State->Journey.RecordReliefOrder(Out,In,From,To,false);

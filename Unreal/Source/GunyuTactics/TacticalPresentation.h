@@ -273,7 +273,7 @@ struct FTacticalPresentation
         int Army=-1,Focus=-1,Destination=-1;
         FString Label,Detail;
         TArray<int> Route;
-        bool bVisible=false,bCanIssue=false;
+        bool bVisible=false,bCanIssue=false,bCanRelief=false;
     } MissionMarch;
     bool bDecisionPaused=false;
     TArray<FString> BattlePhases;

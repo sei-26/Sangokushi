@@ -1,10 +1,10 @@
-﻿#include "TacticalTrial.h"
+#include "TacticalTrial.h"
 #include "JourneySave.hpp"
 #include <memory>
 using namespace frontline;
 void ATacticalController::PrepareReliefAdviceCapture(int Variant)
 {
-    CloseEpisode();Field->PrepareReliefStoryPreview(Variant==2 ? 2:1);
+    CloseEpisode();Field->PrepareReliefStoryPreview(Variant==2 ? 2:3);
     Field->Issue(ETacticalCommand::Retry);OpenEpisode();OpenNovelPlan();OpenPlanningExample();
 }
 bool ATacticalController::ReliefAdviceSmokeTest()
@@ -13,8 +13,9 @@ bool ATacticalController::ReliefAdviceSmokeTest()
     auto Read=[this]() { auto S=std::make_unique<JourneySaveData>();std::vector<std::uint8_t> B;if(!Field->ExportSession(B) || !DecodeJourneySave(B,*S)) return std::unique_ptr<JourneySaveData>{};return S; };
     const int Mission=Field->FirstMission,Policy=Field->EnemyPolicy;
     const bool Council=Field->bStartWithCouncil,Realtime=Field->bRealtimeCommand,Legacy=Field->bLegacyJourney;
-    CloseEpisode();Field->PrepareReliefStoryPreview(1);auto S=Read();
-    if(!Check(S && S->beforeBattle && S->journey.history[2].review.relief.size()==1,TEXT("actual RT gap and arrival settle before retry"))) return false;
+    CloseEpisode();Field->PrepareReliefStoryPreview(3);auto S=Read();
+    if(!Check(S && S->beforeBattle && S->journey.history[2].review.relief.size()==1 && !S->journey.history[2].review.relief[0].coordinated &&
+        S->journey.history[2].review.relief[0].outcome==JourneyReliefOutcome::Recovered,TEXT("actual v31 RT gap and arrival settle before retry"))) return false;
     const auto Camp=S->beforeBattle->world.cities[0];const auto Trust=S->beforeBattle->officerTrust;
     Field->Issue(ETacticalCommand::Retry);S=Read();
     if(!Check(S && S->journey.retryRelief && S->journey.retryRelief->outcome==JourneyReliefOutcome::Recovered &&
@@ -22,7 +23,7 @@ bool ATacticalController::ReliefAdviceSmokeTest()
         Field->Presentation().Journey.ExampleReason.Contains(TEXT("前回の試み")) && Field->Presentation().Journey.ExampleReason.Contains(TEXT("1回")),TEXT("retry retains a non-canonical lesson and restores unpaid resources and trust"))) return false;
     const auto Duties=Field->Presentation().Journey.ExampleDuties;
     if(!Check(Duties.Num()==3 && Duties[2].Tile==Campaign::At(8,9) && Duties[1].Tile==Campaign::At(7,6) &&
-        S->journey.world.MapDistance(Duties[0].Tile,Duties[2].Tile)==1 && Field->Presentation().Journey.ExampleWarning.Contains(TEXT("最短2周期・空白1周期")),TEXT("a legal adjacent waiting role preserves the other beacon and states the real RT cost"))) return false;
+        S->journey.world.MapDistance(Duties[0].Tile,Duties[2].Tile)==1 && Field->Presentation().Journey.ExampleWarning.Contains(TEXT("同じ合図で交代")),TEXT("a legal adjacent waiting role preserves the other beacon and states the real RT cost"))) return false;
     std::vector<std::uint8_t> Before,After;Field->ExportSession(Before);
     OpenEpisode();OpenNovelPlan();OpenPlanningExample();BuildInterface();Field->ExportSession(After);
     if(!Check(bNovelMap && bPlanningExample && Before==After,TEXT("current roles and the purple proposal can be compared without changing the session"))) return false;

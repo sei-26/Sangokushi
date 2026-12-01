@@ -13,8 +13,7 @@ void ATacticalField::BuildMissionMarch()
        State->HUD.bGrandOrdersPending) return;
     P.bVisible=true;P.Army=Actor;P.Focus=Focus;P.Label=TEXT("今の目標へ進む");
     P.Detail=TEXT("選択した隊だけに行軍を指示して停止。再開後に通常の移動を使う。戦法や占領の成功は代行しない。");
-    if(State->Input!=ETacticalInput::Select || State->bRealtimeStepping || State->bRealtimeChainRequested ||
-       !State->Orders.empty() || State->ChainSignal.Armed())
+    if(State->Input!=ETacticalInput::Select || State->bRealtimeStepping || State->bRealtimeChainRequested)
     { P.Label=TEXT("予約・指定を終えてから行軍");return; }
     const auto& Unit=J.world.armies[Actor];
     if(J.HasXuzhou())
@@ -29,9 +28,15 @@ void ATacticalField::BuildMissionMarch()
     const auto Commitment=ReadJourneyCommitment(J,Actor,Focus);
     const bool Flag=Commitment.protectPosition && !J.chain.concealed[Actor];
     if(Flag)
-    { P.Label=TEXT("この隊は旗・守備を支える");P.Detail=TEXT("今いる持ち場を優先。別の隊を選んで進める。ここを離れる場合は、自分で移動先を指定しよう。");return; }
+    {
+        P.bCanRelief=ReliefSource()>=0 && CanCompareTacticPositions();
+        P.Label=P.bCanRelief ? TEXT("後任を選んで持ち場をつなぐ"):TEXT("この隊は旗・守備を支える");
+        P.Detail=TEXT("後任を呼んで隣に待機させ、準備できたら交代の合図を出す。前進先が塞がれば両隊が待つ。守備隊の移動はここでは行わない。");return;
+    }
     if(J.chain.concealed[Actor])
     { P.Label=TEXT("潜伏中：動くなら場所を指定");P.Detail=TEXT("移動すると潜伏が解ける。伏兵を残すか、自分で移動先を決めよう。");return; }
+    if(!State->Orders.empty() || State->ChainSignal.Armed())
+    { P.Label=TEXT("予約・指定を終えてから行軍");return; }
     // Queue and path-find only on the normal observation-based clock copy.
     // Never refresh intelligence from a hypothetical destination.
     auto Clock=State->Realtime;

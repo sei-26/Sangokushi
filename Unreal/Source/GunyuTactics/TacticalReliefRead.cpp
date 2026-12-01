@@ -1,13 +1,10 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "JourneyCoordinatedRelief.hpp"
 using namespace frontline;
 int ATacticalField::ReliefSource() const
 {
-    const auto& J=State->Journey;const int Id=State->Selected;
-    if(J.stage!=JourneyStage::Battle || Id<0 || Id>=3 || !TacticChain::Living(J.world,Id)) return -1;
-    const int From=J.world.armies[Id].tile;const auto& Duty=J.assignments[Id];
-    return (J.Definition().kind==JourneyObjective::HoldPositions && (From==J.goal || From==J.Definition().secondGoal)) ||
-        (Duty.duty==JourneyDuty::Hold && Duty.tile==From) ? From:-1;
+    return JourneyReliefPost(State->Journey,State->Selected);
 }
 FReliefOfficerRead ATacticalField::ReadReliefOfficer(int Officer) const
 {
@@ -17,8 +14,11 @@ FReliefOfficerRead ATacticalField::ReadReliefOfficer(int Officer) const
     Read.Name=JourneyText(J.world.generals[J.world.armies[Officer].general].name);Read.Status=TEXT("交代不可");
     if(!TacticChain::Living(J.world,Officer)) { Read.Status=TEXT("戦闘不能");Read.Detail=TEXT("この隊は戦闘不能。");return Read; }
     FillReliefReadiness(Read);
-    for(const auto& Order:State->Orders) if(Order.army==Officer)
-    { Read.Status=TEXT("戦法予約中");Read.Detail=TEXT("戦法を予約中。先に予約を見直そう。");return Read; }
+    const auto Reserved=State->ChainSignal.ReservedAttacks();
+    if(Reserved[Officer] || Reserved[Out])
+    { Read.Status=TEXT("戦法合図を待機中");Read.Detail=TEXT("交代する隊は戦法の合図を待機中。先に合図を見直そう。");return Read; }
+    for(const auto& Order:State->Orders) if(Order.army==Officer || Order.army==Out)
+    { Read.Status=TEXT("戦法予約中");Read.Detail=TEXT("交代する隊は戦法を予約中。先に予約を見直そう。");return Read; }
     const int Destination=State->ComparedPosition;
     if(!ReadTacticPosition(Destination).bMoveAllowed) { Read.Detail=TEXT("先に、出る隊が移動できる番号を選ぶ。");return Read; }
     if(J.world.MapDistance(Read.Tile,From)!=1)
@@ -34,11 +34,10 @@ FReliefOfficerRead ATacticalField::ReadReliefOfficer(int Officer) const
     Read.bCanIssue=true;
     const auto& Incoming=J.world.armies[Officer];
     const bool Beacon=J.Definition().kind==JourneyObjective::HoldPositions;
-    const bool SourceBeacon=Beacon && (From==J.goal || From==J.Definition().secondGoal);
     const bool SourceSecured=View->PositionSecured(From);
     const bool Both= !Beacon || (View->PositionSecured(J.goal) && View->PositionSecured(J.Definition().secondGoal));
-    Read.bSecured=!bRealtimeCommand && SourceSecured && Both;
-    Read.Status=bRealtimeCommand ? TEXT("交代可・空白あり"):Read.bSecured ? TEXT("交代後の維持見込み"):TEXT("交代可・条件不足");
+    Read.bSecured=SourceSecured && Both;
+    Read.Status=Read.bSecured ? TEXT("交代後の維持見込み"):TEXT("交代可・条件不足");
     Read.Detail=Read.bSecured ? TEXT("次の指揮へ進む前に2隊を順に移動。捕捉情報では守備条件を満たす。"):
         !SourceSecured ? (Incoming.troops<150 || Incoming.morale<25 ? TEXT("後任は兵150・士気25の維持条件を満たさない。"):
         TEXT("隣接敵がいる。到着した指揮は移動済みで固守できない。先に敵を退けよう。")):
@@ -47,8 +46,7 @@ FReliefOfficerRead ATacticalField::ReadReliefOfficer(int Officer) const
     if(bRealtimeCommand)
     {
         const FString Conditions=Read.Detail;
-        Read.Detail=SourceBeacon ? TEXT("占有中の地点には同じ周期で入れない。最短2周期で交代し、維持は一度途切れる。敵や衝突でさらに遅れる。"):
-            TEXT("占有中の地点には同じ周期で入れない。最短2周期、少なくとも1周期は守備地点が空く。");
+        Read.Detail=TEXT("同じ合図で前進→後任が入る。各隊の移動を1回使用。進路が競合・塞がった時は両隊が待つ。");
         if(!SourceSecured || !Both) Read.Detail+=TEXT(" ")+Conditions;
         Read.Detail+=TEXT(" 到着周期は固守せず、次の周期以降に準備する。");
         for(const auto& Plan:J.ReadEnemyPlans()) if(Plan.next==Destination && Plan.next!=Plan.from)
@@ -77,9 +75,9 @@ void ATacticalField::BuildReliefPresentation()
         if(I==R.Incoming) { R.bCanIssue=Read.bCanIssue;R.bSecured=Read.bSecured;R.IncomingTile=Read.Tile;R.Detail=Read.Name+TEXT(" / ")+Read.Status+TEXT("\n")+Read.Detail; }
         R.Officers.Add(MoveTemp(Read));
     }
-    R.Cost=bRealtimeCommand ? TEXT("2隊の継続指示・経由地を置換して停止。後任は到着後に固守。予約・合図・他隊は保持。"):
+    R.Cost=bRealtimeCommand ? TEXT("2隊の継続指示・経由地を置換して停止。再開後、各隊の移動1回で引き継ぐ。到着周期は固守しない。予約・合図・他隊は保持。"):
         TEXT("2隊の移動を各1回消費。失敗・任務終了なら途中で止まる。戦法・固有の使用状況は維持。");
-    R.ConfirmLabel=bRealtimeCommand ? TEXT("2隊の前指示を交代行軍に置換"):TEXT("2隊の交代を確定");
+    R.ConfirmLabel=bRealtimeCommand ? TEXT("同じ合図で交代する指示を出す"):TEXT("2隊の交代を確定");
     P.ConfirmLabel=bRealtimeCommand ? (State->Realtime.orders[State->Selected].kind==JourneyDirective::None ? TEXT("選択隊だけ行軍を指示"):TEXT("選択隊だけの前指示を置換")):TEXT("選択隊だけを移動");
     BuildReliefReadiness();BuildReliefApproach();
 }

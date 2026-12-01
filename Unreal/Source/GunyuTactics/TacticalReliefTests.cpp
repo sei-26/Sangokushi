@@ -83,9 +83,9 @@ bool ATacticalField::ReliefSmokeTest()
     // Future RT orders preserve everything except the selected two orders and pause.
     PrepareReliefPreview(1);State->Orders={{1,3,ChainTactic::Feint,-1}};
     State->ChainSignal.Arm(State->Journey,State->Orders);Refresh();const auto RealtimeBefore=Bytes();
-    if(!Check(Presentation().Position.Relief.bCanIssue && !Presentation().Position.Relief.bSecured && Presentation().Position.Relief.Detail.Contains(TEXT("最短2周期")),TEXT("RT explicitly predicts an occupied-tile gap rather than a seamless swap"))) return false;
+    if(!Check(Presentation().Position.Relief.bCanIssue && Presentation().Position.Relief.Detail.Contains(TEXT("同じ合図")) && Presentation().Position.Relief.Detail.Contains(TEXT("両隊が待つ")),TEXT("explicit RT coordination states both the normal movement cost and blocked-pair wait"))) return false;
     Expected=std::make_unique<JourneySaveData>();DecodeJourneySave(RealtimeBefore,*Expected);
-    Expected->journey.RecordReliefOrder(2,0,Source,Destination,true);
+    Expected->journey.RecordReliefOrder(2,0,Source,Destination,true,true);
     Expected->realtime.Queue(Expected->journey,2,JourneyDirective::March,Destination);
     Expected->realtime.Queue(Expected->journey,0,JourneyDirective::March,Source);Expected->realtime.SetArrival(Expected->journey,0,JourneyArrival::Hold);Expected->realtime.paused=true;
     ExpectedBytes.clear();EncodeJourneySave(*Expected,ExpectedBytes);
@@ -98,9 +98,9 @@ bool ATacticalField::ReliefSmokeTest()
     State->Journey.world.armies[4].tile=State->Journey.world.armies[4].target=Campaign::At(13,2);
     State->Journey.RefreshIntelligence();Refresh();
     Issue(ETacticalCommand::RealtimeStep);Issue(ETacticalCommand::Skip);
-    if(!Check(State->Journey.world.armies[2].tile==Destination && State->Journey.world.armies[0].tile==IncomingFrom && State->Journey.heldTurns==0,TEXT("real first RT cycle leaves the beacon empty and resets progress"))) return false;
-    Issue(ETacticalCommand::RealtimeStep);Issue(ETacticalCommand::Skip);
-    if(!Check(State->Journey.world.armies[0].tile==Source && State->Journey.heldTurns==1 && !State->Journey.guarding[0] && State->Realtime.orders[0].kind==JourneyDirective::Hold,TEXT("real second cycle brings successor in; arrival guard still waits for its normal action timing"))) return false;
+    if(!Check(State->Journey.world.armies[2].tile==Destination && State->Journey.world.armies[0].tile==Source && State->Journey.heldTurns==2 &&
+        !State->Journey.guarding[0] && State->Realtime.orders[0].kind==JourneyDirective::Hold && State->Journey.battleReview.relief[0].outcome==JourneyReliefOutcome::Held,
+        TEXT("real first cycle moves both with no forced gap; arrival guard still waits for its normal action timing"))) return false;
     // If the outgoing move already completes the actual mission, do not issue a second move after battle.
     bRealtimeCommand=false;FirstMission=1;bStartWithCouncil=false;Issue(ETacticalCommand::Restart);
     auto& J=State->Journey;J.world.armies[2].tile=J.world.armies[2].target=Campaign::At(11,11);

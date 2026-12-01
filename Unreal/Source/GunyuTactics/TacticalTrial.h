@@ -163,6 +163,10 @@ public:
     bool CanStopReliefDeparture() const;
     bool CanQueueReliefApproach() const;
     bool QueueReliefApproach();
+    bool CanQueueGuardedReliefApproach() const;
+    bool QueueGuardedReliefApproach();
+    bool CoordinatedReliefSmokeTest();
+    void PrepareCoordinatedReliefPreview(int Variant);
     bool ReliefApproachSmokeTest();
     void PrepareReliefApproachPreview(int Variant);
     void StopReliefDeparture();

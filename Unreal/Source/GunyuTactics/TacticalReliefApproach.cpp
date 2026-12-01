@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "JourneyCoordinatedRelief.hpp"
 using namespace frontline;
 FReliefApproachRead ATacticalField::ReadReliefApproach(int Officer) const
 {
@@ -10,7 +11,7 @@ FReliefApproachRead ATacticalField::ReadReliefApproach(int Officer) const
     R.bVisible=true;R.Officer=Officer;R.Staging=Plan.staging;R.Blocker=Plan.blocker;R.BlockedTile=Plan.blockedTile;
     R.bBlocked=Plan.state==S::AllyBlocked;for(int T:Plan.route) R.Route.Add(T);
     const FString Name=JourneyText(J.world.generals[J.world.armies[Officer].general].name);
-    R.ConfirmLabel=Name+(State->Realtime.orders[Officer].kind==JourneyDirective::None ? TEXT("を待機先へ行軍→固守"):TEXT("の前指示を待機・固守へ置換"));
+    R.ConfirmLabel=TEXT("守備隊を残して、")+Name+TEXT("を呼ぶ");
     if(Plan.state==S::Clear)
     {
         R.Summary=FString::Printf(TEXT("仮経路%dマス → 待機(%d,%d)。"),int(Plan.route.size())-1,Plan.staging%Width,Plan.staging/Width);
@@ -40,7 +41,13 @@ void ATacticalField::BuildReliefApproach()
     {
         const auto* O=R.Officers.FindByPredicate([&R](const auto& In) { return In.Army==R.Incoming; });
         if(O && !O->bReserved) R.Decision=R.Approach.Summary;
-        R.Cost=bRealtimeCommand ? TEXT("後任だけの指示・経由地を置換。到着後固守。\n守備隊・他隊・予約・合図は保持。"):
+        if(bRealtimeCommand)
+        {
+            bool Reserved=State->ChainSignal.ReservedAttacks()[State->Selected];
+            for(const auto& Order:State->Orders) if(Order.army==State->Selected) Reserved=true;
+            if(Reserved) R.Decision=TEXT("守備隊は戦法予約・合図を待機中。先に見直してから後任を呼ぶ。");
+        }
+        R.Cost=bRealtimeCommand ? TEXT("守備隊を固守、後任を待機先へ行軍→固守に置換。\n実移動・固守は再開後。交代は到着後に改めて合図。"):
             TEXT("仮進路の閲覧のみ。後任を選び、通常の1歩ずつ移動する。");
     }
 }
@@ -57,5 +64,20 @@ bool ATacticalField::QueueReliefApproach()
     Orders.paused=true;State->Realtime=std::move(Orders);State->Input=ETacticalInput::Select;
     State->bConfirmEndTurn=State->bConfirmWithdrawal=false;
     State->Report=TEXT("後任だけの指示・経由地を、待機先への行軍と到着後固守へ置換して停止。守備隊・他隊・予約・合図は保持。実移動と交代は別。再開後は敵味方も動き、経路を再判定します。");
+    Refresh();return true;
+}
+bool ATacticalField::CanQueueGuardedReliefApproach() const
+{
+    if(!CanQueueReliefApproach()) return false;
+    const int Out=State->Selected,In=State->ComparedRelief;
+    for(const auto& O:State->Orders) if(O.army==Out || O.army==In) return false;
+    const auto Reserved=State->ChainSignal.ReservedAttacks();
+    return !Reserved[Out] && !Reserved[In];
+}
+bool ATacticalField::QueueGuardedReliefApproach()
+{
+    if(!CanQueueGuardedReliefApproach() || !frontline::QueueGuardedReliefApproach(State->Journey,State->Realtime,State->Selected,State->ComparedRelief)) return false;
+    State->Input=ETacticalInput::Select;State->bConfirmEndTurn=State->bConfirmWithdrawal=false;
+    State->Report=TEXT("守備隊を残し、後任を待機先へ呼ぶ指示を出して停止。2隊の前指示・経由地を置換。固守も移動も再開後の通常行動を使う。後任が隣で準備できたら、持ち場から交代を合図しよう。");
     Refresh();return true;
 }

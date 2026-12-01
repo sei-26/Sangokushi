@@ -17,6 +17,7 @@ void ATacticalField::FillReliefReadiness(FReliefOfficerRead& Read) const
 {
     const auto& J=State->Journey;const int Id=Read.Army,Source=ReliefSource();
     const auto& A=J.world.armies[Id];Read.bAdjacent=J.world.MapDistance(A.tile,Source)==1;Read.bMoveReady=!J.chain.moved[Id];
+    Read.bReserved=State->ChainSignal.ReservedAttacks()[Id];
     for(const auto& O:State->Orders) if(O.army==Id) Read.bReserved=true;
     Read.Status=Read.bAdjacent ? (Read.bMoveReady ? TEXT("隣接・移動可"):TEXT("隣接・移動済")):TEXT("まだ隣接外");
     Read.Readiness=(Read.bAdjacent ? FString(TEXT("隣接済")):FString(TEXT("隣接外")))+TEXT(" / ")+(Read.bMoveReady ? TEXT("移動未使用"):TEXT("移動済"));
@@ -49,7 +50,7 @@ void ATacticalField::BuildReliefReadiness()
     else if(!In->bMoveReady) R.Decision=bRealtimeCommand ? TEXT("後任は移動済。1周期後に再確認。敵味方も進む。"):TEXT("後任は移動済。Space後に再確認。敵味方も進む。");
     else if(!StrategistJourney::OnMap(State->ComparedPosition)) R.Decision=TEXT("隣接と移動権は準備済。前進先の番号を選ぶ。");
     else if(!R.bCanIssue) R.Decision=TEXT("この前進先では交代不可。移動先と条件を見直す。");
-    else if(bRealtimeCommand) R.Decision=TEXT("交代は最短2周期・空白1周期。\n連続保持を優先するなら見送る。");
+    else if(bRealtimeCommand) R.Decision=R.bSecured ? TEXT("同じ合図で交代可・守備の維持見込み。\n進路が塞がれば両隊が待つ。更新で確認。"):TEXT("同じ合図で交代可・守備条件に注意。\n到着周期は固守できない。先に敵や兵力を確認。");
     else R.Decision=R.bSecured ? TEXT("交代可・守備の維持見込み。次の更新で確認。"):TEXT("交代可・守備条件に注意。先に条件を整える。");
 }
 bool ATacticalField::CanStopReliefDeparture() const

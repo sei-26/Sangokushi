@@ -77,7 +77,7 @@ bool ATacticalField::ReliefReadinessSmokeTest()
     State->Realtime.paused=false;State->Realtime.Advance(.5);Refresh();
     const auto& R=Presentation().Position.Relief;
     if(!Check(R.bCanStopDeparture && R.CurrentGuard.Contains(TEXT("行軍(10,10)")) && R.CurrentGuard.Contains(TEXT("離れる可能性")) &&
-        R.IncomingReadiness.Contains(TEXT("行軍(10,8)")) && R.Decision.Contains(TEXT("空白")),TEXT("both actual standing orders and the cost of RT relief are visible"))) return false;
+        R.IncomingReadiness.Contains(TEXT("行軍(10,8)")) && R.Decision.Contains(TEXT("同じ合図")),TEXT("both actual standing orders and explicit RT coordination are visible"))) return false;
     const auto Snapshot=Bytes();auto Expected=std::make_unique<JourneySaveData>();
     if(!Check(DecodeJourneySave(Snapshot,*Expected),TEXT("the full ongoing session can be independently compared"))) return false;
     Expected->realtime.Cancel(2);Expected->realtime.paused=true;std::vector<std::uint8_t> ExpectedBytes;EncodeJourneySave(*Expected,ExpectedBytes);

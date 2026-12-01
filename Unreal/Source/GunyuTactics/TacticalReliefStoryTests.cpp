@@ -1,22 +1,35 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "JourneySave.hpp"
+#include "JourneyArchive.hpp"
 using namespace frontline;
 void ATacticalField::PrepareReliefStoryPreview(int Variant)
 {
-    PrepareReliefPreview(Variant);
-    if(Variant==1)
+    PrepareReliefPreview(Variant==3 ? 1:Variant);
+    if(Variant==1 || Variant==3)
     {
-        // Isolate the normal occupied-tile delay from enemy collision in this QA fixture.
+        // Isolate the explicitly coordinated move from enemy collision in this QA fixture.
         State->Journey.world.armies[3].tile=State->Journey.world.armies[3].target=Campaign::At(13,12);
         State->Journey.world.armies[4].tile=State->Journey.world.armies[4].target=Campaign::At(13,2);
         State->Journey.RefreshIntelligence();Refresh();
     }
     CommitRelief();Issue(ETacticalCommand::Skip);
-    if(Variant==1)
+    if(Variant==3)
+    {
+        // Preserve a real v31 operation for the retry lesson. Its old occupancy
+        // delay must remain reproducible, rather than changing a recorded outcome.
+        std::vector<std::uint8_t> Current,Old;auto Save=std::make_unique<JourneySaveData>();
+        if(!ExportSession(Current) || !DecodeJourneySave(Current,*Save)) { UE_LOG(LogTemp,Error,TEXT("GUNYU_RELIEF_LEGACY_FIXTURE: FAIL export"));return; }
+        JourneyArchive Writer{false,Old};Writer.version=31;unsigned Magic=0x53594e47,Version=31,Checksum=0;
+        Writer(Magic,Version,Checksum);Writer(*Save);Checksum=2166136261u;
+        for(std::size_t I=12;I<Old.size();++I) { Checksum^=Old[I];Checksum*=16777619u; }
+        for(int I=0;I<4;++I) Old[8+I]=std::uint8_t(Checksum>>(8*I));
+        if(!ImportSession(Old)) { UE_LOG(LogTemp,Error,TEXT("GUNYU_RELIEF_LEGACY_FIXTURE: FAIL import"));return; }
+    }
+    if(Variant==1 || Variant==3)
     {
         Issue(ETacticalCommand::RealtimeStep);Issue(ETacticalCommand::Skip);
-        Issue(ETacticalCommand::RealtimeStep);Issue(ETacticalCommand::Skip);
+        if(Variant==3) { Issue(ETacticalCommand::RealtimeStep);Issue(ETacticalCommand::Skip); }
     }
     else { Issue(ETacticalCommand::EndTurn);Issue(ETacticalCommand::Skip); }
     if(Variant==0)
@@ -63,11 +76,13 @@ bool ATacticalController::ReliefStorySmokeTest()
     CloseEpisode();OpenEpisode();
     if(!Check(EpisodeSnapshot.Lines.Num()==4 && Contains(TEXT("着けば守れると思った")) && !Contains(TEXT("二人の名")),TEXT("failed handover reaches the main scene without a success celebration"))) return false;
     CloseEpisode();Field->PrepareReliefStoryPreview(1);S=Read();Field->Issue(ETacticalCommand::TalkZhang);OpenOfficerNovel();
-    if(!Check(S && S->journey.history[2].review.relief.size()==1 && S->journey.history[2].review.relief[0].outcome==JourneyReliefOutcome::Recovered && S->journey.history[2].review.relief[0].gapCycles==1 &&
-        Field->Presentation().Journey.StoryFacts.Contains(TEXT("1回の空白後")) && Contains(TEXT("待ってる間")),TEXT("real RT occupancy gap and later arrival reach the aftermath and Zhang's conversation"))) return false;
+    if(!Check(S && S->journey.history[2].review.relief.size()==1 && S->journey.history[2].review.relief[0].outcome==JourneyReliefOutcome::Held && S->journey.history[2].review.relief[0].gapCycles==0 &&
+        Field->Presentation().Journey.StoryFacts.Contains(TEXT("同じ合図で交代")) && Contains(TEXT("今日の結果まで笑って済ましちゃ")) && !Contains(TEXT("後ろには仲間の旗")),
+        TEXT("real coordinated handoff is recorded, but withdrawing the overall battle retains Zhang's sober response"))) return false;
     CloseEpisode();OpenEpisode();
-    if(!Check(Contains(TEXT("空白のあと")) && Contains(TEXT("待ってる間")),TEXT("real RT recovery remains distinct in the ensemble as well as the personal novel"))) return false;
+    if(!Check(Contains(TEXT("あの交代の直後は守れた")) && Contains(TEXT("あの交代は忘れねえ")) && !Contains(TEXT("空白のあと")),
+        TEXT("the ensemble separates a real held handoff from the overall withdrawal, without inventing recovery or victory"))) return false;
     CloseEpisode();Field->FirstMission=Mission;Field->EnemyPolicy=Policy;Field->bStartWithCouncil=Council;Field->bRealtimeCommand=Realtime;Field->bLegacyJourney=Legacy;
     Field->Issue(ETacticalCommand::Restart);
-    UE_LOG(LogTemp,Display,TEXT("GUNYU_RELIEF_STORY: PASS (public moves/guard/result, true held/lost/recovered facts, named ensemble and personal novel, optional summary, immutable reading, continuation and save/load)"));return true;
+    UE_LOG(LogTemp,Display,TEXT("GUNYU_RELIEF_STORY: PASS (public moves/guard/result, true held/lost facts and local success during withdrawal, named ensemble and personal novel, optional summary, immutable reading, continuation and save/load)"));return true;
 }

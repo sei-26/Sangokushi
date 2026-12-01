@@ -616,6 +616,15 @@ void ATacticalController::PlayerTick(float Delta)
     {
         const bool bPassed=AccessibilitySmokeTest();FPlatformMisc::RequestExitWithStatus(false,bPassed ? 0:1);return;
     }
+    if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuGuardHandoffOnly")))
+    {
+        const bool Passed=Field->CoordinatedReliefSmokeTest() && Field->ReliefSmokeTest() && ReliefInterfaceSmokeTest() &&
+            Field->ReliefApproachSmokeTest() && Field->ReliefReadinessSmokeTest() && ReliefStorySmokeTest() && ReliefAdviceSmokeTest();
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_GUARD_HANDOFF: %s"),Passed ? TEXT("PASS"):TEXT("FAIL"));
+        FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return;
+    }
+    if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuCoordinatedReliefOnly")))
+    { const bool bPassed=Field->CoordinatedReliefSmokeTest();FPlatformMisc::RequestExitWithStatus(false,bPassed ? 0:1);return; }
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuReliefApproachOnly")))
     { const bool bPassed=Field->ReliefApproachSmokeTest();FPlatformMisc::RequestExitWithStatus(false,bPassed ? 0:1);return; }
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuReliefReadinessOnly")))
@@ -1193,6 +1202,17 @@ void ATacticalController::PlayerTick(float Delta)
     int ReliefRoute=0;
     if(bCapture && Frames==8 && FParse::Value(FCommandLine::Get(),TEXT("ReliefRoute="),ReliefRoute))
     { Field->PrepareReliefApproachPreview(ReliefRoute);CloseEpisode();bEnemyDetailsOpen=false;Focus=Field->VisualUnits()[Field->Presentation().Selected].Position;LabelLayoutFrame=MAX_uint64; }
+    int ReliefTogether=0;
+    if(bCapture && Frames==8 && FParse::Value(FCommandLine::Get(),TEXT("ReliefTogether="),ReliefTogether))
+    {
+        Field->PrepareCoordinatedReliefPreview(ReliefTogether);CloseEpisode();bEnemyDetailsOpen=false;
+        Focus=Field->VisualUnits()[Field->Presentation().Selected].Position;LabelLayoutFrame=MAX_uint64;
+        const auto& H=Field->Presentation();
+        const bool Valid=ReliefTogether==0 ? H.MissionMarch.bCanRelief:ReliefTogether==1 ? Field->CanQueueGuardedReliefApproach():
+            ReliefTogether==2 ? H.Position.Relief.bCanIssue:!H.Position.bVisible;
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_COORDINATED_RELIEF_CAPTURE: %s (%d)"),Valid ? TEXT("PASS"):TEXT("FAIL"),ReliefTogether);
+        if(!Valid) {FPlatformMisc::RequestExitWithStatus(false,1);return;}
+    }
     if (bCapture && Frames == 150) FPlatformMisc::RequestExit(false);
 }
 
