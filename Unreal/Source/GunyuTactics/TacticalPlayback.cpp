@@ -2,6 +2,7 @@
 #include "TacticalState.h"
 #include "JourneyEpisode.hpp"
 #include "JourneyCouncilStage.hpp"
+#include "TacticalTacticImpact.h"
 #include "Components/AudioComponent.h"
 
 using namespace frontline;
@@ -181,6 +182,9 @@ void ATacticalField::FinishPlayback(bool bShowMissionResponse)
         State->MissionResponse={};State->MissionResponseRemaining=0;
         State->GrandMoment={};State->GrandMomentRemaining=0;
         State->SettledMissionSignals={};State->MissionSignalRemaining={};
+        // Skipping the animation should still leave this new, nonblocking
+        // tactical result readable. Keep existing mission-result priorities.
+        if(!gunyutacticimpact::Settled(State->Beats).Line.IsEmpty()) PublishMissionResponse();
     }
     if(!State->Beats.IsEmpty() && State->Beats.Last().Kind==EBattleCue::Enemy) State->RetryDefenseAid={};
     if(State->bSupplyPlayback && bRealtimeCommand) State->Realtime.paused=true;

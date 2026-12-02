@@ -1,6 +1,7 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "TacticBattlefield.hpp"
+#include "TacticalTacticImpact.h"
 
 using namespace frontline;
 
@@ -62,7 +63,8 @@ void ATacticalField::SelectTactic(int Id)
 void ATacticalField::DispatchQueuedChain()
 {
     auto& J=State->Journey;
-    const auto Before=ObserveUnits();
+    auto Before=ObserveUnits();
+    if(!State->bNoPlayback)gunyutacticimpact::Capture(J,Before);
     const auto MissionBefore=CaptureMissionProgress();
     const auto WatchBefore=bRealtimeCommand ? JourneyBattleWatch::Capture(J,State->Realtime) : JourneyWatchSnapshot{};
     const bool WatchDecision=State->bAutoBattle && bPauseOnBattleAlert;

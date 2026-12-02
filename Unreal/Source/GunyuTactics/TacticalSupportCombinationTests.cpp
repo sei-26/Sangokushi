@@ -64,7 +64,10 @@ bool ATacticalField::SupportCombinationSmokeTest()
     const auto& Followed=State->Journey.lastChain;
     if(!Check(Followed.completed==1 && Followed.events.size()==1 && Followed.events[0].combo==1 && Followed.events[0].comboPercent==100 && Followed.events[0].setupPercent>100 && State->Journey.world.armies[1].tile==Goal,TEXT("separate follow-up uses the actual opening without claiming a two-combo multiplier or moving the guard"))) return false;
     AdvancePresentation(20);
-    if(!Check(!IsPlaying() && ReadMissionResponse().Line.IsEmpty(),TEXT("separate single follow-up uses ordinary cinema without fabricating a joint-chain response"))) return false;
+    const auto Single=ReadMissionResponse();
+    if(!Check(!IsPlaying() && Single.ReplyActor<0 && !Single.Caption.Contains(TEXT("連鎖成立")) && !Single.Caption.Contains(TEXT("連携")) &&
+        (Single.Line.IsEmpty() || (Single.Actor==1 && Single.Caption.Contains(TEXT("新規発動を抑制")))),
+        TEXT("separate follow-up may acknowledge its real solo suppression, never a joint-chain result or invented partner"))) return false;
     ImportSession(Initial);State->Journey.world.armies[3].stance=battle::Stance::Guard;State->Journey.RefreshIntelligence();Refresh();
     const int Interrupted=Combo();State->Journey.world.armies[3].troops=1; // Observed/actual discrepancy isolates a later failure, not a claimed campaign outcome.
     if(!Check(Interrupted>=0 && UseBattleChoice(Interrupted,State->BattleChoiceVersion) && State->Journey.lastChain.completed==1 && State->Beats.Num()==2 && State->Beats.Last().Kind==EBattleCue::Stop && !State->Journey.chain.spent[1] && State->Orders.size()==1 && State->Orders[0].army==1,TEXT("later failure preserves the guard's unspent action and its ordinary pending reservation"))) return false;

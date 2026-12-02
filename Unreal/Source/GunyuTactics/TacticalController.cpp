@@ -36,6 +36,8 @@ bool NpcTacticsSmokeTest(ATacticalField&);
 bool PrepareNpcTacticsPreview(ATacticalField&,int);
 bool TacticReadSmokeTest(ATacticalField&);
 bool PrepareTacticReadPreview(ATacticalField&,int);
+bool TacticImpactSmokeTest(ATacticalField&);
+bool PrepareTacticImpactPreview(ATacticalField&,int);
 ATacticalGameMode::ATacticalGameMode()
 {
     PlayerControllerClass = ATacticalController::StaticClass();
@@ -147,6 +149,7 @@ void ATacticalController::PlayerTick(float Delta)
     const bool bSoloCapture=bCapture && FParse::Param(FCommandLine::Get(),TEXT("GunyuSolo"));
     const bool bWeaponCapture=bCapture && FParse::Param(FCommandLine::Get(),TEXT("GunyuWeaponCapture"));
     const bool bCinemaCapture = bCapture && (FParse::Param(FCommandLine::Get(), TEXT("GunyuCinema")) || bSignatureCapture || bSoloCapture || bWeaponCapture);
+    int TacticImpactView=0;const bool bTacticImpactCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("TacticImpact="),TacticImpactView);
     const bool bSignalCapture=bCapture && FParse::Param(FCommandLine::Get(),TEXT("GunyuChainSignal"));
     const bool bDecisionCapture=bCapture && FParse::Param(FCommandLine::Get(),TEXT("GunyuDecision"));
     const bool bGrandMomentCapture=bCapture && FParse::Param(FCommandLine::Get(),TEXT("GunyuGrandMomentCapture"));
@@ -171,7 +174,7 @@ void ATacticalController::PlayerTick(float Delta)
     int DutyResponse=0;const bool bDutyResponseCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("DutyResponse="),DutyResponse);
     if (Field->IsPlaying() || Field->Presentation().Journey.bVisible || bSaveMenuOpen || bEpisodeOpen || bBattleLogOpen || bMarchPlanOpen || bChainReviewOpen || WasInputKeyJustPressed(EKeys::Escape)) bTacticPickerOpen = false;
     if(!bModalInputBlocked && !bMarchPlanOpen && !bBattleLogOpen && WasInputKeyJustPressed(EKeys::F2)) ToggleTacticPicker();
-    if (!bCinemaCapture && !bDecisionCapture && !bPortHandoffCapture && !bAutoDecisionCapture && !bSupportActionCapture && !bSupportComboCapture && !bDefenseCapture && !bRetryPayoffCapture && !bDutyResponseCapture && !bGrandMomentCapture && !bStrategicCapture && !bDecisionBriefCapture && !bCampaignArcCapture && !bCommandFocusCapture && !bPacingDecisionCapture && !bWarCampaignCapture && !bStrategyExperienceCapture && !bXuzhouCapture)
+    if (!bTacticImpactCapture && !bCinemaCapture && !bDecisionCapture && !bPortHandoffCapture && !bAutoDecisionCapture && !bSupportActionCapture && !bSupportComboCapture && !bDefenseCapture && !bRetryPayoffCapture && !bDutyResponseCapture && !bGrandMomentCapture && !bStrategicCapture && !bDecisionBriefCapture && !bCampaignArcCapture && !bCommandFocusCapture && !bPacingDecisionCapture && !bWarCampaignCapture && !bStrategyExperienceCapture && !bXuzhouCapture)
     {
         if (Field->bRealtimeCommand && !bCapture && !bSmoke && !FApp::HasFocus() && !Field->RealtimePaused())
             Field->Issue(ETacticalCommand::RealtimePause);
@@ -622,6 +625,8 @@ void ATacticalController::PlayerTick(float Delta)
     }
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuTacticReadOnly")))
     {const bool Passed=TacticReadSmokeTest(*Field) && Field->EnemyReadSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return;}
+    if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuTacticImpactOnly")))
+    {const bool Passed=TacticImpactSmokeTest(*Field) && Field->TacticCinemaSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return;}
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuNpcTacticsOnly")))
     {const bool Passed=NpcTacticsSmokeTest(*Field);FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return;}
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuGuardHandoffOnly")))
@@ -1235,6 +1240,13 @@ void ATacticalController::PlayerTick(float Delta)
         const bool Valid=PrepareTacticReadPreview(*Field,TacticRead);CloseEpisode();bEnemyDetailsOpen=true;
         Focus=Field->VisualUnits()[0].Position;LabelLayoutFrame=MAX_uint64;
         UE_LOG(LogTemp,Display,TEXT("GUNYU_TACTIC_READ_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
+        if(!Valid){FPlatformMisc::RequestExitWithStatus(false,1);return;}
+    }
+    if(bTacticImpactCapture && Frames==8)
+    {
+        const bool Valid=PrepareTacticImpactPreview(*Field,TacticImpactView);CloseEpisode();bEnemyDetailsOpen=false;
+        Focus=Field->VisualUnits()[2].Position;LabelLayoutFrame=MAX_uint64;
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_TACTIC_IMPACT_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
         if(!Valid){FPlatformMisc::RequestExitWithStatus(false,1);return;}
     }
     if (bCapture && Frames == 150) FPlatformMisc::RequestExit(false);

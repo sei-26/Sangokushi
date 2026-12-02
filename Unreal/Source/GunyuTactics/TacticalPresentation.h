@@ -164,6 +164,9 @@ struct FVisualUnit
     int HistoricalSpeaker = -1;
     int Morale = 0;
     FString Name;
+    FString NativeTactic,ThreatenedAllies;
+    int NativeTacticLeft=0;
+    bool bNativeTacticThreat=false;
     FVector Position = FVector::ZeroVector;
     bool bEnemy = false, bConcealed = false, bGuarded=false;
     bool bDisordered = false, bPressured = false, bInspired = false;

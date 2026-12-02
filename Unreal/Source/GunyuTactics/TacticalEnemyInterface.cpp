@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalWidgets.h"
+#include "TacticalBattleResponse.h"
 #include "TacticalCommandOverlayLayout.h"
 #include "Widgets/SCanvas.h"
 #include "Widgets/SBoxPanel.h"
@@ -37,12 +38,12 @@ void ATacticalController::BuildEnemyInterface(TSharedRef<SCanvas> Canvas)
     Reads->AddSlot().AutoWidth().VAlign(VAlign_Center)[Button([this] { return bEnemyDetailsOpen ? TEXT("閉じる I") : TEXT("敵情詳細 I"); },[this] { bEnemyDetailsOpen=!bEnemyDetailsOpen; },[] { return true; },true)];
     Content->AddSlot().AutoHeight()[Reads];
     auto Strip=SNew(STacticalChrome).Padding(FMargin(8,4)).Accent(FLinearColor(.52f,.24f,.12f))
-        .Visibility_Lambda([this] { return bDetailedBattle && Field->Presentation().bBattle && !Field->Presentation().Position.bVisible && !Field->IsPlaying() && !bTacticPickerOpen ? EVisibility::Visible : EVisibility::Collapsed; })[Content];
+        .Visibility_Lambda([this] { return bDetailedBattle && Field->Presentation().bBattle && !Field->Presentation().Position.bVisible && !Field->IsPlaying() && !bTacticPickerOpen && (!bTacticCinema || Field->ReadMissionResponse().Weight<=.001f) ? EVisibility::Visible : EVisibility::Collapsed; })[Content];
     InputPanels.Add(Strip);Canvas->AddSlot().Position(FVector2D(16,116)).Size(FVector2D(700,50))[Strip];
     // Keep the currently selected, observed enemy readable in normal command.
     // The complete list and attack overlay remain an optional detail view.
     auto Read=SNew(STacticalChrome).Padding(FMargin(12,8)).Accent(FLinearColor(.52f,.24f,.12f))
-      .Visibility_Lambda([this] { return !bDetailedBattle && Field->Presentation().bBattle && !Field->Presentation().Position.bVisible && !Field->IsPlaying() && !bTacticPickerOpen ? EVisibility::Visible:EVisibility::Collapsed; })
+      .Visibility_Lambda([this] { return !bDetailedBattle && Field->Presentation().bBattle && !Field->Presentation().Position.bVisible && !Field->IsPlaying() && !bTacticPickerOpen && (!bTacticCinema || Field->ReadMissionResponse().Weight<=.001f) ? EVisibility::Visible:EVisibility::Collapsed; })
       [SNew(SVerticalBox)
        + SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
          + SHorizontalBox::Slot().FillWidth(1)[Label([this]
@@ -64,7 +65,7 @@ void ATacticalController::BuildEnemyInterface(TSharedRef<SCanvas> Canvas)
          },12)]];
     InputPanels.Add(Read);Canvas->AddSlot().Position(FVector2D(16,gunyucommandlayout::EnemyTop)).Size(FVector2D(gunyucommandlayout::EnemyWidth,gunyucommandlayout::EnemyHeight))[Read];
     auto Detail=SNew(STacticalChrome).Padding(14).Accent(FLinearColor(.52f,.24f,.12f))
-        .Visibility_Lambda([this] { return bEnemyDetailsOpen && Field->Presentation().bBattle && !Field->Presentation().Position.bVisible && !Field->IsPlaying() && !bTacticPickerOpen ? EVisibility::Visible : EVisibility::Collapsed; })
+        .Visibility_Lambda([this] { return bEnemyDetailsOpen && Field->Presentation().bBattle && !Field->Presentation().Position.bVisible && !Field->IsPlaying() && !bTacticPickerOpen && (!bTacticCinema || Field->ReadMissionResponse().Weight<=.001f) ? EVisibility::Visible : EVisibility::Collapsed; })
         [SNew(SVerticalBox)
          + SVerticalBox::Slot().AutoHeight()[Label([] { return TEXT("軍師の読み / 見える敵からの推定"); },17,Gold)]
          + SVerticalBox::Slot().FillHeight(1).Padding(0,8)[SNew(SScrollBox)

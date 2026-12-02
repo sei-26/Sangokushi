@@ -8,6 +8,7 @@
 #include "JourneyCampaignSupport.hpp"
 #include "JourneyLuoyangGate.hpp"
 #include "TacticalCinematicStyle.h"
+#include "TacticalTacticImpact.h"
 FMissionProgress ATacticalField::CaptureMissionProgress() const
 {
     const auto& J=State->Journey;FMissionProgress P;
@@ -73,6 +74,7 @@ void ATacticalField::PublishMissionResponse()
     {
         Response=gunyumission::ReadTacticalPayoff(State->Beats);
     }
+    if(Response.Line.IsEmpty()) Response=gunyutacticimpact::Settled(State->Beats);
     if(Response.Line.IsEmpty())
     {
         const auto& Beat=State->Beats.Last();

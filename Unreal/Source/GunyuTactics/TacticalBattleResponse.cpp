@@ -1,5 +1,6 @@
 ﻿#include "TacticalBattleResponse.h"
 #include "TacticalCinematicStyle.h"
+#include "TacticalTacticImpact.h"
 namespace gunyuresponse
 {
     FRead Read(const FBattleBeat* B,const TArray<FVisualUnit>& U,float P,int Next)
@@ -36,7 +37,10 @@ namespace gunyuresponse
             const bool Moved=!A.Position.Equals(Z.Position),Disordered=!A.bDisordered && Z.bDisordered;
             const bool Opened=A.bGuarded && !Z.bGuarded,Pressured=!A.bPressured && Z.bPressured;
             Meaningful=Loss>0 || Moved || Disordered || Opened || Pressured || Z.Morale<A.Morale;
-            if(!Meaningful)
+            const auto Impact=gunyutacticimpact::Read(*B,U);
+            if(!Impact.Line.IsEmpty())
+            { R.Caption=Impact.Caption;R.Line=Impact.Line; }
+            else if(!Meaningful)
             {
                 R.Caption=TEXT("一手では崩せなかった");
                 Say(TEXT("まだ踏ん張るか。次の策を！"),TEXT("守りは厚い。別の手で崩そう。"),TEXT("硬えな！ なら、攻め方を変える！"));
