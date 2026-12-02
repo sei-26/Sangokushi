@@ -34,6 +34,8 @@
 
 bool NpcTacticsSmokeTest(ATacticalField&);
 bool PrepareNpcTacticsPreview(ATacticalField&,int);
+bool TacticReadSmokeTest(ATacticalField&);
+bool PrepareTacticReadPreview(ATacticalField&,int);
 ATacticalGameMode::ATacticalGameMode()
 {
     PlayerControllerClass = ATacticalController::StaticClass();
@@ -618,6 +620,8 @@ void ATacticalController::PlayerTick(float Delta)
     {
         const bool bPassed=AccessibilitySmokeTest();FPlatformMisc::RequestExitWithStatus(false,bPassed ? 0:1);return;
     }
+    if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuTacticReadOnly")))
+    {const bool Passed=TacticReadSmokeTest(*Field) && Field->EnemyReadSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return;}
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuNpcTacticsOnly")))
     {const bool Passed=NpcTacticsSmokeTest(*Field);FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return;}
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuGuardHandoffOnly")))
@@ -1224,6 +1228,14 @@ void ATacticalController::PlayerTick(float Delta)
         Focus=Field->VisualUnits()[0].Position;LabelLayoutFrame=MAX_uint64;
         UE_LOG(LogTemp,Display,TEXT("GUNYU_NPC_TACTICS_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
         if(!Valid) {FPlatformMisc::RequestExitWithStatus(false,1);return;}
+    }
+    int TacticRead=0;
+    if(bCapture && Frames==8 && FParse::Value(FCommandLine::Get(),TEXT("TacticRead="),TacticRead))
+    {
+        const bool Valid=PrepareTacticReadPreview(*Field,TacticRead);CloseEpisode();bEnemyDetailsOpen=true;
+        Focus=Field->VisualUnits()[0].Position;LabelLayoutFrame=MAX_uint64;
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_TACTIC_READ_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
+        if(!Valid){FPlatformMisc::RequestExitWithStatus(false,1);return;}
     }
     if (bCapture && Frames == 150) FPlatformMisc::RequestExit(false);
 }

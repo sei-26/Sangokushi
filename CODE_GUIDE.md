@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-02：`JourneyTacticRead.*` が捕捉情報と公開された移動予測から戦法の対象・範囲・対処を読み、日時付きの実発動報告から現在の通知と再使用の目安を再構成する。`StrategistJourneyAI.cpp` と報告文を共有。UEの `TacticalEnemyPresentation`・`TacticalEnemyInterface` が敵情と範囲へ接続し、`TacticalTacticReadTests.cpp` が再生前後・保存・実抑制を確認する。[仕様](TACTIC_READ_AND_RESPONSE.md)。
+
 2026-12-02：`JourneyNpcTactics.*` が全NPCの観測・戦法条件・指示を扱い、`StrategistJourneyAI.cpp` の通常更新が実発動へ接続する。`CampaignDailyCombat.cpp` は火計の明示した狙い、`BattleIntelligence.cpp` は見えている継続効果を扱う。UEの `TacticalEnemyPresentation`・`TacticalEnemyInterface` と `TacticalPositionInterface` が敵情報と誤解しにくい配置表記へ接続。[仕様と検証](ALL_OFFICER_TACTICS.md)。
 
 2026-12-02：`JourneyCoordinatedRelief.*` が守備地点・二隊の準備・同じ周期の交代を扱い、`JourneyRealtime::Resolve` が通常の衝突判定と実移動へ接続する。UEの `TacticalMissionMarch` が入口、`TacticalReliefApproach` が守備隊を残す準備、`TacticalReliefCommands` が確定。保存32は明示連携だけを記録し、旧31の動作を保つ。[仕様と検証](COORDINATED_RELIEF.md)。

@@ -4,6 +4,7 @@
 #include "JourneyStrategicResponse.hpp"
 #include "JourneyCampaignSupport.hpp"
 #include "JourneyNpcTactics.hpp"
+#include "JourneyTacticRead.hpp"
 #include <memory>
 
 namespace frontline
@@ -244,7 +245,7 @@ namespace frontline
             const auto caster=std::find_if(world.armies.begin(),world.armies.end(),[&](const auto& a) {return a.general==event.general;});
             const int id=int(caster-world.armies.begin());const auto* contact=intelligence[0].Find(id);
             if(caster!=world.armies.end() && (event.faction==world.player || (contact && contact->current)))
-                Report(world.generals[event.general].name+U"が戦法「"+TacticName(event.tactic)+U"」を発動。士気15を消費。効果と再使用待ちを確認しよう。");
+                Report(NpcTacticReport(world,event));
             if(HasGrandBattle() && event.general==world.armies[AlliedArmy].general && event.tactic==Tactic::Rally)
                 Report(U"味方本隊が鼓舞を発動。太鼓に応え、周囲の兵が顔を上げた。");
             if(HasGuangzongVeterans(*this) && event.general==world.armies[7].general && event.tactic==Tactic::Rally)

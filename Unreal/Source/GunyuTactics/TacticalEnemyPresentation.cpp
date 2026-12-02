@@ -4,6 +4,7 @@
 #include "JourneyEpisode.hpp"
 #include "JourneyLuoyangGate.hpp"
 #include "JourneyBattleMomentum.hpp"
+#include "JourneyTacticRead.hpp"
 
 void ATacticalField::ToggleThreatOverlay()
 {
@@ -18,6 +19,7 @@ void ATacticalField::BuildEnemyPresentation()
     auto& H = State->HUD;
     H.bThreatOverlay = State->bThreatOverlay;
     H.EnemyPlanHint.Reset();
+    H.NpcTacticNotice=JourneyText(frontline::ReadNpcTacticNotice(J));
     H.EnemyCounter = TEXT("敵の札を選ぶと、対処のヒントと推定攻撃圏を表示。");
     for (const auto& Plan : J.ReadEnemyPlans())
     {
@@ -61,6 +63,9 @@ void ATacticalField::BuildEnemyPresentation()
         Read.bSelected = Plan.army == State->Target;
         if(frontline::HasLuoyangColumn(J) && J.world.tiles[J.goal].owner==0 && Plan.role==frontline::JourneyEnemyRole::Reserve)
         { Read.Intent=TEXT("門を捨て、東へ退く見込み");Read.Counter=TEXT("追撃へ全員を回すと門前が空く。本隊を先に通すか、追う隊だけを分けよう。"); }
+        const auto TacticRead=frontline::ReadNpcTacticThreat(J,Plan);
+        Read.TacticThreat=JourneyText(TacticRead.summary);
+        if(!Read.TacticThreat.IsEmpty()) Read.Counter=JourneyText(TacticRead.counter)+TEXT("\n")+Read.Counter+TEXT("\n")+JourneyText(TacticRead.detail);
         if (Read.bSelected)
         {
             if(J.battleReview.momentum.tracked && (frontline::MomentumSources&(1<<Plan.army)))
@@ -87,6 +92,7 @@ void ATacticalField::BuildEnemyPresentation()
             H.EnemyPlanHint=DoctrineHint;
             H.ThreatFrom = Plan.from; H.ThreatNext = Plan.next;
             for (int Tile : Plan.danger) H.ThreatCells.Add(Tile);
+            for (int Tile : TacticRead.area) H.ThreatCells.AddUnique(Tile);
         }
         H.EnemyReads.Add(MoveTemp(Read));
     }

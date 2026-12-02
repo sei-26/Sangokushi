@@ -144,7 +144,7 @@ struct FJourneyPresentation
 struct FEnemyReadPresentation
 {
     int Tile = -1;
-    FString Name, Intent, Counter;
+    FString Name, Intent, Counter, TacticThreat;
     bool bSelected = false;
 };
 struct FBattleNoticePresentation
@@ -313,7 +313,7 @@ struct FTacticalPresentation
     TArray<FEnemyReadPresentation> EnemyReads;
     TArray<int> ThreatCells;
     int ThreatFrom = -1, ThreatNext = -1;
-    FString EnemyCounter,CommandGuide,VeteranStatus;
+    FString EnemyCounter,CommandGuide,VeteranStatus,NpcTacticNotice;
     bool bThreatOverlay = true;
     FString SelectedTacticName, TacticAvailability;
     bool bTacticUnavailable=false;
