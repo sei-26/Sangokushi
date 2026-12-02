@@ -102,6 +102,7 @@ namespace frontline
 			snapshot.arm = army.arm;
 			snapshot.stance = army.stance;
 			snapshot.scouting = army.scouting;
+			snapshot.tacticLeft = army.tacticLeft; // An active effect is visible; queued orders and cooldown remain private.
 			snapshot.retreat = army.retreat;
 			found->observed = snapshot;
 		}

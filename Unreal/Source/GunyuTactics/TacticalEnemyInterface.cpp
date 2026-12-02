@@ -5,6 +5,7 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScrollBox.h"
 
 using namespace gunyuui;
 
@@ -65,9 +66,10 @@ void ATacticalController::BuildEnemyInterface(TSharedRef<SCanvas> Canvas)
         .Visibility_Lambda([this] { return bEnemyDetailsOpen && Field->Presentation().bBattle && !Field->Presentation().Position.bVisible && !Field->IsPlaying() && !bTacticPickerOpen ? EVisibility::Visible : EVisibility::Collapsed; })
         [SNew(SVerticalBox)
          + SVerticalBox::Slot().AutoHeight()[Label([] { return TEXT("軍師の読み / 見える敵からの推定"); },17,Gold)]
-         + SVerticalBox::Slot().AutoHeight().Padding(0,8)[Label([this] { return Field->Presentation().EnemyCounter; },14)]
+         + SVerticalBox::Slot().FillHeight(1).Padding(0,8)[SNew(SScrollBox)
+           + SScrollBox::Slot()[Label([this] { return Field->Presentation().EnemyCounter; },14)]]
          + SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
             + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label([] { return TEXT("朱＝推定攻撃圏。点線矢印＝移動の見込み。視界外は不明。"); },11)]
             + SHorizontalBox::Slot().AutoWidth()[Button([this] { return Field->Presentation().bThreatOverlay ? TEXT("攻撃圏 ON") : TEXT("攻撃圏 OFF"); },[this] { Field->ToggleThreatOverlay(); },[] { return true; },true)]]];
-    InputPanels.Add(Detail);Canvas->AddSlot().Position_Lambda([this] { return FVector2D(16,gunyucommandlayout::EnemyDetailTop(bDetailedBattle)); }).Size(FVector2D(700,132))[Detail];
+    InputPanels.Add(Detail);Canvas->AddSlot().Position_Lambda([this] { return FVector2D(16,gunyucommandlayout::EnemyDetailTop(bDetailedBattle)); }).Size(FVector2D(700,210))[Detail];
 }

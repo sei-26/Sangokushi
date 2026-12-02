@@ -469,11 +469,11 @@ int main()
         pressure->RefreshIntelligence();
         auto disrupted=std::make_unique<StrategistJourney>(*pressure);
         disrupted->chain.disordered[3]=true;
-        assert(disrupted->EndTurn() && disrupted->world.tacticEvents.empty());
-        assert(pressure->EndTurn() &&
-            pressure->world.tacticEvents.size()==1 && pressure->world.tacticEvents[0].general==3);
+        auto Casts=[](const StrategistJourney& j) {return std::count_if(j.world.tacticEvents.begin(),j.world.tacticEvents.end(),[](const auto& e) {return e.general==3;});};
+        assert(disrupted->EndTurn() && Casts(*disrupted)==0);
+        assert(pressure->EndTurn() && Casts(*pressure)==1);
         assert(pressure->world.armies[3].morale>disrupted->world.armies[3].morale);
-        assert(pressure->EndTurn() && pressure->world.tacticEvents.empty());
+        assert(pressure->EndTurn() && Casts(*pressure)==0);
     }
     assert(BattlefieldTerrain(YellowTurbanMission,8,8)==Terrain::Forest);
     assert(EncodeJourneySave(*old,after) && DecodeJourneySave(after,*old));

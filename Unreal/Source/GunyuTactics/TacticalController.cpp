@@ -32,6 +32,8 @@
 #include "ProfilingDebugging/CsvProfiler.h"
 #include "HAL/IConsoleManager.h"
 
+bool NpcTacticsSmokeTest(ATacticalField&);
+bool PrepareNpcTacticsPreview(ATacticalField&,int);
 ATacticalGameMode::ATacticalGameMode()
 {
     PlayerControllerClass = ATacticalController::StaticClass();
@@ -616,6 +618,8 @@ void ATacticalController::PlayerTick(float Delta)
     {
         const bool bPassed=AccessibilitySmokeTest();FPlatformMisc::RequestExitWithStatus(false,bPassed ? 0:1);return;
     }
+    if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuNpcTacticsOnly")))
+    {const bool Passed=NpcTacticsSmokeTest(*Field);FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return;}
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuGuardHandoffOnly")))
     {
         const bool Passed=Field->CoordinatedReliefSmokeTest() && Field->ReliefSmokeTest() && ReliefInterfaceSmokeTest() &&
@@ -1211,6 +1215,14 @@ void ATacticalController::PlayerTick(float Delta)
         const bool Valid=ReliefTogether==0 ? H.MissionMarch.bCanRelief:ReliefTogether==1 ? Field->CanQueueGuardedReliefApproach():
             ReliefTogether==2 ? H.Position.Relief.bCanIssue:!H.Position.bVisible;
         UE_LOG(LogTemp,Display,TEXT("GUNYU_COORDINATED_RELIEF_CAPTURE: %s (%d)"),Valid ? TEXT("PASS"):TEXT("FAIL"),ReliefTogether);
+        if(!Valid) {FPlatformMisc::RequestExitWithStatus(false,1);return;}
+    }
+    int NpcTactics=0;
+    if(bCapture && Frames==8 && FParse::Value(FCommandLine::Get(),TEXT("NpcTactics="),NpcTactics))
+    {
+        const bool Valid=PrepareNpcTacticsPreview(*Field,NpcTactics);CloseEpisode();bEnemyDetailsOpen=true;
+        Focus=Field->VisualUnits()[0].Position;LabelLayoutFrame=MAX_uint64;
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_NPC_TACTICS_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
         if(!Valid) {FPlatformMisc::RequestExitWithStatus(false,1);return;}
     }
     if (bCapture && Frames == 150) FPlatformMisc::RequestExit(false);

@@ -36,7 +36,7 @@ void ATacticalField::BuildEnemyPresentation()
         if(J.campaignFlow && Plan.intent==frontline::JourneyEnemyIntent::Guard && Plan.next!=Plan.from)
         { Read.Intent=TEXT("包囲を避けて再配置する見込み");Read.Counter=TEXT("移動できれば固守が緩む。混乱で足を止め、挟撃する手もある。"); }
         if(Read.Name==JourneyText(frontline::EpisodeSpeakerName(frontline::ZhangLiang)))
-            Read.Counter+=TEXT("\n張梁は士気が落ちると、接敵中に一度だけ鼓舞。混乱で止められる。");
+            Read.Counter+=TEXT("\n張梁は士気が落ちると鼓舞。混乱で発動を止められる。");
         if(J.HasSunJian() && Plan.army==3)
             Read.Counter=TEXT("呂布は平地で接敵すると騎兵突撃。森へ引くか、混乱で発動を止めよう。");
         if(J.HasGrandStrategy() && Plan.army==4 && Plan.role==frontline::JourneyEnemyRole::Counterattack &&
@@ -54,6 +54,10 @@ void ATacticalField::BuildEnemyPresentation()
             }
             else { Read.Intent=TEXT("孫堅の旗へ反撃する見込み");Read.Counter=TEXT("本隊のそばで支え合い、騎兵を混乱か戦意低下へ。孤立した隊へ狙いを変えることもある。"); }
         }
+        const auto Native=J.world.generals[Seen->observed.general].tactic;
+        Read.Counter+=TEXT("\n戦法：")+JourneyText(frontline::TacticName(Native))+TEXT("。士気30以上・発動で15消費。混乱中は不可、再使用は30更新後。\n")+
+            JourneyText(frontline::TacticDescription(Native)).Replace(TEXT("日間"),TEXT("更新"));
+        if(Seen->observed.tacticLeft>0) Read.Intent+=TEXT(" ／ ")+JourneyText(frontline::TacticName(Native))+TEXT(" 発動中");
         Read.bSelected = Plan.army == State->Target;
         if(frontline::HasLuoyangColumn(J) && J.world.tiles[J.goal].owner==0 && Plan.role==frontline::JourneyEnemyRole::Reserve)
         { Read.Intent=TEXT("門を捨て、東へ退く見込み");Read.Counter=TEXT("追撃へ全員を回すと門前が空く。本隊を先に通すか、追う隊だけを分けよう。"); }

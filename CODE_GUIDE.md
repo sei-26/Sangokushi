@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-02：`JourneyNpcTactics.*` が全NPCの観測・戦法条件・指示を扱い、`StrategistJourneyAI.cpp` の通常更新が実発動へ接続する。`CampaignDailyCombat.cpp` は火計の明示した狙い、`BattleIntelligence.cpp` は見えている継続効果を扱う。UEの `TacticalEnemyPresentation`・`TacticalEnemyInterface` と `TacticalPositionInterface` が敵情報と誤解しにくい配置表記へ接続。[仕様と検証](ALL_OFFICER_TACTICS.md)。
+
 2026-12-02：`JourneyCoordinatedRelief.*` が守備地点・二隊の準備・同じ周期の交代を扱い、`JourneyRealtime::Resolve` が通常の衝突判定と実移動へ接続する。UEの `TacticalMissionMarch` が入口、`TacticalReliefApproach` が守備隊を残す準備、`TacticalReliefCommands` が確定。保存32は明示連携だけを記録し、旧31の動作を保つ。[仕様と検証](COORDINATED_RELIEF.md)。
 
 2026-12-01：`JourneyCommitment.*` が現在の持ち場・離れる注意・残量を読む。UEの `TacticalPresentation.cpp`・`TacticalRosterInterface.cpp` が武将カードへ、`TacticalDecisionBrief.*` が三人の任意選択へ、`TacticalMissionMarch.cpp` が両方の旗と潜伏の保護へ共有する。候補のスナップショットは表示用で保存形式を増やさない。共通 `JourneyCommitmentTests.cpp` とNativeの判断・行軍検証が確認する。[仕様](OFFICER_COMMITMENT_AND_TAKEOVER.md)。

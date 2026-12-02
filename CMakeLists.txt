@@ -11,6 +11,7 @@ add_library(sangokushi_rules STATIC
     NewGame/JourneyReserveWork.cpp
     NewGame/JourneyCommitment.cpp
     NewGame/JourneyCoordinatedRelief.cpp
+    NewGame/JourneyNpcTactics.cpp
     NewGame/JourneyChoiceTradeoff.cpp
     NewGame/JourneyStrategyLegacy.cpp
     NewGame/JourneyMissionImpact.cpp
@@ -182,6 +183,7 @@ if(BUILD_TESTING)
     add_rules_test(journey_xuzhou_opportunity tests/JourneyXuzhouOpportunityTests.cpp)
     add_rules_test(journey_commitment tests/JourneyCommitmentTests.cpp)
     add_rules_test(journey_coordinated_relief tests/JourneyCoordinatedReliefTests.cpp)
+    add_rules_test(journey_npc_tactics tests/JourneyNpcTacticsTests.cpp)
     add_rules_test(journey_council_decision tests/JourneyCouncilDecisionTests.cpp)
     add_rules_test(journey_epic_campaign tests/JourneyEpicCampaignTests.cpp)
     add_rules_test(journey_coalition_grand tests/JourneyCoalitionGrandTests.cpp)

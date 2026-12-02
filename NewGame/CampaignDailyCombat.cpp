@@ -46,6 +46,10 @@ namespace frontline
 						nearest = MapDistance(a.tile, armies[j].tile);
 						victim = j;
 					}
+                // An explicit in-range aim takes priority over a nearer hidden unit.
+                for(int j=0;j<int(armies.size());++j)
+                    if(armies[j].troops>0 && Hostile(a.faction,armies[j].faction) && armies[j].tile==a.target &&
+                       MapDistance(a.tile,armies[j].tile)<=2) {victim=j;break;}
 				const int c = CityAt(a.target);
 				const int damage = 120 + g.intelligence * 2;
 				if (victim >= 0)

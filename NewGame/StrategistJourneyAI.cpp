@@ -3,6 +3,7 @@
 #include "JourneyLuoyangGate.hpp"
 #include "JourneyStrategicResponse.hpp"
 #include "JourneyCampaignSupport.hpp"
+#include "JourneyNpcTactics.hpp"
 #include <memory>
 
 namespace frontline
@@ -189,12 +190,6 @@ namespace frontline
             }
         if(mainMoved) AdvanceGrandForcedMarch(*this);
         if(IsPortAssault()) ExpirePortOpening();
-        if(HasGrandBattle() && TacticChain::Living(world,AlliedArmy))
-            for(int officer=0;officer<3;++officer)
-                if(TacticChain::Living(world,officer) && world.armies[officer].morale<45 &&
-                   world.MapDistance(world.armies[officer].tile,world.armies[AlliedArmy].tile)<=2 &&
-                   world.ActivateTactic(AlliedArmy,true))
-                { Report(U"味方本隊が鼓舞を発動。太鼓に応え、周囲の兵が顔を上げた。");break; }
         QueueGuangzongVeteranSupport(*this);
         UpdateBianshuiSupport(*this);
         RefreshIntelligence();
@@ -237,23 +232,21 @@ namespace frontline
                     if(main.tile!=after) { main.food-=100;main.morale-=3; }
                 }
             }
-            const auto& cavalry=world.armies[3];
-            if(!chain.disordered[3] && world.tiles[cavalry.tile].terrain==Terrain::Plain &&
-               intelligence[1].EnemyNear(world,cavalry.tile,1))
-                world.ActivateTactic(3,true);
-            if(HasYangrenStrategy() && battleReview.grand.yangren.counterOn && TacticChain::Living(world,8) && !chain.disordered[8] &&
-                world.tiles[world.armies[8].tile].terrain==Terrain::Plain && intelligence[1].EnemyNear(world,world.armies[8].tile,1))
-                world.ActivateTactic(8,true);
         }
-        if(campaignFlow && mission==YellowTurbanMission && world.generals[3].tactic==Tactic::Rally &&
-           !chain.disordered[3] && world.armies[3].morale<=85 &&
-           intelligence[1].EnemyNear(world,world.armies[3].tile,1))
-            world.ActivateTactic(3,true);
+        RefreshIntelligence(); // The main army can also have moved during this cycle.
+        const auto tacticAims=QueueJourneyNpcTactics(*this);
         // Shared combat remains authoritative. Ambushers halve ordinary offense.
         for (int i = 0; i < 3; ++i) world.armies[i].scouting = chain.concealed[i];
         world.AdvanceBattleDay();
+        RestoreJourneyNpcTacticAims(*this,tacticAims);
         for(const auto& event:world.tacticEvents)
         {
+            const auto caster=std::find_if(world.armies.begin(),world.armies.end(),[&](const auto& a) {return a.general==event.general;});
+            const int id=int(caster-world.armies.begin());const auto* contact=intelligence[0].Find(id);
+            if(caster!=world.armies.end() && (event.faction==world.player || (contact && contact->current)))
+                Report(world.generals[event.general].name+U"が戦法「"+TacticName(event.tactic)+U"」を発動。士気15を消費。効果と再使用待ちを確認しよう。");
+            if(HasGrandBattle() && event.general==world.armies[AlliedArmy].general && event.tactic==Tactic::Rally)
+                Report(U"味方本隊が鼓舞を発動。太鼓に応え、周囲の兵が顔を上げた。");
             if(HasGuangzongVeterans(*this) && event.general==world.armies[7].general && event.tactic==Tactic::Rally)
                 Report(U"広宗の義兵が「鼓舞」を発動。兵たち「今度は俺たちが支える！ 」"+world.generals[GuangzongVeteranOfficer(*this)].name+U"隊の近くへ、あの日救った旗が並んだ。");
             if(HasBianshuiSupport(*this) && event.general==world.armies[7].general && event.tactic==Tactic::Rally)

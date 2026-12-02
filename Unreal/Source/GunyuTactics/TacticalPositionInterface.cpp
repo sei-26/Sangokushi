@@ -30,7 +30,8 @@ void ATacticalController::BuildTacticPositionInterface(TSharedRef<SCanvas> Canva
         auto Text=[this,I]
         {
             const auto& Cells=Field->Presentation().Position.Cells;if(!Cells.IsValidIndex(I)) return FString();
-            const auto& C=Cells[I];return FString::Printf(TEXT("%d  %s"),I+1,!C.bMoveAllowed ? TEXT("進めない"):C.bReady ? TEXT("戦法可"):TEXT("戦法不可"));
+            const auto& C=Cells[I];return FString::Printf(TEXT("%d  %s"),I+1,!C.bMoveAllowed ? TEXT("進めない"):
+                Field->Presentation().Position.Relief.bVisible ? TEXT("前進可"):C.bReady ? TEXT("発動圏内"):TEXT("射程・条件外"));
         };
         auto Pick=[this,I] { const auto& Cells=Field->Presentation().Position.Cells;if(Cells.IsValidIndex(I)) Field->SelectTacticPosition(Cells[I].Tile);IgnoreMapInputThroughFrame=Frames+1; };
         auto Color=[this,I] { const auto& Cells=Field->Presentation().Position.Cells;return FSlateColor(Cells.IsValidIndex(I) ? PositionColor(Cells[I]):FLinearColor::White); };
