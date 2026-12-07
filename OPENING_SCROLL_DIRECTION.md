@@ -30,6 +30,10 @@
 
 ## 仮音声と未実装の境界
 
+ユーザーは仮音声について「声が機械的で迫力がない」と評価した。Microsoft Ichiroの試し読みは完成用の声として採用しない。画づくりと四段の原稿は維持し、声の制作手段と演技を見直す。[収録用の声・間・発音・比較方法](Unreal/ArtSource/Opening/Concepts/narration-performance-v1.json) を準備した。
+
+自然な声を選んで全編を収録する専用の候補としてHeyGen Video, Voice & Avatarを確認したが、確認時点では未導入・未接続。案内しただけで接続済みとは扱わない。実際に返された声から短い同一原稿を最大二つの候補で比較し、自然な抑揚と重みを確かめてから全編へ進む。新しい音声はまだ生成していない。
+
 原稿は [構造化したテキスト](Unreal/ArtSource/Opening/Concepts/scroll-narration-v1.json) にも保存。Windowsのローカル音声 `Microsoft Ichiro` による試し読みは `Unreal/Tools/preview_opening_narration.ps1` で作る。`Intermediate/scroll-narration-demo-v1/narration-demo.wav` と各場面の実際の時間を示す `timing.json` が出る。年号と固有名詞の読みを明示し、無音ではないPCMの音声を検証する。
 
 これは声と間の検討用の合成音声で、最終的な声優の演技・声質の完成版ではない。ゲームへはまだ取り込まず、四場面の映像もまだ動かしていない。完成時は、語りを聞き取れるよう音楽を下げ、スキップ・再視聴・進行保持を維持する。
