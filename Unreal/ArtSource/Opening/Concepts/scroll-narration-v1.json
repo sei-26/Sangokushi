@@ -1,0 +1,34 @@
+{
+  "status": "Proposed original script; storyboard times are tentative, final picture will follow the recorded voice",
+  "date": "2026-12-07",
+  "historical_basis": "Yellow Turban uprising in 184; young strategist is the game's fictional protagonist",
+  "history_source": "https://openresearch-repository.anu.edu.au/server/api/core/bitstreams/3df5d9aa-26db-44c1-8372-14d21d5a4250/content",
+  "voice_direction": "落ち着いた語り。煽りすぎず、短い間を置く。史実の状況から人物、最後に主人公へ。",
+  "demo_voice": "Microsoft Ichiro, Windows local synthesis; temporary timing audition only, not the final performance or a shipped game asset",
+  "scenes": [
+    {
+      "id": "empire",
+      "imageStart": 0,
+      "imageEnd": 8,
+      "text": "一八四年。漢王朝の威光が衰えるなか、人々の暮らしは、荒廃していた。"
+    },
+    {
+      "id": "uprising",
+      "imageStart": 8,
+      "imageEnd": 18,
+      "text": "苦しむ民は、黄巾の下に集う。各地に上がる蜂起の火は、やがて大きな戦乱へと広がっていく。"
+    },
+    {
+      "id": "heroes",
+      "imageStart": 18,
+      "imageEnd": 30,
+      "text": "劉備、関羽、張飛。乱世に立つ者たちは、己の志を胸に、まだ見ぬ明日へ歩みを進める。"
+    },
+    {
+      "id": "strategist",
+      "imageStart": 30,
+      "imageEnd": 45,
+      "text": "そして、一人の若者もまた、彼らと出会う。名もなき軍師の一手が、英雄たちの運命を動かし始める。"
+    }
+  ]
+}
