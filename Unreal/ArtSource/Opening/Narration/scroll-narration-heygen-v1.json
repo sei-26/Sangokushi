@@ -1,0 +1,29 @@
+{
+  "status": "Generated master; awaiting listening review; not integrated into the game",
+  "date": "2026-12-07",
+  "provider": "HeyGen",
+  "voice_id": "020bc85d51364adf8267140bb80521b2",
+  "voice_name": "Kenichi - Deep & Reflective",
+  "language": "ja",
+  "generation_calls": 1,
+  "request": {
+    "voiceId": "020bc85d51364adf8267140bb80521b2",
+    "text": "[serious] 百八十四年。[pause]漢王朝の威光が衰えるなか、人々の暮らしは、荒廃していた。\n\n苦しむ民は、こうきんの下に集う。各地に上がる蜂起の火は、やがて大きな戦乱へと広がっていく。\n\nりゅうび、かんう、ちょうひ。乱世に立つ者たちは、己の志を胸に、まだ見ぬ明日へ歩みを進める。\n\nそして、一人の若者もまた、彼らと出会う。名もなき軍師のいってが、英雄たちの運命を動かし始める。",
+    "language": "ja",
+    "withTimestamps": true
+  },
+  "model": "Not specified in request; server-selected model not reported in response",
+  "written_script": "一八四年。漢王朝の威光が衰えるなか、人々の暮らしは、荒廃していた。\n\n苦しむ民は、黄巾の下に集う。各地に上がる蜂起の火は、やがて大きな戦乱へと広がっていく。\n\n劉備、関羽、張飛。乱世に立つ者たちは、己の志を胸に、まだ見ぬ明日へ歩みを進める。\n\nそして、一人の若者もまた、彼らと出会う。名もなき軍師の一手が、英雄たちの運命を動かし始める。",
+  "normalization_notes": [
+    "一八四年 -> 百八十四年",
+    "黄巾 -> こうきん",
+    "劉備、関羽、張飛 -> りゅうび、かんう、ちょうひ",
+    "一手 -> いって"
+  ],
+  "processing": "Original returned WAV; no time-stretch, pitch shift, music, gain changes or edits",
+  "response_duration_seconds": 32.65947845804989,
+  "source_audio_url": "https://resource2.heygen.ai/text_to_speech/04b3ffff3e6740b3880c3aaae2078337/020bc85d51364adf8267140bb80521b2/id=b775334d8dca41ba85b66677a0983e10.wav",
+  "master": "scroll-narration-heygen-v1.wav",
+  "timing_file": "scroll-narration-heygen-v1-timing.json",
+  "verification_file": "scroll-narration-heygen-v1-verification.json"
+}

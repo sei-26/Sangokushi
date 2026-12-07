@@ -1,9 +1,13 @@
 {
-  "status": "Production brief prepared; natural-voice generation is pending a confirmed service connection. No replacement voice has been generated.",
+  "status": "HeyGen connected; one full narration generated and saved; awaiting listening review; not integrated into the game",
   "date": "2026-12-07",
   "user_feedback": "声が機械的で迫力がない",
   "script_source": "Unreal/ArtSource/Opening/Concepts/scroll-narration-v1.json",
-  "preserve": ["Approved scroll-and-portrait art direction", "Original four-part narration text", "Existing game progression and current opening"],
+  "preserve": [
+    "Approved scroll-and-portrait art direction",
+    "Original four-part narration text",
+    "Existing game progression and current opening"
+  ],
   "language": "ja-JP",
   "audition_text": "一八四年。漢王朝の威光が衰えるなか、人々の暮らしは、荒廃していた。",
   "reading_notes": {
@@ -28,13 +32,25 @@
     }
   ],
   "workflow": [
-    "Use actual voices returned by a connected voice-generation service; do not invent voice IDs or claim a voice is available before checking.",
-    "Render the same short audition with at most two suitable voices, dry and without music, so naturalness can be judged.",
-    "Keep the original script. Produce the full narration only after choosing the stronger voice; direct each of four passages individually and preserve voice identity.",
-    "Check pronunciation, breaths, meaningful emphasis, sentence endings and clipping. A valid WAV alone does not establish performance quality.",
-    "Set picture timings from the accepted recording. Mix the existing original music below the spoken words and retain a dry narration master."
+    "Inspect active Japanese voices and catalog previews; do not generate unnecessary audition samples.",
+    "Choose a catalog voice and generate one coherent take of the existing four-part script with supported delivery controls; preserve original and normalized text.",
+    "Retain the original returned audio and timing metadata. Check WAV integrity and clipping separately from listening quality.",
+    "Evaluate pronunciation, breaths, emphasis and sentence endings by listening before treating the take as accepted. The agent has not completed this review.",
+    "Set picture timings from the accepted recording, keep control tags out of subtitles, mix music below spoken words and retain a dry master."
   ],
-  "not_accepted": ["Microsoft Ichiro demo as a final production voice", "Pitch-shifting or slowing the old demo presented as a new natural performance", "Imitating a named real narrator's identity"],
+  "not_accepted": [
+    "Microsoft Ichiro demo as a final production voice",
+    "Pitch-shifting or slowing the old demo presented as a new natural performance",
+    "Imitating a named real narrator's identity"
+  ],
   "candidate_service": "HeyGen Video, Voice & Avatar",
-  "candidate_service_state": "Not installed or connected at the last discovery. A suggestion has been provided; do not treat it as a confirmed connection."
+  "candidate_service_state": "Connection confirmed by user and successful tool calls on 2026-12-07",
+  "generated_take": {
+    "metadata": "Unreal/ArtSource/Opening/Narration/scroll-narration-heygen-v1.json",
+    "voice_name": "Kenichi - Deep & Reflective",
+    "duration_seconds": 32.65947845804989,
+    "generation_calls": 1,
+    "listening_review": "pending",
+    "runtime_integration": false
+  }
 }

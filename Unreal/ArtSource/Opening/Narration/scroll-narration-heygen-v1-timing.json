@@ -1,0 +1,1748 @@
+{
+  "duration": 32.65947845804989,
+  "original_characters": [
+    {
+      "text": "[",
+      "start_time": 0,
+      "end_time": 0.03
+    },
+    {
+      "text": "s",
+      "start_time": 0.03,
+      "end_time": 0.06
+    },
+    {
+      "text": "e",
+      "start_time": 0.06,
+      "end_time": 0.09
+    },
+    {
+      "text": "r",
+      "start_time": 0.09,
+      "end_time": 0.119
+    },
+    {
+      "text": "i",
+      "start_time": 0.119,
+      "end_time": 0.149
+    },
+    {
+      "text": "o",
+      "start_time": 0.149,
+      "end_time": 0.179
+    },
+    {
+      "text": "u",
+      "start_time": 0.179,
+      "end_time": 0.209
+    },
+    {
+      "text": "s",
+      "start_time": 0.209,
+      "end_time": 0.239
+    },
+    {
+      "text": "]",
+      "start_time": 0.239,
+      "end_time": 0.269
+    },
+    {
+      "text": " ",
+      "start_time": 0.269,
+      "end_time": 0.299
+    },
+    {
+      "text": "百",
+      "start_time": 0.299,
+      "end_time": 0.597
+    },
+    {
+      "text": "八",
+      "start_time": 0.597,
+      "end_time": 0.853
+    },
+    {
+      "text": "十",
+      "start_time": 0.853,
+      "end_time": 1.152
+    },
+    {
+      "text": "四",
+      "start_time": 1.152,
+      "end_time": 1.365
+    },
+    {
+      "text": "年",
+      "start_time": 1.365,
+      "end_time": 1.493
+    },
+    {
+      "text": "。",
+      "start_time": 1.493,
+      "end_time": 1.493
+    },
+    {
+      "text": "[",
+      "start_time": 2.048,
+      "end_time": 2.048
+    },
+    {
+      "text": "p",
+      "start_time": 2.048,
+      "end_time": 2.048
+    },
+    {
+      "text": "a",
+      "start_time": 2.048,
+      "end_time": 2.048
+    },
+    {
+      "text": "u",
+      "start_time": 2.048,
+      "end_time": 2.048
+    },
+    {
+      "text": "s",
+      "start_time": 2.048,
+      "end_time": 2.048
+    },
+    {
+      "text": "e",
+      "start_time": 2.048,
+      "end_time": 2.048
+    },
+    {
+      "text": "]",
+      "start_time": 2.048,
+      "end_time": 2.048
+    },
+    {
+      "text": "漢",
+      "start_time": 2.048,
+      "end_time": 2.261
+    },
+    {
+      "text": "王",
+      "start_time": 2.261,
+      "end_time": 2.517
+    },
+    {
+      "text": "朝",
+      "start_time": 2.517,
+      "end_time": 2.688
+    },
+    {
+      "text": "の",
+      "start_time": 2.688,
+      "end_time": 2.859
+    },
+    {
+      "text": "威",
+      "start_time": 2.859,
+      "end_time": 2.944
+    },
+    {
+      "text": "光",
+      "start_time": 2.944,
+      "end_time": 3.157
+    },
+    {
+      "text": "が",
+      "start_time": 3.157,
+      "end_time": 3.371
+    },
+    {
+      "text": "衰",
+      "start_time": 3.371,
+      "end_time": 3.413
+    },
+    {
+      "text": "え",
+      "start_time": 3.413,
+      "end_time": 3.712
+    },
+    {
+      "text": "る",
+      "start_time": 3.712,
+      "end_time": 3.797
+    },
+    {
+      "text": "な",
+      "start_time": 3.797,
+      "end_time": 3.968
+    },
+    {
+      "text": "か",
+      "start_time": 3.968,
+      "end_time": 4.139
+    },
+    {
+      "text": "、",
+      "start_time": 4.139,
+      "end_time": 4.48
+    },
+    {
+      "text": "人",
+      "start_time": 4.48,
+      "end_time": 4.821
+    },
+    {
+      "text": "々",
+      "start_time": 4.821,
+      "end_time": 4.992
+    },
+    {
+      "text": "の",
+      "start_time": 4.992,
+      "end_time": 5.12
+    },
+    {
+      "text": "暮",
+      "start_time": 5.12,
+      "end_time": 5.248
+    },
+    {
+      "text": "ら",
+      "start_time": 5.248,
+      "end_time": 5.333
+    },
+    {
+      "text": "し",
+      "start_time": 5.333,
+      "end_time": 5.461
+    },
+    {
+      "text": "は",
+      "start_time": 5.461,
+      "end_time": 5.589
+    },
+    {
+      "text": "、",
+      "start_time": 5.589,
+      "end_time": 5.803
+    },
+    {
+      "text": "荒",
+      "start_time": 5.803,
+      "end_time": 5.973
+    },
+    {
+      "text": "廃",
+      "start_time": 5.973,
+      "end_time": 6.187
+    },
+    {
+      "text": "し",
+      "start_time": 6.187,
+      "end_time": 6.315
+    },
+    {
+      "text": "て",
+      "start_time": 6.315,
+      "end_time": 6.443
+    },
+    {
+      "text": "い",
+      "start_time": 6.443,
+      "end_time": 6.485
+    },
+    {
+      "text": "た",
+      "start_time": 6.485,
+      "end_time": 6.656
+    },
+    {
+      "text": "。",
+      "start_time": 6.656,
+      "end_time": 7.083
+    },
+    {
+      "text": "\n",
+      "start_time": 7.083,
+      "end_time": 7.189
+    },
+    {
+      "text": "\n",
+      "start_time": 7.189,
+      "end_time": 7.296
+    },
+    {
+      "text": "苦",
+      "start_time": 7.296,
+      "end_time": 7.424
+    },
+    {
+      "text": "し",
+      "start_time": 7.424,
+      "end_time": 7.637
+    },
+    {
+      "text": "む",
+      "start_time": 7.637,
+      "end_time": 7.808
+    },
+    {
+      "text": "民",
+      "start_time": 7.808,
+      "end_time": 7.893
+    },
+    {
+      "text": "は",
+      "start_time": 7.893,
+      "end_time": 8.192
+    },
+    {
+      "text": "、",
+      "start_time": 8.192,
+      "end_time": 8.363
+    },
+    {
+      "text": "こ",
+      "start_time": 8.363,
+      "end_time": 8.491
+    },
+    {
+      "text": "う",
+      "start_time": 8.491,
+      "end_time": 8.619
+    },
+    {
+      "text": "き",
+      "start_time": 8.619,
+      "end_time": 8.704
+    },
+    {
+      "text": "ん",
+      "start_time": 8.704,
+      "end_time": 8.789
+    },
+    {
+      "text": "の",
+      "start_time": 8.789,
+      "end_time": 8.96
+    },
+    {
+      "text": "下",
+      "start_time": 8.96,
+      "end_time": 9.173
+    },
+    {
+      "text": "に",
+      "start_time": 9.173,
+      "end_time": 9.301
+    },
+    {
+      "text": "集",
+      "start_time": 9.301,
+      "end_time": 9.472
+    },
+    {
+      "text": "う",
+      "start_time": 9.472,
+      "end_time": 9.685
+    },
+    {
+      "text": "。",
+      "start_time": 9.685,
+      "end_time": 10.069
+    },
+    {
+      "text": "各",
+      "start_time": 10.069,
+      "end_time": 10.325
+    },
+    {
+      "text": "地",
+      "start_time": 10.325,
+      "end_time": 10.453
+    },
+    {
+      "text": "に",
+      "start_time": 10.453,
+      "end_time": 10.581
+    },
+    {
+      "text": "上",
+      "start_time": 10.581,
+      "end_time": 10.624
+    },
+    {
+      "text": "が",
+      "start_time": 10.624,
+      "end_time": 10.752
+    },
+    {
+      "text": "る",
+      "start_time": 10.752,
+      "end_time": 10.88
+    },
+    {
+      "text": "蜂",
+      "start_time": 10.88,
+      "end_time": 11.093
+    },
+    {
+      "text": "起",
+      "start_time": 11.093,
+      "end_time": 11.392
+    },
+    {
+      "text": "の",
+      "start_time": 11.392,
+      "end_time": 11.52
+    },
+    {
+      "text": "火",
+      "start_time": 11.52,
+      "end_time": 11.733
+    },
+    {
+      "text": "は",
+      "start_time": 11.733,
+      "end_time": 11.861
+    },
+    {
+      "text": "、",
+      "start_time": 11.861,
+      "end_time": 12.288
+    },
+    {
+      "text": "や",
+      "start_time": 12.288,
+      "end_time": 12.459
+    },
+    {
+      "text": "が",
+      "start_time": 12.459,
+      "end_time": 12.544
+    },
+    {
+      "text": "て",
+      "start_time": 12.544,
+      "end_time": 12.715
+    },
+    {
+      "text": "大",
+      "start_time": 12.715,
+      "end_time": 13.141
+    },
+    {
+      "text": "き",
+      "start_time": 13.141,
+      "end_time": 13.312
+    },
+    {
+      "text": "な",
+      "start_time": 13.312,
+      "end_time": 13.397
+    },
+    {
+      "text": "戦",
+      "start_time": 13.397,
+      "end_time": 13.611
+    },
+    {
+      "text": "乱",
+      "start_time": 13.611,
+      "end_time": 13.867
+    },
+    {
+      "text": "へ",
+      "start_time": 13.867,
+      "end_time": 13.995
+    },
+    {
+      "text": "と",
+      "start_time": 13.995,
+      "end_time": 14.123
+    },
+    {
+      "text": "広",
+      "start_time": 14.123,
+      "end_time": 14.379
+    },
+    {
+      "text": "が",
+      "start_time": 14.379,
+      "end_time": 14.464
+    },
+    {
+      "text": "っ",
+      "start_time": 14.464,
+      "end_time": 14.507
+    },
+    {
+      "text": "て",
+      "start_time": 14.507,
+      "end_time": 14.677
+    },
+    {
+      "text": "い",
+      "start_time": 14.677,
+      "end_time": 14.72
+    },
+    {
+      "text": "く",
+      "start_time": 14.72,
+      "end_time": 14.891
+    },
+    {
+      "text": "。",
+      "start_time": 14.891,
+      "end_time": 15.147
+    },
+    {
+      "text": "\n",
+      "start_time": 15.147,
+      "end_time": 15.147
+    },
+    {
+      "text": "\n",
+      "start_time": 15.147,
+      "end_time": 15.147
+    },
+    {
+      "text": "り",
+      "start_time": 15.147,
+      "end_time": 15.229
+    },
+    {
+      "text": "ゅ",
+      "start_time": 15.229,
+      "end_time": 15.314
+    },
+    {
+      "text": "う",
+      "start_time": 15.314,
+      "end_time": 15.4
+    },
+    {
+      "text": "び",
+      "start_time": 15.4,
+      "end_time": 15.528
+    },
+    {
+      "text": "、",
+      "start_time": 15.528,
+      "end_time": 15.784
+    },
+    {
+      "text": "か",
+      "start_time": 15.784,
+      "end_time": 15.954
+    },
+    {
+      "text": "ん",
+      "start_time": 15.954,
+      "end_time": 15.997
+    },
+    {
+      "text": "う",
+      "start_time": 15.997,
+      "end_time": 16.253
+    },
+    {
+      "text": "、",
+      "start_time": 16.253,
+      "end_time": 16.381
+    },
+    {
+      "text": "ち",
+      "start_time": 16.381,
+      "end_time": 16.424
+    },
+    {
+      "text": "ょ",
+      "start_time": 16.424,
+      "end_time": 16.552
+    },
+    {
+      "text": "う",
+      "start_time": 16.552,
+      "end_time": 16.68
+    },
+    {
+      "text": "ひ",
+      "start_time": 16.68,
+      "end_time": 16.85
+    },
+    {
+      "text": "。",
+      "start_time": 16.85,
+      "end_time": 17.064
+    },
+    {
+      "text": "乱",
+      "start_time": 17.064,
+      "end_time": 17.661
+    },
+    {
+      "text": "世",
+      "start_time": 17.661,
+      "end_time": 17.874
+    },
+    {
+      "text": "に",
+      "start_time": 17.874,
+      "end_time": 17.96
+    },
+    {
+      "text": "立",
+      "start_time": 17.96,
+      "end_time": 18.088
+    },
+    {
+      "text": "つ",
+      "start_time": 18.088,
+      "end_time": 18.216
+    },
+    {
+      "text": "者",
+      "start_time": 18.216,
+      "end_time": 18.429
+    },
+    {
+      "text": "た",
+      "start_time": 18.429,
+      "end_time": 18.557
+    },
+    {
+      "text": "ち",
+      "start_time": 18.557,
+      "end_time": 18.685
+    },
+    {
+      "text": "は",
+      "start_time": 18.685,
+      "end_time": 18.813
+    },
+    {
+      "text": "、",
+      "start_time": 18.813,
+      "end_time": 19.112
+    },
+    {
+      "text": "己",
+      "start_time": 19.112,
+      "end_time": 19.538
+    },
+    {
+      "text": "の",
+      "start_time": 19.538,
+      "end_time": 19.666
+    },
+    {
+      "text": "志",
+      "start_time": 19.666,
+      "end_time": 20.306
+    },
+    {
+      "text": "を",
+      "start_time": 20.306,
+      "end_time": 20.434
+    },
+    {
+      "text": "胸",
+      "start_time": 20.434,
+      "end_time": 20.648
+    },
+    {
+      "text": "に",
+      "start_time": 20.648,
+      "end_time": 20.818
+    },
+    {
+      "text": "、",
+      "start_time": 20.818,
+      "end_time": 21.16
+    },
+    {
+      "text": "ま",
+      "start_time": 21.16,
+      "end_time": 21.33
+    },
+    {
+      "text": "だ",
+      "start_time": 21.33,
+      "end_time": 21.458
+    },
+    {
+      "text": "見",
+      "start_time": 21.458,
+      "end_time": 21.586
+    },
+    {
+      "text": "ぬ",
+      "start_time": 21.586,
+      "end_time": 21.714
+    },
+    {
+      "text": "明",
+      "start_time": 21.714,
+      "end_time": 21.97
+    },
+    {
+      "text": "日",
+      "start_time": 21.97,
+      "end_time": 22.226
+    },
+    {
+      "text": "へ",
+      "start_time": 22.226,
+      "end_time": 22.312
+    },
+    {
+      "text": "歩",
+      "start_time": 22.312,
+      "end_time": 22.482
+    },
+    {
+      "text": "み",
+      "start_time": 22.482,
+      "end_time": 22.738
+    },
+    {
+      "text": "を",
+      "start_time": 22.738,
+      "end_time": 22.824
+    },
+    {
+      "text": "進",
+      "start_time": 22.824,
+      "end_time": 22.952
+    },
+    {
+      "text": "め",
+      "start_time": 22.952,
+      "end_time": 23.165
+    },
+    {
+      "text": "る",
+      "start_time": 23.165,
+      "end_time": 23.293
+    },
+    {
+      "text": "。",
+      "start_time": 23.293,
+      "end_time": 23.72
+    },
+    {
+      "text": "\n",
+      "start_time": 23.72,
+      "end_time": 23.912
+    },
+    {
+      "text": "\n",
+      "start_time": 23.912,
+      "end_time": 24.104
+    },
+    {
+      "text": "そ",
+      "start_time": 24.104,
+      "end_time": 24.232
+    },
+    {
+      "text": "し",
+      "start_time": 24.232,
+      "end_time": 24.317
+    },
+    {
+      "text": "て",
+      "start_time": 24.317,
+      "end_time": 24.488
+    },
+    {
+      "text": "、",
+      "start_time": 24.488,
+      "end_time": 24.701
+    },
+    {
+      "text": "一",
+      "start_time": 24.701,
+      "end_time": 24.957
+    },
+    {
+      "text": "人",
+      "start_time": 24.957,
+      "end_time": 25.17
+    },
+    {
+      "text": "の",
+      "start_time": 25.17,
+      "end_time": 25.298
+    },
+    {
+      "text": "若",
+      "start_time": 25.298,
+      "end_time": 25.469
+    },
+    {
+      "text": "者",
+      "start_time": 25.469,
+      "end_time": 25.896
+    },
+    {
+      "text": "も",
+      "start_time": 25.896,
+      "end_time": 25.938
+    },
+    {
+      "text": "ま",
+      "start_time": 25.938,
+      "end_time": 26.024
+    },
+    {
+      "text": "た",
+      "start_time": 26.024,
+      "end_time": 26.194
+    },
+    {
+      "text": "、",
+      "start_time": 26.194,
+      "end_time": 26.493
+    },
+    {
+      "text": "彼",
+      "start_time": 26.493,
+      "end_time": 26.706
+    },
+    {
+      "text": "ら",
+      "start_time": 26.706,
+      "end_time": 26.877
+    },
+    {
+      "text": "と",
+      "start_time": 26.877,
+      "end_time": 27.005
+    },
+    {
+      "text": "出",
+      "start_time": 27.005,
+      "end_time": 27.176
+    },
+    {
+      "text": "会",
+      "start_time": 27.176,
+      "end_time": 27.304
+    },
+    {
+      "text": "う",
+      "start_time": 27.304,
+      "end_time": 27.389
+    },
+    {
+      "text": "。",
+      "start_time": 27.389,
+      "end_time": 27.858
+    },
+    {
+      "text": "名",
+      "start_time": 27.858,
+      "end_time": 28.157
+    },
+    {
+      "text": "も",
+      "start_time": 28.157,
+      "end_time": 28.285
+    },
+    {
+      "text": "な",
+      "start_time": 28.285,
+      "end_time": 28.413
+    },
+    {
+      "text": "き",
+      "start_time": 28.413,
+      "end_time": 28.541
+    },
+    {
+      "text": "軍",
+      "start_time": 28.541,
+      "end_time": 28.754
+    },
+    {
+      "text": "師",
+      "start_time": 28.754,
+      "end_time": 28.925
+    },
+    {
+      "text": "の",
+      "start_time": 28.925,
+      "end_time": 29.053
+    },
+    {
+      "text": "い",
+      "start_time": 29.053,
+      "end_time": 29.096
+    },
+    {
+      "text": "っ",
+      "start_time": 29.096,
+      "end_time": 29.138
+    },
+    {
+      "text": "て",
+      "start_time": 29.138,
+      "end_time": 29.309
+    },
+    {
+      "text": "が",
+      "start_time": 29.309,
+      "end_time": 29.437
+    },
+    {
+      "text": "、",
+      "start_time": 29.437,
+      "end_time": 29.608
+    },
+    {
+      "text": "英",
+      "start_time": 29.608,
+      "end_time": 29.992
+    },
+    {
+      "text": "雄",
+      "start_time": 29.992,
+      "end_time": 30.29
+    },
+    {
+      "text": "た",
+      "start_time": 30.29,
+      "end_time": 30.418
+    },
+    {
+      "text": "ち",
+      "start_time": 30.418,
+      "end_time": 30.546
+    },
+    {
+      "text": "の",
+      "start_time": 30.546,
+      "end_time": 30.674
+    },
+    {
+      "text": "運",
+      "start_time": 30.674,
+      "end_time": 30.845
+    },
+    {
+      "text": "命",
+      "start_time": 30.845,
+      "end_time": 31.144
+    },
+    {
+      "text": "を",
+      "start_time": 31.144,
+      "end_time": 31.314
+    },
+    {
+      "text": "動",
+      "start_time": 31.314,
+      "end_time": 31.485
+    },
+    {
+      "text": "か",
+      "start_time": 31.485,
+      "end_time": 31.698
+    },
+    {
+      "text": "し",
+      "start_time": 31.698,
+      "end_time": 31.869
+    },
+    {
+      "text": "始",
+      "start_time": 31.869,
+      "end_time": 32.04
+    },
+    {
+      "text": "め",
+      "start_time": 32.04,
+      "end_time": 32.21
+    },
+    {
+      "text": "る",
+      "start_time": 32.21,
+      "end_time": 32.338
+    },
+    {
+      "text": "。",
+      "start_time": 32.338,
+      "end_time": 32.466
+    }
+  ],
+  "original_words": [
+    {
+      "text": "serious",
+      "start_time": 0.03,
+      "end_time": 0.239
+    },
+    {
+      "text": "百",
+      "start_time": 0.299,
+      "end_time": 0.597
+    },
+    {
+      "text": "八",
+      "start_time": 0.597,
+      "end_time": 0.853
+    },
+    {
+      "text": "十",
+      "start_time": 0.853,
+      "end_time": 1.152
+    },
+    {
+      "text": "四",
+      "start_time": 1.152,
+      "end_time": 1.365
+    },
+    {
+      "text": "年",
+      "start_time": 1.365,
+      "end_time": 1.493
+    },
+    {
+      "text": "pause",
+      "start_time": 2.048,
+      "end_time": 2.048
+    },
+    {
+      "text": "漢",
+      "start_time": 2.048,
+      "end_time": 2.261
+    },
+    {
+      "text": "王",
+      "start_time": 2.261,
+      "end_time": 2.517
+    },
+    {
+      "text": "朝",
+      "start_time": 2.517,
+      "end_time": 2.688
+    },
+    {
+      "text": "の",
+      "start_time": 2.688,
+      "end_time": 2.859
+    },
+    {
+      "text": "威",
+      "start_time": 2.859,
+      "end_time": 2.944
+    },
+    {
+      "text": "光",
+      "start_time": 2.944,
+      "end_time": 3.157
+    },
+    {
+      "text": "が",
+      "start_time": 3.157,
+      "end_time": 3.371
+    },
+    {
+      "text": "衰",
+      "start_time": 3.371,
+      "end_time": 3.413
+    },
+    {
+      "text": "え",
+      "start_time": 3.413,
+      "end_time": 3.712
+    },
+    {
+      "text": "る",
+      "start_time": 3.712,
+      "end_time": 3.797
+    },
+    {
+      "text": "な",
+      "start_time": 3.797,
+      "end_time": 3.968
+    },
+    {
+      "text": "か",
+      "start_time": 3.968,
+      "end_time": 4.139
+    },
+    {
+      "text": "人",
+      "start_time": 4.48,
+      "end_time": 4.821
+    },
+    {
+      "text": "々",
+      "start_time": 4.821,
+      "end_time": 4.992
+    },
+    {
+      "text": "の",
+      "start_time": 4.992,
+      "end_time": 5.12
+    },
+    {
+      "text": "暮",
+      "start_time": 5.12,
+      "end_time": 5.248
+    },
+    {
+      "text": "ら",
+      "start_time": 5.248,
+      "end_time": 5.333
+    },
+    {
+      "text": "し",
+      "start_time": 5.333,
+      "end_time": 5.461
+    },
+    {
+      "text": "は",
+      "start_time": 5.461,
+      "end_time": 5.589
+    },
+    {
+      "text": "荒",
+      "start_time": 5.803,
+      "end_time": 5.973
+    },
+    {
+      "text": "廃",
+      "start_time": 5.973,
+      "end_time": 6.187
+    },
+    {
+      "text": "し",
+      "start_time": 6.187,
+      "end_time": 6.315
+    },
+    {
+      "text": "て",
+      "start_time": 6.315,
+      "end_time": 6.443
+    },
+    {
+      "text": "い",
+      "start_time": 6.443,
+      "end_time": 6.485
+    },
+    {
+      "text": "た",
+      "start_time": 6.485,
+      "end_time": 6.656
+    },
+    {
+      "text": "苦",
+      "start_time": 7.296,
+      "end_time": 7.424
+    },
+    {
+      "text": "し",
+      "start_time": 7.424,
+      "end_time": 7.637
+    },
+    {
+      "text": "む",
+      "start_time": 7.637,
+      "end_time": 7.808
+    },
+    {
+      "text": "民",
+      "start_time": 7.808,
+      "end_time": 7.893
+    },
+    {
+      "text": "は",
+      "start_time": 7.893,
+      "end_time": 8.192
+    },
+    {
+      "text": "こ",
+      "start_time": 8.363,
+      "end_time": 8.491
+    },
+    {
+      "text": "う",
+      "start_time": 8.491,
+      "end_time": 8.619
+    },
+    {
+      "text": "き",
+      "start_time": 8.619,
+      "end_time": 8.704
+    },
+    {
+      "text": "ん",
+      "start_time": 8.704,
+      "end_time": 8.789
+    },
+    {
+      "text": "の",
+      "start_time": 8.789,
+      "end_time": 8.96
+    },
+    {
+      "text": "下",
+      "start_time": 8.96,
+      "end_time": 9.173
+    },
+    {
+      "text": "に",
+      "start_time": 9.173,
+      "end_time": 9.301
+    },
+    {
+      "text": "集",
+      "start_time": 9.301,
+      "end_time": 9.472
+    },
+    {
+      "text": "う",
+      "start_time": 9.472,
+      "end_time": 9.685
+    },
+    {
+      "text": "各",
+      "start_time": 10.069,
+      "end_time": 10.325
+    },
+    {
+      "text": "地",
+      "start_time": 10.325,
+      "end_time": 10.453
+    },
+    {
+      "text": "に",
+      "start_time": 10.453,
+      "end_time": 10.581
+    },
+    {
+      "text": "上",
+      "start_time": 10.581,
+      "end_time": 10.624
+    },
+    {
+      "text": "が",
+      "start_time": 10.624,
+      "end_time": 10.752
+    },
+    {
+      "text": "る",
+      "start_time": 10.752,
+      "end_time": 10.88
+    },
+    {
+      "text": "蜂",
+      "start_time": 10.88,
+      "end_time": 11.093
+    },
+    {
+      "text": "起",
+      "start_time": 11.093,
+      "end_time": 11.392
+    },
+    {
+      "text": "の",
+      "start_time": 11.392,
+      "end_time": 11.52
+    },
+    {
+      "text": "火",
+      "start_time": 11.52,
+      "end_time": 11.733
+    },
+    {
+      "text": "は",
+      "start_time": 11.733,
+      "end_time": 11.861
+    },
+    {
+      "text": "や",
+      "start_time": 12.288,
+      "end_time": 12.459
+    },
+    {
+      "text": "が",
+      "start_time": 12.459,
+      "end_time": 12.544
+    },
+    {
+      "text": "て",
+      "start_time": 12.544,
+      "end_time": 12.715
+    },
+    {
+      "text": "大",
+      "start_time": 12.715,
+      "end_time": 13.141
+    },
+    {
+      "text": "き",
+      "start_time": 13.141,
+      "end_time": 13.312
+    },
+    {
+      "text": "な",
+      "start_time": 13.312,
+      "end_time": 13.397
+    },
+    {
+      "text": "戦",
+      "start_time": 13.397,
+      "end_time": 13.611
+    },
+    {
+      "text": "乱",
+      "start_time": 13.611,
+      "end_time": 13.867
+    },
+    {
+      "text": "へ",
+      "start_time": 13.867,
+      "end_time": 13.995
+    },
+    {
+      "text": "と",
+      "start_time": 13.995,
+      "end_time": 14.123
+    },
+    {
+      "text": "広",
+      "start_time": 14.123,
+      "end_time": 14.379
+    },
+    {
+      "text": "が",
+      "start_time": 14.379,
+      "end_time": 14.464
+    },
+    {
+      "text": "っ",
+      "start_time": 14.464,
+      "end_time": 14.507
+    },
+    {
+      "text": "て",
+      "start_time": 14.507,
+      "end_time": 14.677
+    },
+    {
+      "text": "い",
+      "start_time": 14.677,
+      "end_time": 14.72
+    },
+    {
+      "text": "く",
+      "start_time": 14.72,
+      "end_time": 14.891
+    },
+    {
+      "text": "り",
+      "start_time": 15.147,
+      "end_time": 15.229
+    },
+    {
+      "text": "ゅ",
+      "start_time": 15.229,
+      "end_time": 15.314
+    },
+    {
+      "text": "う",
+      "start_time": 15.314,
+      "end_time": 15.4
+    },
+    {
+      "text": "び",
+      "start_time": 15.4,
+      "end_time": 15.528
+    },
+    {
+      "text": "か",
+      "start_time": 15.784,
+      "end_time": 15.954
+    },
+    {
+      "text": "ん",
+      "start_time": 15.954,
+      "end_time": 15.997
+    },
+    {
+      "text": "う",
+      "start_time": 15.997,
+      "end_time": 16.253
+    },
+    {
+      "text": "ち",
+      "start_time": 16.381,
+      "end_time": 16.424
+    },
+    {
+      "text": "ょ",
+      "start_time": 16.424,
+      "end_time": 16.552
+    },
+    {
+      "text": "う",
+      "start_time": 16.552,
+      "end_time": 16.68
+    },
+    {
+      "text": "ひ",
+      "start_time": 16.68,
+      "end_time": 16.85
+    },
+    {
+      "text": "乱",
+      "start_time": 17.064,
+      "end_time": 17.661
+    },
+    {
+      "text": "世",
+      "start_time": 17.661,
+      "end_time": 17.874
+    },
+    {
+      "text": "に",
+      "start_time": 17.874,
+      "end_time": 17.96
+    },
+    {
+      "text": "立",
+      "start_time": 17.96,
+      "end_time": 18.088
+    },
+    {
+      "text": "つ",
+      "start_time": 18.088,
+      "end_time": 18.216
+    },
+    {
+      "text": "者",
+      "start_time": 18.216,
+      "end_time": 18.429
+    },
+    {
+      "text": "た",
+      "start_time": 18.429,
+      "end_time": 18.557
+    },
+    {
+      "text": "ち",
+      "start_time": 18.557,
+      "end_time": 18.685
+    },
+    {
+      "text": "は",
+      "start_time": 18.685,
+      "end_time": 18.813
+    },
+    {
+      "text": "己",
+      "start_time": 19.112,
+      "end_time": 19.538
+    },
+    {
+      "text": "の",
+      "start_time": 19.538,
+      "end_time": 19.666
+    },
+    {
+      "text": "志",
+      "start_time": 19.666,
+      "end_time": 20.306
+    },
+    {
+      "text": "を",
+      "start_time": 20.306,
+      "end_time": 20.434
+    },
+    {
+      "text": "胸",
+      "start_time": 20.434,
+      "end_time": 20.648
+    },
+    {
+      "text": "に",
+      "start_time": 20.648,
+      "end_time": 20.818
+    },
+    {
+      "text": "ま",
+      "start_time": 21.16,
+      "end_time": 21.33
+    },
+    {
+      "text": "だ",
+      "start_time": 21.33,
+      "end_time": 21.458
+    },
+    {
+      "text": "見",
+      "start_time": 21.458,
+      "end_time": 21.586
+    },
+    {
+      "text": "ぬ",
+      "start_time": 21.586,
+      "end_time": 21.714
+    },
+    {
+      "text": "明",
+      "start_time": 21.714,
+      "end_time": 21.97
+    },
+    {
+      "text": "日",
+      "start_time": 21.97,
+      "end_time": 22.226
+    },
+    {
+      "text": "へ",
+      "start_time": 22.226,
+      "end_time": 22.312
+    },
+    {
+      "text": "歩",
+      "start_time": 22.312,
+      "end_time": 22.482
+    },
+    {
+      "text": "み",
+      "start_time": 22.482,
+      "end_time": 22.738
+    },
+    {
+      "text": "を",
+      "start_time": 22.738,
+      "end_time": 22.824
+    },
+    {
+      "text": "進",
+      "start_time": 22.824,
+      "end_time": 22.952
+    },
+    {
+      "text": "め",
+      "start_time": 22.952,
+      "end_time": 23.165
+    },
+    {
+      "text": "る",
+      "start_time": 23.165,
+      "end_time": 23.293
+    },
+    {
+      "text": "そ",
+      "start_time": 24.104,
+      "end_time": 24.232
+    },
+    {
+      "text": "し",
+      "start_time": 24.232,
+      "end_time": 24.317
+    },
+    {
+      "text": "て",
+      "start_time": 24.317,
+      "end_time": 24.488
+    },
+    {
+      "text": "一",
+      "start_time": 24.701,
+      "end_time": 24.957
+    },
+    {
+      "text": "人",
+      "start_time": 24.957,
+      "end_time": 25.17
+    },
+    {
+      "text": "の",
+      "start_time": 25.17,
+      "end_time": 25.298
+    },
+    {
+      "text": "若",
+      "start_time": 25.298,
+      "end_time": 25.469
+    },
+    {
+      "text": "者",
+      "start_time": 25.469,
+      "end_time": 25.896
+    },
+    {
+      "text": "も",
+      "start_time": 25.896,
+      "end_time": 25.938
+    },
+    {
+      "text": "ま",
+      "start_time": 25.938,
+      "end_time": 26.024
+    },
+    {
+      "text": "た",
+      "start_time": 26.024,
+      "end_time": 26.194
+    },
+    {
+      "text": "彼",
+      "start_time": 26.493,
+      "end_time": 26.706
+    },
+    {
+      "text": "ら",
+      "start_time": 26.706,
+      "end_time": 26.877
+    },
+    {
+      "text": "と",
+      "start_time": 26.877,
+      "end_time": 27.005
+    },
+    {
+      "text": "出",
+      "start_time": 27.005,
+      "end_time": 27.176
+    },
+    {
+      "text": "会",
+      "start_time": 27.176,
+      "end_time": 27.304
+    },
+    {
+      "text": "う",
+      "start_time": 27.304,
+      "end_time": 27.389
+    },
+    {
+      "text": "名",
+      "start_time": 27.858,
+      "end_time": 28.157
+    },
+    {
+      "text": "も",
+      "start_time": 28.157,
+      "end_time": 28.285
+    },
+    {
+      "text": "な",
+      "start_time": 28.285,
+      "end_time": 28.413
+    },
+    {
+      "text": "き",
+      "start_time": 28.413,
+      "end_time": 28.541
+    },
+    {
+      "text": "軍",
+      "start_time": 28.541,
+      "end_time": 28.754
+    },
+    {
+      "text": "師",
+      "start_time": 28.754,
+      "end_time": 28.925
+    },
+    {
+      "text": "の",
+      "start_time": 28.925,
+      "end_time": 29.053
+    },
+    {
+      "text": "い",
+      "start_time": 29.053,
+      "end_time": 29.096
+    },
+    {
+      "text": "っ",
+      "start_time": 29.096,
+      "end_time": 29.138
+    },
+    {
+      "text": "て",
+      "start_time": 29.138,
+      "end_time": 29.309
+    },
+    {
+      "text": "が",
+      "start_time": 29.309,
+      "end_time": 29.437
+    },
+    {
+      "text": "英",
+      "start_time": 29.608,
+      "end_time": 29.992
+    },
+    {
+      "text": "雄",
+      "start_time": 29.992,
+      "end_time": 30.29
+    },
+    {
+      "text": "た",
+      "start_time": 30.29,
+      "end_time": 30.418
+    },
+    {
+      "text": "ち",
+      "start_time": 30.418,
+      "end_time": 30.546
+    },
+    {
+      "text": "の",
+      "start_time": 30.546,
+      "end_time": 30.674
+    },
+    {
+      "text": "運",
+      "start_time": 30.674,
+      "end_time": 30.845
+    },
+    {
+      "text": "命",
+      "start_time": 30.845,
+      "end_time": 31.144
+    },
+    {
+      "text": "を",
+      "start_time": 31.144,
+      "end_time": 31.314
+    },
+    {
+      "text": "動",
+      "start_time": 31.314,
+      "end_time": 31.485
+    },
+    {
+      "text": "か",
+      "start_time": 31.485,
+      "end_time": 31.698
+    },
+    {
+      "text": "し",
+      "start_time": 31.698,
+      "end_time": 31.869
+    },
+    {
+      "text": "始",
+      "start_time": 31.869,
+      "end_time": 32.04
+    },
+    {
+      "text": "め",
+      "start_time": 32.04,
+      "end_time": 32.21
+    },
+    {
+      "text": "る",
+      "start_time": 32.21,
+      "end_time": 32.338
+    }
+  ],
+  "warning": "Provider timing metadata; not a listening-verified transcript. Control tags occur in returned original text and must not appear in subtitles."
+}

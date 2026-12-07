@@ -32,7 +32,11 @@
 
 ユーザーは仮音声について「声が機械的で迫力がない」と評価した。Microsoft Ichiroの試し読みは完成用の声として採用しない。画づくりと四段の原稿は維持し、声の制作手段と演技を見直す。[収録用の声・間・発音・比較方法](Unreal/ArtSource/Opening/Concepts/narration-performance-v1.json) を準備した。
 
-自然な声を選んで全編を収録する専用の候補としてHeyGen Video, Voice & Avatarを確認したが、確認時点では未導入・未接続。案内しただけで接続済みとは扱わない。実際に返された声から短い同一原稿を最大二つの候補で比較し、自然な抑揚と重みを確かめてから全編へ進む。新しい音声はまだ生成していない。
+ユーザーの接続後、HeyGenの実際の公開音声を確認。日本語の男性声二つから、カタログ上で低音系の `Kenichi - Deep & Reflective` を選び、四段の原稿を一続きで一回生成した。モデルは指定せずサービス側の選択に任せ、`[serious]` と年号後の `[pause]` を指定。年号・武将名などの読みを整えた生成用テキストと、元の表記を両方保存した。別の声による追加の試作や、旧音声の速度・音程の加工はしていない。
+
+[新しいナレーションの原音](Unreal/ArtSource/Opening/Narration/scroll-narration-heygen-v1.wav) は約32.66秒、44.1kHz・16bit・モノラルのWAV。[声・依頼内容・原稿・出所](Unreal/ArtSource/Opening/Narration/scroll-narration-heygen-v1.json)、[サービスが返した文字・単語の時刻](Unreal/ArtSource/Opening/Narration/scroll-narration-heygen-v1-timing.json)、[音声ファイルの検証結果](Unreal/ArtSource/Opening/Narration/scroll-narration-heygen-v1-verification.json) を保存。ファイルは無音ではなく、最大値で切れたサンプルはない。ただし、エージェントによる聴取評価は行えておらず、発音・息継ぎ・自然さ・迫力の合格は未判定。返却された時刻データにも制御タグの文字が含まれるため、そのまま字幕に使わない。
+
+新しい声は試聴用の候補で、ゲームへの取込・完成映像への同期・BGMとのミックスは未実装。聴取で採用を判断した原音を基準に絵の尺を組む。絵コンテの仮尺へ合わせて声を引き延ばさない。
 
 原稿は [構造化したテキスト](Unreal/ArtSource/Opening/Concepts/scroll-narration-v1.json) にも保存。Windowsのローカル音声 `Microsoft Ichiro` による試し読みは `Unreal/Tools/preview_opening_narration.ps1` で作る。`Intermediate/scroll-narration-demo-v1/narration-demo.wav` と各場面の実際の時間を示す `timing.json` が出る。年号と固有名詞の読みを明示し、無音ではないPCMの音声を検証する。
 
