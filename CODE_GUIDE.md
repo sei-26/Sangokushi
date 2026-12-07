@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-07：`TacticalOpeningTimeline.*` が導入の五幕とタイトル待機、`TacticalOpeningSequence.*` が原画・肖像・字幕・音楽、`TacticalOpening.cpp` が起動と再視聴・入力遮断を扱う。`TacticalGrandOpeningTests.cpp` が実際の初期状態と戦闘中の保存不変を確認。既存の `TacticalOpeningTests.cpp` は序章の作戦用として維持。[範囲・取込・検証](OPENING_PRESENTATION.md)。
+
 2026-12-07：`TacticalReadingPane.h` が軍議・ノベル・序章の本文を共通化。全文をページの識別に使い、文字送り中のスクロールを維持し、新しい台詞で先頭へ戻す。`TacticalCommandsInterface` が自動指揮・速度を固定し、`TacticalBattleFeed` は報告と操作案内を上下へ分離。`TacticalChrome.h` と `TacticalCommandOverlayLayout.h` が操作欄・地図の札・報告欄の共通座標を持つ。
 
 2026-12-02：UEの `TacticalTacticImpact.*` が実行前の公開された戦法の読みを `FVisualUnit` へ控え、各手の実際の新規混乱を読む。`TacticalBattleResponse` は命中後、`TacticalMissionMoments` と `TacticalPlayback` は完了・スキップ後の短い応答へ接続。`TacticalTacticImpactTests.cpp` と `TacticalTacticImpactQA.cpp` が純粋な読みと実戦を分けて確認する。演出用の追加項目は保存しない。[仕様](TACTIC_READ_AND_RESPONSE.md)。

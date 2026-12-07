@@ -457,7 +457,16 @@ public:
     virtual void BeginPlay() override;
     virtual void PlayerTick(float Delta) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    UPROPERTY(EditAnywhere,Category="Presentation|Opening")
+    bool bShowOpening=true;
 private:
+    TSharedPtr<class SOpeningSequence> OpeningSequence;
+    bool bOpeningReleased=false;
+    int OpeningFrames=0;
+    void BuildOpeningInterface(TSharedRef<class SCanvas>);
+    void StartOpening();
+    bool TickOpening(float Delta);
+    bool OpeningSmokeTest();
     UPROPERTY() TObjectPtr<ATacticalField> Field;
     UPROPERTY() TObjectPtr<ACameraActor> BattleCamera;
     TSharedPtr<class SWidget> Overlay;

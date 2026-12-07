@@ -114,6 +114,7 @@ void ATacticalController::BuildInterface()
     BuildGrandMomentInterface(Canvas);
     BuildSaveInterface(Canvas);
     BuildCampaignChronicle(Canvas);
+    BuildOpeningInterface(Canvas);
     Overlay = SNew(SOverlay)
         + SOverlay::Slot()
         [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)

@@ -154,6 +154,13 @@
       "name": "T_ZhangWarmV1",
       "kind": "visual-novel",
       "provenance": "Original character-expression edit with built-in image_gen, 2026-11-01. Exact prompts and references: Unreal/ArtSource/Novel/council-expression-prompts.json."
+    },
+    {
+      "source": "Unreal/ArtSource/Opening/empire-dawn-v1.png",
+      "destination": "/Game/Art/Opening",
+      "name": "T_OpeningEmpireV1",
+      "kind": "opening-panorama",
+      "provenance": "Original built-in image_gen artwork, 2026-12-07; exact prompt and provenance: Unreal/ArtSource/Opening/provenance.json."
     }
   ]
 }

@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "Camera/CameraActor.h"
+#include "TacticalOpeningSequence.h"
 #include "TacticalMissionResponse.h"
 #include "TacticalCampaignFlow.h"
 #include "Framework/Application/SlateApplication.h"
@@ -115,6 +116,9 @@ void ATacticalController::PlayerTick(float Delta)
 {
     Super::PlayerTick(Delta);
     if (!Field || !BattleCamera) return;
+    if(bSmoke && Frames==0 && FParse::Param(FCommandLine::Get(),TEXT("GunyuOpeningOnly")))
+    { const bool Passed=OpeningSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return; }
+    if(TickOpening(Delta))return;
     if(!bSmoke && !bCapture && FApp::HasFocus())
     {
         if(WasInputKeyJustPressed(EKeys::F8)) Field->TogglePlaytest();
@@ -1254,9 +1258,11 @@ void ATacticalController::PlayerTick(float Delta)
 
 void ATacticalController::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if(OpeningSequence.IsValid())OpeningSequence->StopAudio();
     if (Overlay.IsValid() && GEngine && GEngine->GameViewport)
         GEngine->GameViewport->RemoveViewportWidgetContent(Overlay.ToSharedRef());
     Overlay.Reset();
+    OpeningSequence.Reset();
     InputPanels.Reset();
     Super::EndPlay(Reason);
 }

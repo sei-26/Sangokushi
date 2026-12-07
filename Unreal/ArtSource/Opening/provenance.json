@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-07",
+  "mode": "Built-in image_gen",
+  "source": "empire-dawn-v1.png",
+  "prompt": "Use case: historical-scene. Asset type: a cinematic 16:9 opening panorama for an original Japanese-language Three Kingdoms strategy game, with no baked-in text. Create a magnificent, highly detailed painterly film matte painting of late Eastern Han China, circa AD 184. A vast winding river crosses misty plains toward distant fortified Han cities and layered blue mountains; thousands of tiny marching soldiers and forests of red, ochre and yellow cloth standards stretch from the foreground ridges into the horizon. Powerful dawn sunlight breaks through immense dark storm clouds, bronze-gold light on water and banners, subtle smoke columns far away, a sense of a great civilization approaching upheaval. Monumental scale, atmospheric perspective, believable ancient Chinese architecture and terrain, rich cinematic contrast, serious and beautiful historical epic, textured illustrative realism compatible with polished character paintings. Compose an establishing wide shot rather than a close-up fight. Keep the lower center and left sky relatively calm and dark enough for captions that will be added by the game. No logos, letters, Chinese characters, UI, map grids, modern objects, fantasy creatures, gore, or recognizable existing game characters. Make the panorama usable for a slow camera push and horizontal drift; no collage, borders or multiple panels.",
+  "purpose": "Original opening panorama, used with runtime animation and captions."
+}
