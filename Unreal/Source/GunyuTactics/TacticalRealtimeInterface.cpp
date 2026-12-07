@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalWidgets.h"
+#include "TacticalCommandOverlayLayout.h"
 #include "Widgets/SCanvas.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBox.h"
@@ -27,7 +28,7 @@ void ATacticalController::BuildRealtimeInterface(TSharedRef<SCanvas> Canvas)
     Content->AddSlot().AutoHeight().Padding(0,4)[Label([] { return TEXT("右クリック：行軍・攻撃\nShift＋右：経由地追加"); },11,FLinearColor(.55f,.62f,.62f))];
     auto Panel=SNew(STacticalChrome).Padding(12).Accent(FLinearColor(.21f,.48f,.43f))
         .Visibility_Lambda([this] { return bDetailedBattle && Field->Presentation().bBattle && !Field->Presentation().Position.bVisible && !(bTacticCinema && Field->ReadTacticCinema().bVisible) ? EVisibility::Visible : EVisibility::Collapsed; })[Content];
-    InputPanels.Add(Panel);Canvas->AddSlot().Position_Lambda([this] { return FVector2D(16,Field->bRealtimeCommand ? 486:586); }).Size_Lambda([this] { return FVector2D(230,Field->bRealtimeCommand ? 218:118); })[Panel];
+    InputPanels.Add(Panel);Canvas->AddSlot().Position_Lambda([this] { return FVector2D(16,gunyucommandlayout::FlowTop(Field->bRealtimeCommand)); }).Size_Lambda([this] { return FVector2D(230,Field->bRealtimeCommand ? 218:118); })[Panel];
     auto Signal=SNew(SVerticalBox);
     Signal->AddSlot().AutoHeight()[SNew(SHorizontalBox)
         + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label([] { return TEXT("連鎖の合図"); },14,Gold)]
@@ -35,5 +36,5 @@ void ATacticalController::BuildRealtimeInterface(TSharedRef<SCanvas> Canvas)
     Signal->AddSlot().AutoHeight().Padding(0,7)[Label([this] { return Field->Presentation().ChainSignalLabel; },12)];
     auto SignalPanel=SNew(STacticalChrome).Padding(12).Accent(FLinearColor(.6f,.43f,.13f))
         .Visibility_Lambda([this] { return bDetailedBattle && Field->bRealtimeCommand && Field->Presentation().bBattle && !(bTacticCinema && Field->ReadTacticCinema().bVisible) ? EVisibility::Visible : EVisibility::Collapsed; })[Signal];
-    InputPanels.Add(SignalPanel);Canvas->AddSlot().Position(FVector2D(1268,704)).Size(FVector2D(316,104))[SignalPanel];
+    InputPanels.Add(SignalPanel);Canvas->AddSlot().Position(FVector2D(gunyulayout::CommandOrigin.X,704)).Size(FVector2D(gunyulayout::CommandSize.X,104))[SignalPanel];
 }

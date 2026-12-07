@@ -1,5 +1,6 @@
 #include "TacticalTrial.h"
 #include "TacticalChrome.h"
+#include "TacticalBattleResponse.h"
 #include "TacticalTargetVisual.h"
 #include "TacticalCommandOverlayLayout.h"
 #include "JourneySave.hpp"
@@ -31,6 +32,11 @@ bool ATacticalController::LabelLayoutSmokeTest(bool bExerciseInput)
         if(!bDetailedBattle && !bTacticPickerOpen &&
             !Check(!gunyumaplabel::Intersects(R,FSlateRect(16,gunyucommandlayout::EnemyTop,16+gunyucommandlayout::EnemyWidth,gunyucommandlayout::EnemyTop+gunyucommandlayout::EnemyHeight)),TEXT("nameplates remain clear of the normal observed-enemy read"))) return false;
         if(!Check(!gunyumaplabel::Intersects(R,FSlateRect(16,gunyucommandlayout::FeedTop,16+gunyucommandlayout::FeedWidth,gunyucommandlayout::FeedTop+gunyucommandlayout::FeedHeight)),TEXT("nameplates remain clear of the report and command guide"))) return false;
+        if(bEnemyDetailsOpen && !Field->Presentation().Position.bVisible && (!bTacticCinema || Field->ReadMissionResponse().Weight<=.001f))
+        {
+            const float Top=gunyucommandlayout::EnemyDetailTop(bDetailedBattle);
+            if(!Check(!gunyumaplabel::Intersects(R,FSlateRect(16,Top,716,Top+gunyucommandlayout::EnemyDetailHeight)),TEXT("open enemy details cannot conceal a nameplate below their former height")))return false;
+        }
         for(const auto& Other:Rects) if(!Check(!gunyumaplabel::Intersects(R,Other),TEXT("real nameplates do not overlap each other"))) return false;
         Rects.Add(R);
         for(const auto& V:Units) if(V.Id>=0 && V.Troops>0)

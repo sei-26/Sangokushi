@@ -16,6 +16,12 @@ namespace gunyuui
             .ColorAndOpacity(Color).AutoWrapText(true)
             .Text_Lambda([Value] { return FText::FromString(Value()); });
     }
+    inline TSharedRef<STextBlock> DialogueText(TFunction<FString()> Value)
+    {
+        return SNew(STextBlock).Font(gunyustyle::Font(30)).ColorAndOpacity(Ink)
+            .LineHeightPercentage(1.25f).AutoWrapText(true).WrapTextAt(1160.f).MinDesiredWidth(1160.f)
+            .Text_Lambda([Value] { return FText::FromString(Value()); });
+    }
     inline const FProgressBarStyle& ProgressStyle()
     {
         static const FProgressBarStyle Style=FProgressBarStyle()
@@ -33,12 +39,12 @@ namespace gunyuui
         return Style;
     }
     inline TSharedRef<SButton> Button(TFunction<FString()> Value, TFunction<void()> Click,
-        TFunction<bool()> Enabled = [] { return true; }, bool bCompact = false)
+        TFunction<bool()> Enabled = [] { return true; }, bool bCompact = false, int TextSize = 0)
     {
         return SNew(SButton).ButtonStyle(&CommandStyle()).IsFocusable(false).ContentPadding(bCompact ? FMargin(6, 2) : FMargin(8, 5))
             .ButtonColorAndOpacity(FLinearColor::White)
             .IsEnabled_Lambda([Enabled] { return Enabled(); })
             .OnClicked_Lambda([Click] { Click(); return FReply::Handled(); })
-            [ Label(Value, bCompact ? 13 : 15) ];
+            [ Label(Value, TextSize>0 ? TextSize:bCompact ? 13:15) ];
     }
 }

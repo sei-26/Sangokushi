@@ -61,15 +61,7 @@ TSharedRef<SWidget> ATacticalController::AutoCommandWidget()
             + SVerticalBox::Slot().AutoHeight()[Label([this,A] { const auto& O=Field->Presentation().Officers;return O.IsValidIndex(A) ? O[A].Name:FString(); },14,Gold)]
             + SVerticalBox::Slot().AutoHeight()[Label([this,A] { const auto& O=Field->Presentation().Officers;return O.IsValidIndex(A) ? (O[A].bLiving ? O[A].Command:FString(TEXT("戦闘不能"))):FString(); },12)]]];
     Running->AddSlot().AutoHeight().Padding(0,3,0,8)[Label([] { return TEXT("戦況が変われば、いつでも軍師の出番。指揮を引き取ると戦場は止まる。"); },12)];
-    Running->AddSlot().AutoHeight().Padding(0,0,0,7)[Button([] { return TEXT("ここから自分で指揮する"); },[this] { Field->Issue(ETacticalCommand::AutoBattle); },[this] { return Field->CanIssue(ETacticalCommand::AutoBattle); },true)];
     Running->AddSlot().AutoHeight()[Button([] { return TEXT("今の目標を見る / U"); },[this] { FocusMissionObjective(); })];
     Content->AddSlot().AutoHeight()[Running];
-    Content->AddSlot().AutoHeight().Padding(0,8,0,0)[SNew(SHorizontalBox)
-      + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,5,0)
-        [SNew(SBox).Visibility_Lambda([this] { return Field->Presentation().Decision.bVisible ? EVisibility::Collapsed:EVisibility::Visible; })
-         [Button([this] { return Field->RealtimePaused() ? TEXT("再開する"):TEXT("一時停止"); },
-           [this] { Field->Issue(ETacticalCommand::RealtimePause); },[this] { return Field->CanIssue(ETacticalCommand::RealtimePause); })]]
-      + SHorizontalBox::Slot().FillWidth(1)[Button([this] { return TEXT("速さ ")+Field->Presentation().SpeedLabel; },
-        [this] { Field->Issue(ETacticalCommand::RealtimeSpeed); },[this] { return Field->CanIssue(ETacticalCommand::RealtimeSpeed); })]];
     return Content;
 }

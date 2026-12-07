@@ -10,7 +10,7 @@ using namespace gunyuui;
 void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
 {
     auto Command=[this](ETacticalCommand Action,TFunction<FString()> Name)
-    { return Button(Name,[this,Action] { Field->Issue(Action); },[this,Action] { return Field->CanIssue(Action); },true); };
+    { return Button(Name,[this,Action] { Field->Issue(Action); },[this,Action] { return Field->CanIssue(Action); },false,16); };
     auto Orders = SNew(SVerticalBox);
     Orders->AddSlot().AutoHeight().Padding(0,0,0,6)[BuildGrandOrderInterface()];
     Orders->AddSlot().AutoHeight()[SNew(SHorizontalBox)
@@ -99,18 +99,6 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
     Simple->AddSlot().AutoHeight().Padding(0,6,0,2)[BuildBattleChoicesInterface()];
     Simple->AddSlot().AutoHeight().Padding(0,2,0,4)[BuildSupportChoicesInterface()];
     Simple->AddSlot().AutoHeight().Padding(0,2,0,6)[ManualTacticsWidget()];
-    Simple->AddSlot().AutoHeight().Padding(0,2,0,6)[SNew(SBox).HeightOverride(38)
-      .Visibility_Lambda([this] { return Field->Presentation().bDecisionPaused ? EVisibility::Collapsed:EVisibility::Visible; })
-      .ToolTipText_Lambda([this] { return FText::FromString(Field->CanIssue(ETacticalCommand::AutoBattle) ? TEXT("味方3隊の移動と戦法を任せる。危険時停止がONなら、重要な戦況の変化で止まる。いつでも指揮を引き取れる。"):TEXT("予約した戦法や合図を実行・解除してから任せよう。") ); })
-      [Button([this] { return Field->IsAutoBattle() ? TEXT("自分で指揮する"):Field->Presentation().bConvoyMission ? TEXT("護送を任せる"):TEXT("武将たちに任せる"); },[this] { Field->Issue(ETacticalCommand::AutoBattle); },[this] { return Field->CanIssue(ETacticalCommand::AutoBattle); })]];
-    Simple->AddSlot().AutoHeight().Padding(0,0,0,10)[SNew(SBox).HeightOverride(4).Visibility_Lambda([this] { return Field->IsAutoBattle() ? EVisibility::Visible:EVisibility::Collapsed; })
-      [SNew(SProgressBar).Style(&ProgressStyle()).Percent_Lambda([this] { return Field->Presentation().ClockProgress; }).FillColorAndOpacity(Gold)]];
-    Simple->AddSlot().AutoHeight().Padding(0,0,0,4)[SNew(SHorizontalBox)
-      + SHorizontalBox::Slot().FillWidth(1)[Command(ETacticalCommand::RealtimePause,[this] { return Field->RealtimePaused() ? TEXT("再開する"):TEXT("一時停止"); })]
-      + SHorizontalBox::Slot().FillWidth(1).Padding(8,0,0,0)[Command(ETacticalCommand::RealtimeSpeed,[this] { return TEXT("速さ ")+Field->Presentation().SpeedLabel; })]];
-    Simple->AddSlot().AutoHeight().Padding(0,4)[SNew(SBox).HeightOverride(36)[SNew(SHorizontalBox)
-      + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,4,0)[Command(ETacticalCommand::Move,[] { return TEXT("ここへ進め！"); })]
-      + SHorizontalBox::Slot().FillWidth(1)[Command(ETacticalCommand::Hold,[] { return TEXT("ここを守れ！"); })]]];
     auto Content=SNew(SVerticalBox);
     Content->AddSlot().AutoHeight().Padding(0,0,0,7)[BattlePhasesWidget()];
     Content->AddSlot().AutoHeight().Padding(0,0,0,6)[CommandFocusWidget()];
@@ -132,6 +120,22 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
         [SNew(SScrollBox).Visibility_Lambda([this] { return bDetailedBattle || Field->IsAutoBattle() ? EVisibility::Collapsed:EVisibility::Visible; })
          + SScrollBox::Slot()[Simple]];
     Content->AddSlot().FillHeight(1)[SNew(SScrollBox).Visibility_Lambda([this] { return bDetailedBattle && !Field->IsAutoBattle() ? EVisibility::Visible:EVisibility::Collapsed; })+SScrollBox::Slot()[Orders]];
+    // Keep delegation and time controls outside the scrolling decisions.
+    auto Controls=SNew(SVerticalBox).Visibility_Lambda([this] { return !bDetailedBattle || Field->IsAutoBattle() ? EVisibility::Visible:EVisibility::Collapsed; });
+    Controls->AddSlot().AutoHeight().Padding(0,2,0,6)[SNew(SBox).HeightOverride(38)
+      .Visibility_Lambda([this] { return Field->Presentation().Decision.bVisible || Field->Presentation().bDecisionPaused ? EVisibility::Collapsed:EVisibility::Visible; })
+      .ToolTipText_Lambda([this] { return FText::FromString(Field->CanIssue(ETacticalCommand::AutoBattle) ? TEXT("味方3隊の移動と戦法を任せる。危険時停止がONなら、重要な戦況の変化で止まる。いつでも指揮を引き取れる。"):TEXT("予約した戦法や合図を実行・解除してから任せよう。") ); })
+      [Button([this] { return Field->IsAutoBattle() ? TEXT("自分で指揮する"):Field->Presentation().bConvoyMission ? TEXT("護送を任せる"):TEXT("武将たちに任せる"); },[this] { Field->Issue(ETacticalCommand::AutoBattle); },[this] { return Field->CanIssue(ETacticalCommand::AutoBattle); })]];
+    Controls->AddSlot().AutoHeight().Padding(0,0,0,10)[SNew(SBox).HeightOverride(4).Visibility_Lambda([this] { return Field->IsAutoBattle() ? EVisibility::Visible:EVisibility::Collapsed; })
+      [SNew(SProgressBar).Style(&ProgressStyle()).Percent_Lambda([this] { return Field->Presentation().ClockProgress; }).FillColorAndOpacity(Gold)]];
+    Controls->AddSlot().AutoHeight().Padding(0,0,0,4)[SNew(SHorizontalBox)
+      + SHorizontalBox::Slot().FillWidth(1)[SNew(SBox).Visibility_Lambda([this] { return Field->Presentation().Decision.bVisible ? EVisibility::Collapsed:EVisibility::Visible; })
+       [Command(ETacticalCommand::RealtimePause,[this] { return Field->RealtimePaused() ? TEXT("再開する"):TEXT("一時停止"); })]]
+      + SHorizontalBox::Slot().FillWidth(1).Padding(8,0,0,0)[Command(ETacticalCommand::RealtimeSpeed,[this] { return TEXT("速さ ")+Field->Presentation().SpeedLabel; })]];
+    Controls->AddSlot().AutoHeight().Padding(0,4)[SNew(SBox).HeightOverride(36).Visibility_Lambda([this] { return Field->IsAutoBattle() ? EVisibility::Collapsed:EVisibility::Visible; })[SNew(SHorizontalBox)
+      + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,4,0)[Command(ETacticalCommand::Move,[] { return TEXT("ここへ進め！"); })]
+      + SHorizontalBox::Slot().FillWidth(1)[Command(ETacticalCommand::Hold,[] { return TEXT("ここを守れ！"); })]]];
+    Content->AddSlot().AutoHeight().Padding(0,8,0,0)[Controls];
     auto Panel=SNew(STacticalChrome).Padding(12)
         .Visibility_Lambda([this] { return Field->Presentation().Journey.bVisible || (bTacticCinema && Field->ReadTacticCinema().bVisible) ? EVisibility::Collapsed:EVisibility::Visible; })[Content];
     InputPanels.Add(Panel);Canvas->AddSlot().Position(gunyulayout::CommandOrigin).Size(gunyulayout::CommandSize)[Panel];

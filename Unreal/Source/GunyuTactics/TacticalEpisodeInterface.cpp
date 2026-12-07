@@ -2,11 +2,13 @@
 #include "JourneyEpisode.hpp"
 #include "JourneyMission.hpp"
 #include "TacticalWidgets.h"
+#include "TacticalReadingPane.h"
 #include "TacticalNovelLayout.h"
 #include "Widgets/SCanvas.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScrollBox.h"
 using namespace gunyuui;
 void ATacticalController::BuildEpisodeInterface(TSharedRef<SCanvas> Canvas)
 {
@@ -50,23 +52,25 @@ void ATacticalController::BuildEpisodeInterface(TSharedRef<SCanvas> Canvas)
           + SVerticalBox::Slot().AutoHeight().Padding(0,14)[Label([this] { return EpisodeSnapshot.Setting; },17,Ink)]]];
     Canvas->AddSlot().Position(FVector2D(108,280)).Size(FVector2D(620,218))[Caption];
     auto Dialogue=SNew(SBorder).Padding(0).BorderImage(FCoreStyle::Get().GetBrush("NoBrush")).Visibility_Lambda(DialogueVisible).OnMouseButtonDown_Lambda(Click)
-        [SNew(STacticalChrome).Padding(FMargin(34,20)).Opacity(.90f).Accent(gunyustyle::Brass)
+        [SNew(STacticalChrome).Padding(FMargin(34,20)).Opacity(1.f).Accent(gunyustyle::Brass)
          [SNew(SVerticalBox)
           + SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
              + SHorizontalBox::Slot().FillWidth(1)[Label([this] { return CurrentEpisodeLine().Name; },29,Gold)]
              + SHorizontalBox::Slot().AutoWidth()[Label([this] { return FString::Printf(TEXT("%02d / %02d"),EpisodePage+1,EpisodeSnapshot.Lines.Num()); },12,Gold)]]
-          + SVerticalBox::Slot().FillHeight(1).Padding(0,13)[Label([this] { return VisibleNovelText(); },28)]
+          + SVerticalBox::Slot().FillHeight(1).Padding(0,13)[SNew(SReadingPane)
+            .Text_Lambda([this] { return VisibleNovelText(); })
+            .PageKey_Lambda([this] { return FString::FromInt(EpisodePage)+CurrentEpisodeLine().Text; })]
           + SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
              + SHorizontalBox::Slot().FillWidth(1)[Label([this] { return CurrentEpisodeLine().Direction; },15,FLinearColor(.78f,.72f,.61f))]
              + SHorizontalBox::Slot().AutoWidth().Padding(16,0)[Label([this] { return NovelTextComplete() ? TEXT("▼"):TEXT(""); },17,Gold)]]]];
-    Canvas->AddSlot().Position(FVector2D(64,610)).Size(FVector2D(1472,226))[Dialogue];InputPanels.Add(Dialogue);
+    Canvas->AddSlot().Position(FVector2D(64,594)).Size(FVector2D(1472,242))[Dialogue];InputPanels.Add(Dialogue);
     auto Controls=SNew(SBox).Visibility_Lambda([this] { return bEpisodeOpen && !bNovelPlan ? EVisibility::Visible:EVisibility::Collapsed; })[SNew(SHorizontalBox)
         + SHorizontalBox::Slot().AutoWidth()[Button([] { return TEXT("履歴 / L"); },[this] { bNovelHistory=true; })]
         + SHorizontalBox::Slot().AutoWidth().Padding(12,0)[Button([] { return TEXT("前へ / ←"); },[this] { StepEpisode(-1);NovelElapsed=1000; },[this] { return EpisodePage>0 && !bNovelHistory; })]
         + SHorizontalBox::Slot().AutoWidth()[Button([this] { return bNovelInstant ? TEXT("文字：一括"):TEXT("文字：ゆっくり"); },[this] { bNovelInstant=!bNovelInstant; })]
         + SHorizontalBox::Slot().FillWidth(1)
         + SHorizontalBox::Slot().AutoWidth()[Button([] { return TEXT("閉じる / Esc"); },[this] { CloseEpisode(); })]
-        + SHorizontalBox::Slot().AutoWidth().Padding(18,0,0,0)[SNew(SBox).WidthOverride(280)
+        + SHorizontalBox::Slot().AutoWidth().Padding(18,0,0,0)[SNew(SBox).WidthOverride(330)
             [Button([this]() -> FString
             {
                 if(!NovelTextComplete()) return TEXT("全文を表示 / Enter");
@@ -78,8 +82,8 @@ void ATacticalController::BuildEpisodeInterface(TSharedRef<SCanvas> Canvas)
                 if(CanOpenCoalitionFromEpilogue()) return TEXT("反董卓連合へ / Enter");
                 if(Field->Presentation().Journey.bPreparation && !bNovelPersonal) return TEXT("皆と策を決める / Enter");
                 return Field->Presentation().Journey.bComplete ? TEXT("章の記録へ戻る / Enter"):TEXT("采配へ戻る / Enter");
-            },[this] { ReadNextNovel(); },[this] { return !CanChooseCoalitionFromNovel() && !CanChooseLuoyangFromNovel(); })]]];
-    Canvas->AddSlot().Position(FVector2D(64,850)).Size(FVector2D(1472,34))[Controls];InputPanels.Add(Controls);
+            },[this] { ReadNextNovel(); },[this] { return !CanChooseCoalitionFromNovel() && !CanChooseLuoyangFromNovel(); },false,18)]]];
+    Canvas->AddSlot().Position(FVector2D(64,846)).Size(FVector2D(1472,42))[Controls];InputPanels.Add(Controls);
     auto Choices=SNew(SVerticalBox).Visibility_Lambda([this]
         { return bEpisodeOpen && !bNovelHistory && !bNovelPlan && NovelTextComplete() && EpisodePage+1==EpisodeSnapshot.Lines.Num() && Field->Presentation().Journey.bNeedsReply ? EVisibility::Visible:EVisibility::Collapsed; })
         + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,12)

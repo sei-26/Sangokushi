@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalWidgets.h"
+#include "TacticalReadingPane.h"
 #include "Widgets/SCanvas.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBox.h"
@@ -53,17 +54,16 @@ void ATacticalController::BuildCouncilScene(TSharedRef<SCanvas> Canvas)
           + SHorizontalBox::Slot().AutoWidth().Padding(18,0)[SNew(SBox).Visibility_Lambda(MultipleLines)
             [Button([] { return TEXT("前の台詞 / ←"); },[this] { HandleEpisodeKey(EKeys::Left); },[this] { return CouncilPage>0; })]]
           + SHorizontalBox::Slot().AutoWidth()[Button([this] { return bNovelInstant ? TEXT("文字：一括"):TEXT("文字：順次"); },[this] { bNovelInstant=!bNovelInstant; })]]
-        + SVerticalBox::Slot().FillHeight(1).Padding(0,10)[SNew(SScrollBox)+SScrollBox::Slot()
-          [SNew(STextBlock).Font(gunyustyle::Font(28)).ColorAndOpacity(FLinearColor(.99f,.98f,.94f))
-           .ShadowOffset(FVector2D(1,1)).ShadowColorAndOpacity(FLinearColor::Black).LineHeightPercentage(1.2f)
-           .AutoWrapText(true).WrapTextAt(1380.f).Text_Lambda([this] { return FText::FromString(VisibleCouncilText()); })]]
+        + SVerticalBox::Slot().FillHeight(1).Padding(0,10)[SNew(SReadingPane)
+          .Text_Lambda([this] { return VisibleCouncilText(); })
+          .PageKey_Lambda([this] { return FString::FromInt(CouncilPage)+CurrentCouncilLine().Text; })]
         + SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
-          + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label([this] { return CurrentCouncilLine().Direction; },15)]
+          + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label([this] { return CurrentCouncilLine().Direction; },17)]
           + SHorizontalBox::Slot().AutoWidth().Padding(16,0,0,0)[SNew(SBox).Visibility_Lambda([this]
             { return VisibleCouncilText().Len()<CurrentCouncilLine().Text.Len() || CouncilPage+1<CouncilExchange.Lines.Num() ? EVisibility::Visible:EVisibility::Collapsed; })
-            [Button([this] { return VisibleCouncilText().Len()<CurrentCouncilLine().Text.Len() ? TEXT("全文を見る"):TEXT("次の言葉へ / Enter"); },
-                [this] { NextCouncilLine(); },[] { return true; },true)]]]]];
-    Canvas->AddSlot().Position(FVector2D(48,510)).Size(FVector2D(1504,230))[Dialogue];InputPanels.Add(Dialogue);
+            [SNew(SBox).MinDesiredWidth(260).HeightOverride(40)[Button([this] { return VisibleCouncilText().Len()<CurrentCouncilLine().Text.Len() ? TEXT("全文を見る"):TEXT("次の言葉へ / Enter"); },
+                [this] { NextCouncilLine(); },[] { return true; },false,18)]]]]]];
+    Canvas->AddSlot().Position(FVector2D(48,500)).Size(FVector2D(1504,242))[Dialogue];InputPanels.Add(Dialogue);
     auto Choices=SNew(SHorizontalBox).Visibility_Lambda(Visible);
     for(int I=0;I<2;++I)
         Choices->AddSlot().FillWidth(1).Padding(I==0 ? FMargin(0,0,16,0):FMargin(0))

@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-07：`TacticalReadingPane.h` が軍議・ノベル・序章の本文を共通化。全文をページの識別に使い、文字送り中のスクロールを維持し、新しい台詞で先頭へ戻す。`TacticalCommandsInterface` が自動指揮・速度を固定し、`TacticalBattleFeed` は報告と操作案内を上下へ分離。`TacticalChrome.h` と `TacticalCommandOverlayLayout.h` が操作欄・地図の札・報告欄の共通座標を持つ。
+
 2026-12-02：UEの `TacticalTacticImpact.*` が実行前の公開された戦法の読みを `FVisualUnit` へ控え、各手の実際の新規混乱を読む。`TacticalBattleResponse` は命中後、`TacticalMissionMoments` と `TacticalPlayback` は完了・スキップ後の短い応答へ接続。`TacticalTacticImpactTests.cpp` と `TacticalTacticImpactQA.cpp` が純粋な読みと実戦を分けて確認する。演出用の追加項目は保存しない。[仕様](TACTIC_READ_AND_RESPONSE.md)。
 
 2026-12-02：`JourneyTacticRead.*` が捕捉情報と公開された移動予測から戦法の対象・範囲・対処を読み、日時付きの実発動報告から現在の通知と再使用の目安を再構成する。`StrategistJourneyAI.cpp` と報告文を共有。UEの `TacticalEnemyPresentation`・`TacticalEnemyInterface` が敵情と範囲へ接続し、`TacticalTacticReadTests.cpp` が再生前後・保存・実抑制を確認する。[仕様](TACTIC_READ_AND_RESPONSE.md)。

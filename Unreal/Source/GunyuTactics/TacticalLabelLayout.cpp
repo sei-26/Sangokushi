@@ -21,7 +21,7 @@ void ATacticalController::LayoutMapLabels()
     const bool Focused=WideShot && Action.bActive && Action.bHasTarget && Action.Weight>.20f;
     const FVector2D Min=gunyulayout::MapOrigin,Max=WideShot ? FVector2D(1584,718):Min+gunyulayout::MapSize;
     TArray<FSlateRect> Occupied;
-    if(bTacticCinema && Field->ReadMissionResponse().Weight>.001f) Occupied.Add(FSlateRect(32,120,732,260));
+    if(bTacticCinema && Field->ReadMissionResponse().Weight>.001f) Occupied.Add(FSlateRect(32,120,732,120+gunyucommandlayout::MissionResponseHeight));
     if(bTacticCinema && !bTacticPickerOpen && !bEpisodeOpen && !bSaveMenuOpen && !bBattleLogOpen && !bMarchPlanOpen && Field->ReadGrandMoment().Weight>.001f)
         Occupied.Add(FSlateRect(30,116,1020,270));
     auto Protect=[&](FVector Center,FVector Extent)
@@ -43,8 +43,8 @@ void ATacticalController::LayoutMapLabels()
             Protect(U.Position+FVector(0,0,45),FVector(110,110,45));
         }
     if(Focused) for(const auto& Subject:Action.Clearings) Protect(Subject.Center,FVector(Subject.Radius));
-    if(bDetailedBattle && !WideShot && !Field->Presentation().Position.bVisible) Occupied.Add(FSlateRect(16,Field->bRealtimeCommand ? 486:586,246,704));
-    if(bDetailedBattle && Field->bRealtimeCommand && !Field->IsPlaying() && !bTacticPickerOpen) Occupied.Add(FSlateRect(936,174,1252,278));
+    if(bDetailedBattle && !WideShot && !Field->Presentation().Position.bVisible) Occupied.Add(FSlateRect(16,gunyucommandlayout::FlowTop(Field->bRealtimeCommand),246,gunyucommandlayout::FeedTop-8));
+    if(bDetailedBattle && Field->bRealtimeCommand && !Field->IsPlaying() && !bTacticPickerOpen) Occupied.Add(FSlateRect(gunyulayout::CommandOrigin.X-332,174,gunyulayout::CommandOrigin.X-16,278));
     if(Field->IsPlaying())
     {
         const auto C=Field->ReadTacticCinema();
@@ -61,7 +61,7 @@ void ATacticalController::LayoutMapLabels()
         if(!bDetailedBattle) Occupied.Add(FSlateRect(16,gunyucommandlayout::EnemyTop,16+gunyucommandlayout::EnemyWidth,gunyucommandlayout::EnemyTop+gunyucommandlayout::EnemyHeight));
         else Occupied.Add(FSlateRect(16,116,716,166));
         if(bEnemyDetailsOpen)
-        { const float Top=gunyucommandlayout::EnemyDetailTop(bDetailedBattle);Occupied.Add(FSlateRect(16,Top,716,Top+132)); }
+        { const float Top=gunyucommandlayout::EnemyDetailTop(bDetailedBattle);Occupied.Add(FSlateRect(16,Top,716,Top+gunyucommandlayout::EnemyDetailHeight)); }
     }
     Occupied.Add(FSlateRect(16,gunyucommandlayout::FeedTop,16+gunyucommandlayout::FeedWidth,gunyucommandlayout::FeedTop+gunyucommandlayout::FeedHeight));
     TArray<int> Priority;

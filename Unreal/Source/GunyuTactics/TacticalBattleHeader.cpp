@@ -24,7 +24,7 @@ void ATacticalController::BuildBattleHeader(TSharedRef<SCanvas> Canvas)
       [Button([this] { return Field->Presentation().bDecisionPaused ? TEXT("変化の地点を見る / U"):TEXT("目標を見る / U"); },
         [this] { FocusMissionObjective(); },[this] { return !Field->IsPlaying() && Field->Presentation().MissionFocusTile>=0; },true)];
     InputPanels.Add(Goal);Canvas->AddSlot().Position(FVector2D(1290,76)).Size(FVector2D(282,26))[Goal];
-    AddBattlePanel(Canvas,FVector2D(1268,820),FVector2D(316,64),Button([this] { return Field->Presentation().NextLabel; },[this]
+    AddBattlePanel(Canvas,FVector2D(gunyulayout::CommandOrigin.X,820),FVector2D(gunyulayout::CommandSize.X,64),Button([this] { return Field->Presentation().NextLabel; },[this]
     {
         const auto& H=Field->Presentation();
         Field->Issue(H.bRealtime && H.bBattle ? ETacticalCommand::RealtimePause : H.bBusy ? ETacticalCommand::Skip : ETacticalCommand::EndTurn);

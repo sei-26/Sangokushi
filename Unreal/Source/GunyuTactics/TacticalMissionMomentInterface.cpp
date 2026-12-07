@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalWidgets.h"
+#include "TacticalCommandOverlayLayout.h"
 #include "TacticalMissionResponse.h"
 #include "Widgets/SCanvas.h"
 #include "Widgets/SBoxPanel.h"
@@ -18,5 +19,5 @@ void ATacticalController::BuildMissionMomentInterface(TSharedRef<SCanvas> Canvas
        + SVerticalBox::Slot().AutoHeight().Padding(80,5,0,0)[Label([Read] { return Read().Reply; },14,Gold)]];
     MissionMomentPanel=Panel;Panel->SetRenderOpacity(0);
     InputPanels.Add(Panel);
-    Canvas->AddSlot().Position(FVector2D(32,120)).Size(FVector2D(700,200))[Panel];
+    Canvas->AddSlot().Position(FVector2D(32,120)).Size(FVector2D(700,gunyucommandlayout::MissionResponseHeight))[Panel];
 }
