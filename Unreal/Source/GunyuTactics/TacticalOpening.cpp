@@ -1,5 +1,6 @@
 #include "TacticalTrial.h"
 #include "TacticalOpeningSequence.h"
+#include "TacticalOpeningRescue.h"
 #include "Widgets/SCanvas.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -13,6 +14,7 @@ void ATacticalController::BuildOpeningInterface(TSharedRef<SCanvas> Canvas)
 {
     float Preview=0;
     const bool Forced=FParse::Param(FCommandLine::Get(),TEXT("GunyuOpening")) ||
+        (bCapture && FParse::Param(FCommandLine::Get(),TEXT("OpeningRescueReel"))) ||
         (bCapture && FParse::Value(FCommandLine::Get(),TEXT("OpeningTime="),Preview));
     const bool Start=gunyuopening::ShouldStart(bShowOpening,bSmoke,bCapture,Forced,FParse::Param(FCommandLine::Get(),TEXT("GunyuNoOpening")));
     OpeningSequence=SNew(SOpeningSequence).World(GetWorld()).StartActive(Start)
@@ -30,6 +32,28 @@ bool ATacticalController::TickOpening(float Delta)
     if(!OpeningSequence->IsActive())
     { if(bOpeningReleased) { bOpeningReleased=false;return true; }return false; }
     ++OpeningFrames;
+    if(bCapture && FParse::Param(FCommandLine::Get(),TEXT("OpeningRescueReel")))
+    {
+        // Record actual Slate/game frames, not a separate reconstruction of the OP.
+        // Three engine frames per output frame let the new time paint before capture.
+        OpeningSequence->PauseAudio(true);
+#if WITH_EDITOR
+        if(OpeningFrames==120)FAssetCompilingManager::Get().FinishAllCompilation();
+#endif
+        if(OpeningFrames<130)return true;
+        const int Step=OpeningFrames-130,Frame=Step/3;
+        constexpr int FrameCount=576; // 24 seconds, 24 fps: vignette + final title.
+        if(Frame>=FrameCount)
+        {
+            const bool Ready=OpeningSequence->AssetsReady();
+            UE_LOG(LogTemp,Display,TEXT("GUNYU_OPENING_RESCUE_REEL: %s (%d real frames)"),Ready ? TEXT("PASS"):TEXT("FAIL"),FrameCount);
+            FPlatformMisc::RequestExitWithStatus(false,Ready ? 0:1);return true;
+        }
+        if(Step%3==0)OpeningSequence->Seek(gunyuopening::RescueStart+Frame/24.f);
+        if(Step%3==1)
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("OpeningRescueReel")/FString::Printf(TEXT("frame-%04d.png"),Frame)),true,false);
+        return true;
+    }
     float Preview=0;
     if(bCapture && FParse::Value(FCommandLine::Get(),TEXT("OpeningTime="),Preview))
     {

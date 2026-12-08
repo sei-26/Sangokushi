@@ -2,7 +2,7 @@
 #include "CoreMinimal.h"
 namespace gunyuopening
 {
-    constexpr float Duration=36.f,ActDuration=7.2f;
+    constexpr float Duration=44.f,ActDuration=7.2f,DecisionEnd=29.6f;
     struct FRead
     {
         int Act=0;

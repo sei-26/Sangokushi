@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-09：OPの救援場面は `TacticalOpeningRescue.*` が時間から七段階と部隊の経路を読み、`TacticalOpeningRescuePaint.*` が軍勢・旗・合図・通った退路を描く。`TacticalOpeningSequence.*` が新しい原画・指示姿・話者字幕と、一度だけ鳴る三つの効果音を接続。`TacticalOpening.cpp` は実画面の動画用フレーム撮影も扱う。本編へ命令を発行しない。`TacticalGrandOpeningTests.cpp` で順序・シーク・各段階のスキップと初期／戦闘中の保存不変を確認。[仕様と確認方法](OPENING_PRESENTATION.md)。
+
 2026-12-07：`TacticalOpeningTimeline.*` が導入の五幕とタイトル待機、`TacticalOpeningSequence.*` が原画・肖像・字幕・音楽、`TacticalOpening.cpp` が起動と再視聴・入力遮断を扱う。`TacticalGrandOpeningTests.cpp` が実際の初期状態と戦闘中の保存不変を確認。既存の `TacticalOpeningTests.cpp` は序章の作戦用として維持。[範囲・取込・検証](OPENING_PRESENTATION.md)。
 
 2026-12-07：`TacticalReadingPane.h` が軍議・ノベル・序章の本文を共通化。全文をページの識別に使い、文字送り中のスクロールを維持し、新しい台詞で先頭へ戻す。`TacticalCommandsInterface` が自動指揮・速度を固定し、`TacticalBattleFeed` は報告と操作案内を上下へ分離。`TacticalChrome.h` と `TacticalCommandOverlayLayout.h` が操作欄・地図の札・報告欄の共通座標を持つ。

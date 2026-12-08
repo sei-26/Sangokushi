@@ -161,6 +161,20 @@
       "name": "T_OpeningEmpireV1",
       "kind": "opening-panorama",
       "provenance": "Original built-in image_gen artwork, 2026-12-07; exact prompt and provenance: Unreal/ArtSource/Opening/provenance.json."
+    },
+    {
+      "source": "Unreal/ArtSource/Opening/rescue-pass-v1.png",
+      "destination": "/Game/Art/Opening",
+      "name": "T_OpeningRescuePassV1",
+      "kind": "opening-vignette",
+      "provenance": "Original built-in image_gen artwork, 2026-12-09; complete prompt and provenance: Unreal/ArtSource/Opening/rescue-pass-v1.json. Fictional mountain pass."
+    },
+    {
+      "source": "Unreal/ArtSource/Opening/strategist-command-v1.png",
+      "destination": "/Game/Art/Opening",
+      "name": "T_OpeningStrategistCommandV1",
+      "kind": "opening-character",
+      "provenance": "Original protagonist identity-preserving pose edit with built-in image_gen, 2026-12-09; complete prompt and reference: Unreal/ArtSource/Opening/strategist-command-v1.json."
     }
   ]
 }

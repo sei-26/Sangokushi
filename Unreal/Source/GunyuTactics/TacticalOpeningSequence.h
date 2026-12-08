@@ -27,6 +27,7 @@ public:
     bool AssetsReady() const;
     bool AudioPlaying() const;
     float Time() const { return Timeline.Time(); }
+    int32 RescueCueCount() const { return PlayedRescueCues; }
     int32 OnPaint(const FPaintArgs&,const FGeometry&,const FSlateRect&,FSlateWindowElementList&,int32,const FWidgetStyle&,bool) const override;
     FReply OnMouseButtonDown(const FGeometry&,const FPointerEvent&) override { return FReply::Handled(); }
 private:
@@ -35,9 +36,14 @@ private:
     TWeakObjectPtr<UWorld> World;
     TWeakObjectPtr<UAudioComponent> Audio;
     TStrongObjectPtr<USoundWave> Score;
+    TArray<TStrongObjectPtr<USoundWave>> RescueSounds;
+    TArray<TWeakObjectPtr<UAudioComponent>> CueAudio;
     TArray<TStrongObjectPtr<UTexture2D>> Textures;
     TArray<FSlateBrush> Brushes;
     bool bLoaded=false,bAudioEnabled=true;
     float AudioAge=0;
+    uint8 CueMask=0;
+    int32 PlayedRescueCues=0;
     void LoadAssets();
+    void AdvanceRescueAudio(float Before,float After);
 };

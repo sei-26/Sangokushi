@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-09",
+  "tool": "built-in image_gen",
+  "prompt": "Use case: identity-preserve / historical-scene game character cutout. Input image is the identity and costume reference for our original young strategist protagonist. Preserve his exact youthful East Asian face, black tied-up hair with blue ribbon, weathered indigo outer robe, off-white crossed inner robe, brown cloth belt and humble practical late Han clothing; no crown, no beard, no armor, no luxury embroidery. Create a new polished cinematic portrait, waist-up to upper thighs, three-quarter view facing RIGHT, eyes focused decisively toward the upper-right. He is actively issuing a battlefield order: his RIGHT arm extends to the RIGHT with his index finger pointing slightly upward at a distant route, hand anatomically correct, all fingertips inside the canvas. His other hand holds a folded weathered map near his chest. His lips are slightly parted as he speaks, confident but human rather than angry; wind gently lifts his robe sleeve and hair ribbon. Richly detailed painted realism matching prestigious Chinese historical game portraits; beautiful natural face, tactile woven cloth, cinematic warm rim light from the right, cool soft shadows. Composition: character occupies left and middle, extended pointing arm leads toward right, whole silhouette and fingers fit inside canvas with clean margins. Real transparent background and clean antialiased alpha, no background, no black rectangle, no vignette, no scenery, no glow cloud, no floor shadow, no frame, no UI, no text. This is our existing original fictional hero, not a portrait of a real actor or famous franchise character.",
+  "reference_images": [
+    "Unreal/ArtSource/Novel/strategist-standing-v1.png"
+  ],
+  "source_generated_file": "exec-5aade599-a4a5-4921-8772-b0a457ab1c23.png",
+  "asset": "strategist-command-v1.png",
+  "purpose": "Original protagonist issuing the opening rescue order; preserve identity and original costume; transparent alpha cutout."
+}
