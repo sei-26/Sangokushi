@@ -128,6 +128,13 @@
     ],
     "reason": "Tighten the edit and end on the protagonist's resolve without the rejected ridge shot."
   },
-  "music": "App/Music/banner-of-dawn.wav",
-  "review": "All source clips sampled once per second. Source is 1344x768 despite 1080p request. Preserve geometry and watermark; no claim of finished production quality. Listening review not performed. Final encoded frames sampled once per second and ending inspected after removal of the five-figure shot. Audio measurement: -16.55 LUFS integrated, -3.08 dBTP (no clipping)."
+  "music": {
+    "track": "Wuxia3",
+    "artist": "PeriTune",
+    "cue_sheet": "score-v2.json",
+    "revision": 2,
+    "previous": "banner-of-dawn.wav (superseded)",
+    "source_url": "https://peritune.com/blog/2021/05/22/wuxia3/"
+  },
+  "review": "All source clips sampled once per second. Source is 1344x768 despite 1080p request. Preserve geometry and watermark; no claim of finished production quality. Listening review not performed. Final encoded frames sampled once per second and ending inspected after removal of the five-figure shot. Score v2 measurement: -16.41 LUFS integrated, -2.98 dBTP (no clipping). Video stream retained without re-encoding."
 }

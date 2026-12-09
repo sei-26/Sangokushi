@@ -3,9 +3,10 @@ Natural-speed source cuts only. Preserve original footage and all watermarks.
 Run: python Unreal/Tools/render_opening_movie.py --ffmpeg <ffmpeg executable>
 """
 import argparse,json,subprocess,re
+import opening_score
 from pathlib import Path
 root=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--ffmpeg',required=True);args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--ffmpeg',required=True);p.add_argument('--audio-only',action='store_true');args=p.parse_args()
 film=root/'Unreal/ArtSource/Opening/Film'
 work=root/'Intermediate/origin-film';work.mkdir(parents=True,exist_ok=True)
 out=root/'Unreal/Content/Movies/OriginOpeningV1.mp4';out.parent.mkdir(parents=True,exist_ok=True)
@@ -52,23 +53,27 @@ def srt(t):
 (film/'origin-v1.srt').write_text('\n\n'.join(f"{i+1}\n{srt(c['start'])} --> {srt(c['end'])}\n"+c['text'].replace('\\N','\n') for i,c in enumerate(cues))+'\n',encoding='utf-8')
 def run(argv,log):
     with (work/log).open('w',encoding='utf-8') as f:subprocess.run([args.ffmpeg,'-hide_banner','-y',*argv],cwd=root,stdout=f,stderr=subprocess.STDOUT,check=True)
-# Every cut uses source seconds, not a retiming ratio. Discard incidental clip audio.
-inputs=[]
-for name in ['era-v1.mp4','origin-v1.mp4','dream-v1.mp4']:inputs+=['-i',str(film/name)]
-inputs+=['-i',str(film.parent/'Narration/origin-narration-v2.wav'),'-i',str(root/'App/Music/banner-of-dawn.wav')]
-filters=[]
-for i,d in enumerate([10.4,14.2,11.4]):
-    filters.append(f'[{i}:v]setpts=PTS-STARTPTS,trim=start=0:end={d},scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30:start_time=0[v{i}]')
-filters+=['[v0][v1][v2]concat=n=3:v=1:a=0[picture]',
-"[picture]ass=Unreal/ArtSource/Opening/Film/origin-v1.ass:fontsdir=Unreal/Content/UI/Fonts[v]",
-'[3:a]asplit=2[n0][n1]',
-'[n0]atrim=start=0:end=20.397,asetpts=PTS-STARTPTS[a0]',
-'[n1]atrim=start=23.085:end=36.968,asetpts=PTS-STARTPTS[a1]',
-'[a0][a1]concat=n=2:v=0:a=1,aresample=48000,aformat=channel_layouts=stereo,adelay=800:all=1,apad=whole_dur=36,asplit=2[voice][key]',
-'[4:a]atrim=end=36,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume=0.16,afade=t=in:d=1,afade=t=out:st=34.5:d=1.5[bed]',
-'[bed][key]sidechaincompress=threshold=0.025:ratio=5:attack=15:release=300[duck]',
-'[voice][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.84:level=false[a]']
-run(inputs+['-filter_complex',';'.join(filters),'-map','[v]','-map','[a]','-c:v','libx264','-crf','18','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',str(out)],'render.log')
+mix=opening_score.render(root,run)
+metadata=['-metadata','artist=PeriTune (music); original game narration and visuals',
+          '-metadata','comment=Music: Wuxia3 / PeriTune; excerpt, EQ, scene fades and narration mix. CC BY 4.0. https://peritune.com/blog/2021/05/22/wuxia3/ https://creativecommons.org/licenses/by/4.0/']
+staged=work/'OriginOpeningV1-scored.mp4'
+if args.audio_only:
+    if not out.is_file():raise FileNotFoundError('Use a full render before --audio-only')
+    run(['-i',str(out),'-i',str(mix),'-map','0:v:0','-map','1:a:0','-c:v','copy',
+         '-c:a','aac','-b:a','256k','-ar','48000',*metadata,'-movflags','+faststart',str(staged)],'render.log')
+else:
+    inputs=[]
+    for name in ['era-v1.mp4','origin-v1.mp4','dream-v1.mp4']:inputs+=['-i',str(film/name)]
+    inputs+=['-i',str(mix)]
+    filters=[]
+    for i,d in enumerate([10.4,14.2,11.4]):
+        filters.append(f'[{i}:v]setpts=PTS-STARTPTS,trim=start=0:end={d},scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30:start_time=0[v{i}]')
+    filters+=['[v0][v1][v2]concat=n=3:v=1:a=0[picture]',
+              "[picture]ass=Unreal/ArtSource/Opening/Film/origin-v1.ass:fontsdir=Unreal/Content/UI/Fonts[v]"]
+    run(inputs+['-filter_complex',';'.join(filters),'-map','[v]','-map','3:a:0','-c:v','libx264','-crf','18','-preset','medium','-pix_fmt','yuv420p',
+                '-c:a','aac','-b:a','256k','-ar','48000',*metadata,'-movflags','+faststart',str(staged)],'render.log')
+run(['-i',str(staged),'-f','null','-'],'staged-decode.log')
+out.write_bytes(staged.read_bytes())
 run(['-i',str(out),'-f','null','-'],'decode.log')
 run(['-i',str(out),'-af','loudnorm=I=-16:TP=-1.5:print_format=json','-f','null','-'],'loudness.log')
 run(['-i',str(out),'-vf','fps=1,scale=320:-1,tile=6x6','-frames:v','1',str(work/'contact.jpg')],'contact.log')

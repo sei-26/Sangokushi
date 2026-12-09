@@ -1,0 +1,57 @@
+{
+  "video_bitstream_unchanged": "SHA256=4246c26bdadb01bfec3cf6f076322edcae16d372918bea13142dc0fe2aa40bb4",
+  "mix_lufs": -16.41,
+  "mix_true_peak_dbtp": -2.98,
+  "scene_measurements": [
+    {
+      "stem": "voice",
+      "start": 0,
+      "end": 10.4,
+      "lufs": -17.53
+    },
+    {
+      "stem": "voice",
+      "start": 10.4,
+      "end": 21.197,
+      "lufs": -16.35
+    },
+    {
+      "stem": "voice",
+      "start": 21.197,
+      "end": 28,
+      "lufs": -16.04
+    },
+    {
+      "stem": "voice",
+      "start": 28,
+      "end": 35.08,
+      "lufs": -16.08
+    },
+    {
+      "stem": "music",
+      "start": 0,
+      "end": 10.4,
+      "lufs": -22.99
+    },
+    {
+      "stem": "music",
+      "start": 10.4,
+      "end": 21.197,
+      "lufs": -30.97
+    },
+    {
+      "stem": "music",
+      "start": 21.197,
+      "end": 28,
+      "lufs": -24.32
+    },
+    {
+      "stem": "music",
+      "start": 28,
+      "end": 35.08,
+      "lufs": -23.02
+    }
+  ],
+  "full_decode": "pass",
+  "listening_review": "not performed; numeric checks are not a claim of subjective approval"
+}

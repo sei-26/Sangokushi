@@ -1,0 +1,29 @@
+{
+  "track": "Wuxia3",
+  "artist": "PeriTune",
+  "source_url": "https://peritune.com/blog/2021/05/22/wuxia3/",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "Unreal/ArtSource/SelectedMusic/S_Music_Wuxia3.wav",
+  "original_sha256": "762f8bffea47a924d08903f94f74ada60c655815bc3cf3067afa0bb8199ce96a",
+  "source_in": 0,
+  "source_out": 36,
+  "speed": 1,
+  "duration": 36,
+  "bed_gain_db": 3,
+  "envelope": [
+    {"time": 0, "gain": 0, "scene": "fade into the panorama"},
+    {"time": 0.35, "gain": 1.0, "scene": "establish the historical scale"},
+    {"time": 1.05, "gain": 0.72, "scene": "the year and the uprising"},
+    {"time": 9.55, "gain": 0.72, "scene": "hold through the yellow banners"},
+    {"time": 10.4, "gain": 0.28, "scene": "cut to the burned village"},
+    {"time": 19.9, "gain": 0.28, "scene": "failed revenge and missing companions"},
+    {"time": 21.2, "gain": 0.52, "scene": "Liu Bei, Guan Yu and Zhang Fei"},
+    {"time": 24.6, "gain": 0.72, "scene": "the encounter becomes visible"},
+    {"time": 28.0, "gain": 0.94, "scene": "a purpose larger than revenge"},
+    {"time": 34.3, "gain": 0.94, "scene": "end the age of lost homes"},
+    {"time": 36, "gain": 0, "scene": "fade into the title"}
+  ],
+  "speech_space": "music EQ -2.5 dB at 2200 Hz, Q=0.8; music ducked by narration with slow release",
+  "editing": "One continuous natural-speed excerpt; no tempo change or unrelated-song medley. Piecewise linear scene gains are applied before speech ducking.",
+  "review": "Measurement and decoder checks are recorded separately from human listening evaluation."
+}

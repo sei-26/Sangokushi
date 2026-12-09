@@ -18,7 +18,7 @@
 - 字幕は声の返却時刻から作った意味のまとまり。冒頭は年号、最後は主人公の志。早回し・音程変更は行わない。
 - 「民」はユーザーの訂正を受け、読み上げ入力を「たみ」にしたv2音声を採用。画面は「民」と表記する。低音系の公開音声 Kenichi - Deep & Reflective を使用。
 - 約41.44秒の音声原本から、橋渡しの一文と末尾の説明文を文の境界で省き、0.8秒後から配置。最終文は主人公の夢。原本・編集区間・字幕時刻を保存。
-- 既存のオリジナルBGM「黎明の旗」を声の下へ置き、語りの間は音量を抑える。映像・語り・BGMは一つのMP4にまとめ、ゲームで別々の時計を走らせない。
+- 2026-12-09のBGM改修で、提供されたPeriTune「Wuxia3」へ差し替え。連続した冒頭36秒を自然速度で使い、山河と蜂起、故郷の喪失、英雄との出会い、決意に合わせて音量を推移させる。語りの帯域をEQで空け、声の間は音量を抑える。映像・語り・BGMは一つのMP4にまとめ、ゲームで別々の時計を走らせない。
 
 ## 試作としての限界
 
@@ -44,7 +44,8 @@ HeyGenに1080pを指定したが、返却された映像は1344×768で、サー
 - 原音・「たみ」の読み指定・返却時刻：`Unreal/ArtSource/Opening/Narration/origin-narration-v2.*`
 - 故郷の原画：`Unreal/ArtSource/Opening/lost-home-v1.png`。組込みimage_genで制作し、完全な指示を同名JSONへ保存。
 - 字幕：`Film/origin-v1.ass` と `Film/origin-v1.srt`。動画へ焼き込んでいるためゲーム側で重ねて表示しない。
-- 再編集：`python Unreal/Tools/render_opening_movie.py --ffmpeg <FFmpegの実行ファイル>`。素材と語りを自然速度で編集するPythonプロジェクト。
+- 再編集：`python Unreal/Tools/render_opening_movie.py --ffmpeg <FFmpegの実行ファイル>`。`--audio-only` で映像を再圧縮せず音声のみ更新。提供Wuxia3は [本編BGMの取込手順](SELECTED_MUSIC.md) で準備する。
+- OP音楽の編集表：`Film/score-v2.json`。`Unreal/Tools/opening_score.py` が場面ごとの音量・語りとのミックスを再現。原曲単体のWAVと確認用ステムはローカル保存、映像・語りと合成したOPはクレジットと一緒にGitへ保存する。[楽曲の出典・編集内容](MUSIC_CREDITS.md)。
 - MP4の元動画と配布物はGit LFSで保存。
 
 検証コマンド：`Unreal/Tools/test_opening.ps1` は進行保持とスキップ、`-Movie` は実デコーダーの通し再生、`-Sound` は実音声デバイスも使用。`-Packaged` で単体版、`-Capture -Time 12` で実動画の指定時刻を撮影する。
