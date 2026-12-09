@@ -1,20 +1,16 @@
 #include "TacticalTrial.h"
 #include "TacticalOpeningSequence.h"
-#include "TacticalOpeningRescue.h"
 #include "Widgets/SCanvas.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Misc/App.h"
 #include "HighResScreenshot.h"
-#if WITH_EDITOR
-#include "AssetCompilingManager.h"
-#endif
 void ATacticalController::BuildOpeningInterface(TSharedRef<SCanvas> Canvas)
 {
     float Preview=0;
     const bool Forced=FParse::Param(FCommandLine::Get(),TEXT("GunyuOpening")) ||
-        (bCapture && FParse::Param(FCommandLine::Get(),TEXT("OpeningRescueReel"))) ||
+        (bCapture && FParse::Param(FCommandLine::Get(),TEXT("OpeningMovieQA"))) ||
         (bCapture && FParse::Value(FCommandLine::Get(),TEXT("OpeningTime="),Preview));
     const bool Start=gunyuopening::ShouldStart(bShowOpening,bSmoke,bCapture,Forced,FParse::Param(FCommandLine::Get(),TEXT("GunyuNoOpening")));
     OpeningSequence=SNew(SOpeningSequence).World(GetWorld()).StartActive(Start)
@@ -32,41 +28,16 @@ bool ATacticalController::TickOpening(float Delta)
     if(!OpeningSequence->IsActive())
     { if(bOpeningReleased) { bOpeningReleased=false;return true; }return false; }
     ++OpeningFrames;
-    if(bCapture && FParse::Param(FCommandLine::Get(),TEXT("OpeningRescueReel")))
-    {
-        // Record actual Slate/game frames, not a separate reconstruction of the OP.
-        // Three engine frames per output frame let the new time paint before capture.
-        OpeningSequence->PauseAudio(true);
-#if WITH_EDITOR
-        if(OpeningFrames==120)FAssetCompilingManager::Get().FinishAllCompilation();
-#endif
-        if(OpeningFrames<130)return true;
-        const int Step=OpeningFrames-130,Frame=Step/3;
-        constexpr int FrameCount=576; // 24 seconds, 24 fps: vignette + final title.
-        if(Frame>=FrameCount)
-        {
-            const bool Ready=OpeningSequence->AssetsReady();
-            UE_LOG(LogTemp,Display,TEXT("GUNYU_OPENING_RESCUE_REEL: %s (%d real frames)"),Ready ? TEXT("PASS"):TEXT("FAIL"),FrameCount);
-            FPlatformMisc::RequestExitWithStatus(false,Ready ? 0:1);return true;
-        }
-        if(Step%3==0)OpeningSequence->Seek(gunyuopening::RescueStart+Frame/24.f);
-        if(Step%3==1)
-            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("OpeningRescueReel")/FString::Printf(TEXT("frame-%04d.png"),Frame)),true,false);
-        return true;
-    }
+    if(bCapture && FParse::Param(FCommandLine::Get(),TEXT("OpeningMovieQA")))return TickOpeningMovieQA(Delta);
     float Preview=0;
     if(bCapture && FParse::Value(FCommandLine::Get(),TEXT("OpeningTime="),Preview))
     {
-        OpeningSequence->PauseAudio(true);
-        OpeningSequence->Seek(Preview);
-#if WITH_EDITOR
-        if(OpeningFrames==120)FAssetCompilingManager::Get().FinishAllCompilation();
-#endif
+        OpeningSequence->PauseAudio(true);OpeningSequence->Seek(Preview);
         if(OpeningFrames==130)
         {
-            const bool Ready=OpeningSequence->AssetsReady();
-            UE_LOG(LogTemp,Display,TEXT("GUNYU_OPENING_CAPTURE: %s (time %.1f)"),Ready ? TEXT("PASS"):TEXT("FAIL"),Preview);
-            if(!Ready) {FPlatformMisc::RequestExitWithStatus(false,1);return true;}
+            const bool Ready=OpeningSequence->AssetsReady() && OpeningSequence->VideoReady();
+            UE_LOG(LogTemp,Display,TEXT("GUNYU_OPENING_CAPTURE: %s (time %.1f decoder %.2f)"),Ready ? TEXT("PASS"):TEXT("FAIL"),Preview,OpeningSequence->DecoderTime());
+            if(!Ready){FPlatformMisc::RequestExitWithStatus(false,1);return true;}
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("trial.png")),true,false);
         }
         if(OpeningFrames==150)FPlatformMisc::RequestExit(false);
@@ -77,5 +48,61 @@ bool ATacticalController::TickOpening(float Delta)
     const bool Foreground=FApp::HasFocus() || bSmoke;
     OpeningSequence->PauseAudio(!Foreground);
     if(Foreground)OpeningSequence->Advance(FMath::Max(Delta,0.f));
+    return true;
+}
+bool ATacticalController::TickOpeningMovieQA(float Delta)
+{
+    const double Now=FPlatformTime::Seconds();
+    auto Fail=[](const TCHAR* Why){UE_LOG(LogTemp,Error,TEXT("GUNYU_OPENING_MOVIE: FAIL %s"),Why);FPlatformMisc::RequestExitWithStatus(false,1);};
+    auto Capture=[](const TCHAR* Name)
+    {FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/Name),true,false);};
+    const bool Sound=FParse::Param(FCommandLine::Get(),TEXT("GunyuOpeningAudio"));
+    if(OpeningQAStage==0)
+    {
+        OpeningQAStart=Now;
+        if(!Field->ExportSession(OpeningQABefore)){Fail(TEXT("initial save"));return true;}
+        OpeningQAStage=1;
+    }
+    if(Now-OpeningQAStart>100){Fail(TEXT("movie decoder timed out"));return true;}
+    OpeningSequence->Advance(FMath::Max(Delta,.001f));
+    if(OpeningQAStage==1 && OpeningSequence->DecoderTime()>1.2f)
+    {
+        if(!OpeningSequence->VideoReady() || (Sound && !OpeningSequence->AudioPlaying())){Fail(TEXT("real video and soundtrack did not start"));return true;}
+        Capture(TEXT("movie-start.png"));
+        OpeningSequence->PauseAudio(true);OpeningQAFrozen=OpeningSequence->DecoderTime();OpeningQAStamp=Now;OpeningQAStage=2;
+    }
+    else if(OpeningQAStage==2 && Now-OpeningQAStamp>.7)
+    {
+        if(!OpeningSequence->IsVideoPaused() || FMath::Abs(OpeningSequence->DecoderTime()-OpeningQAFrozen)>.15f){Fail(TEXT("pause drifts picture or audio"));return true;}
+        OpeningSequence->ToggleAudio();OpeningSequence->PauseAudio(false);OpeningSequence->Seek(12);
+        OpeningQAStage=3;
+    }
+    else if(OpeningQAStage==3 && OpeningSequence->DecoderTime()>12.5f)
+    {
+        if(OpeningSequence->AudioPlaying()){Fail(TEXT("mute leaves soundtrack running audibly"));return true;}
+        Capture(TEXT("movie-middle.png"));OpeningSequence->ToggleAudio();
+        if(Sound && !OpeningSequence->AudioPlaying()){Fail(TEXT("unmute does not resume soundtrack"));return true;}
+        // Screenshot requests are consumed after this tick. Keep the current
+        // movie alive until the frame is rendered, then exercise replay.
+        OpeningQAStamp=Now;OpeningQAStage=6;
+    }
+    else if(OpeningQAStage==6 && Now-OpeningQAStamp>.3)
+    {
+        OpeningSequence->Start();OpeningQAStage=4;
+    }
+    else if(OpeningQAStage==4 && OpeningSequence->IsTitle())
+    {
+        std::vector<std::uint8_t> After;
+        if(!Field->ExportSession(After) || After!=OpeningQABefore){Fail(TEXT("watching changed campaign state"));return true;}
+        Capture(TEXT("movie-title.png"));OpeningQAStage=5;OpeningQAStamp=Now;
+    }
+    else if(OpeningQAStage==5 && Now-OpeningQAStamp>.3)
+    {
+        OpeningSequence->Finish();
+        if(!TickOpening(0) || TickOpening(0)){Fail(TEXT("skip input guard"));return true;}
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_OPENING_MOVIE: PASS (decoded full movie, real time, pause, seek, mute, resume, replay, title, identical campaign)"));
+        if(Sound)UE_LOG(LogTemp,Display,TEXT("GUNYU_OPENING_AUDIO: PASS (muxed narration and score use one media clock)"));
+        FPlatformMisc::RequestExitWithStatus(false,0);
+    }
     return true;
 }

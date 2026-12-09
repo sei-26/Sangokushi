@@ -463,10 +463,15 @@ private:
     TSharedPtr<class SOpeningSequence> OpeningSequence;
     bool bOpeningReleased=false;
     int OpeningFrames=0;
+    int OpeningQAStage=0;
+    double OpeningQAStart=0,OpeningQAStamp=0;
+    float OpeningQAFrozen=0;
+    std::vector<std::uint8_t> OpeningQABefore;
     void BuildOpeningInterface(TSharedRef<class SCanvas>);
     void StartOpening();
     bool TickOpening(float Delta);
     bool OpeningSmokeTest();
+    bool TickOpeningMovieQA(float Delta);
     UPROPERTY() TObjectPtr<ATacticalField> Field;
     UPROPERTY() TObjectPtr<ACameraActor> BattleCamera;
     TSharedPtr<class SWidget> Overlay;

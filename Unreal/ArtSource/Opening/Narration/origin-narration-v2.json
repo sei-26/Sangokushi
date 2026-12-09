@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-09",
+  "provider": "HeyGen",
+  "voice_id": "020bc85d51364adf8267140bb80521b2",
+  "voice_name": "Kenichi - Deep & Reflective",
+  "model": "server-selected; not reported",
+  "generation_calls_this_version": 1,
+  "revision": "User explicitly corrected 民 from みん to たみ. Spoken input uses たみ; written captions retain 民.",
+  "spoken_text": "時は、西暦百八十四年。後漢末。\n漢王朝の威光は衰え、飢えたたみは、こうきんの旗の下に立ち上がった。\n天下を覆う戦火は、名もなき若者からも、故郷を奪った。\n仇を討てば、取り戻せる。そう信じて仕掛けた策は敗れ、仲間さえ、見失った。\nそれでも、乱世は彼を待たない。\nりゅうび、かんう、ちょうひ。やがて出会う三人と、若者は、まだ見ぬ天下へ踏み出す。\n一人への復讐を、時代を変える志へ。\n故郷を奪われる乱世を、自らの策で終わらせる。\nこれは、英雄たちと歴史を動かす、名もなき軍師の物語。",
+  "duration_seconds": 41.43741496598639,
+  "audio_url": "https://resource2.heygen.ai/text_to_speech/04b3ffff3e6740b3880c3aaae2078337/020bc85d51364adf8267140bb80521b2/id=bdd7856ea1f34f399eb8d29ee8e04e31.wav",
+  "processing": "Original WAV, natural speed, no pitch or time changes",
+  "review": "Returned timing validated against input; human listening quality review pending",
+  "timeline_offset_seconds": 0.8
+}

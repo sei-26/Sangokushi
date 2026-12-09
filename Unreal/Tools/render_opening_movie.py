@@ -1,0 +1,75 @@
+"""Compose the reviewed moving shots with the corrected 'tami' narrator.
+Natural-speed source cuts only. Preserve original footage and all watermarks.
+Run: python Unreal/Tools/render_opening_movie.py --ffmpeg <ffmpeg executable>
+"""
+import argparse,json,subprocess,re
+from pathlib import Path
+root=Path(__file__).resolve().parents[2]
+p=argparse.ArgumentParser();p.add_argument('--ffmpeg',required=True);args=p.parse_args()
+film=root/'Unreal/ArtSource/Opening/Film'
+work=root/'Intermediate/origin-film';work.mkdir(parents=True,exist_ok=True)
+out=root/'Unreal/Content/Movies/OriginOpeningV1.mp4';out.parent.mkdir(parents=True,exist_ok=True)
+timing=json.loads((film.parent/'Narration/origin-narration-v2-timing.json').read_text(encoding='utf-8'))
+chars=timing['original_characters'];spoken=''.join(c['text'] for c in chars)
+anchors=[
+('時は','時は、西暦一八四年。後漢末。'),
+('漢王朝','漢王朝の威光は衰え、'),
+('飢えた','飢えた民は、黄巾の旗の下に立ち上がった。'),
+('天下を','天下を覆う戦火は、\\N名もなき若者からも、故郷を奪った。'),
+('仇を','仇を討てば、取り戻せる。'),
+('そう信じ','そう信じて仕掛けた策は敗れ、\\N仲間さえ、見失った。'),
+('りゅうび','劉備、関羽、張飛。'),
+('やがて','やがて出会う三人と、若者は、\\Nまだ見ぬ天下へ踏み出す。'),
+('一人へ','一人への復讐を、時代を変える志へ。'),
+('故郷を奪われ','故郷を奪われる乱世を、\\N自らの策で終わらせる。')]
+cues=[]
+for anchor,text in anchors:
+    i=spoken.index(anchor);t=chars[i]['start_time']
+    if t>=23.085:t-=2.688
+    cues.append({'start':round(.8+t,3),'text':text})
+for i,c in enumerate(cues):
+    c['end']=cues[i+1]['start'] if i+1<len(cues) else 35.08
+    assert c['end']>c['start']
+    assert max(map(len,c['text'].split('\\N')))<32
+def stamp(t):
+    cs=round(t*100);return f'{cs//360000}:{cs//6000%60:02}:{cs//100%60:02}.{cs%100:02}'
+ass="""[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Narration,BIZ UDMincho,30,&H00F5F4ED,&H00FFFFFF,&H00201915,&H80000000,0,0,0,0,100,100,0,0,1,2,1,2,100,100,96,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+for c in cues:ass+=f"Dialogue: 0,{stamp(c['start'])},{stamp(c['end'])},Narration,,0,0,0,,{c['text']}\n"
+(film/'origin-v1.ass').write_text(ass,encoding='utf-8')
+(film/'caption-cues-v1.json').write_text(json.dumps(cues,ensure_ascii=False,indent=2),encoding='utf-8')
+def srt(t):
+    ms=round(t*1000);return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}'
+(film/'origin-v1.srt').write_text('\n\n'.join(f"{i+1}\n{srt(c['start'])} --> {srt(c['end'])}\n"+c['text'].replace('\\N','\n') for i,c in enumerate(cues))+'\n',encoding='utf-8')
+def run(argv,log):
+    with (work/log).open('w',encoding='utf-8') as f:subprocess.run([args.ffmpeg,'-hide_banner','-y',*argv],cwd=root,stdout=f,stderr=subprocess.STDOUT,check=True)
+# Every cut uses source seconds, not a retiming ratio. Discard incidental clip audio.
+inputs=[]
+for name in ['era-v1.mp4','origin-v1.mp4','dream-v1.mp4']:inputs+=['-i',str(film/name)]
+inputs+=['-i',str(film.parent/'Narration/origin-narration-v2.wav'),'-i',str(root/'App/Music/banner-of-dawn.wav')]
+filters=[]
+for i,d in enumerate([10.4,14.2,11.4]):
+    filters.append(f'[{i}:v]setpts=PTS-STARTPTS,trim=start=0:end={d},scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30:start_time=0[v{i}]')
+filters+=['[v0][v1][v2]concat=n=3:v=1:a=0[picture]',
+"[picture]ass=Unreal/ArtSource/Opening/Film/origin-v1.ass:fontsdir=Unreal/Content/UI/Fonts[v]",
+'[3:a]asplit=2[n0][n1]',
+'[n0]atrim=start=0:end=20.397,asetpts=PTS-STARTPTS[a0]',
+'[n1]atrim=start=23.085:end=36.968,asetpts=PTS-STARTPTS[a1]',
+'[a0][a1]concat=n=2:v=0:a=1,aresample=48000,aformat=channel_layouts=stereo,adelay=800:all=1,apad=whole_dur=36,asplit=2[voice][key]',
+'[4:a]atrim=end=36,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume=0.16,afade=t=in:d=1,afade=t=out:st=34.5:d=1.5[bed]',
+'[bed][key]sidechaincompress=threshold=0.025:ratio=5:attack=15:release=300[duck]',
+'[voice][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.84:level=false[a]']
+run(inputs+['-filter_complex',';'.join(filters),'-map','[v]','-map','[a]','-c:v','libx264','-crf','18','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',str(out)],'render.log')
+run(['-i',str(out),'-f','null','-'],'decode.log')
+run(['-i',str(out),'-af','loudnorm=I=-16:TP=-1.5:print_format=json','-f','null','-'],'loudness.log')
+run(['-i',str(out),'-vf','fps=1,scale=320:-1,tile=6x6','-frames:v','1',str(work/'contact.jpg')],'contact.log')
+print(out)

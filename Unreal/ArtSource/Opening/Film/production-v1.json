@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-09",
+  "status": "36-second edited prototype; source videos carry HeyGen watermark",
+  "format": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "duration": 36,
+    "video_duration_seconds": 35.9,
+    "audio_duration_seconds": 36
+  },
+  "reference_batch": "06261dd33a224dfd818605f4df0ecf9a",
+  "clips": [
+    {
+      "id": "6913a091db8949a88c15524bb6f36693",
+      "file": "era-v1.mp4",
+      "request": {
+        "model": "heygen-video-1",
+        "resolution": "1080p",
+        "aspectRatio": "16:9",
+        "promptEnhancement": "quality",
+        "duration": 11,
+        "image": {
+          "type": "asset_id",
+          "asset_id": "3122ac33198e422c92cc01efdafbb874"
+        },
+        "prompt": "Original historical epic game opening, realistic cinematic historical animation, northern China 184 AD. Use the image for the grand scale, geography, warm rim light and Han-era visual identity. Actual continuous movement, not a still-image pan: flags billow, clouds move, soldiers march naturally and dust rises. Two shots: seconds 0-5 a sweeping aerial camera moves across the immense river valley toward the distant walled city as the storm opens to dawn. Hard cut at 5s to a low tracking shot beside marching rural rebel ranks carrying plain ochre-yellow banners, rough hemp clothing and yellow headcloths, faces mostly mid-distance; footsteps and banner cloth visibly move. End with the yellow fabric passing across part of the frame. Monumental atmosphere, dynamic perspective and parallax, restrained realistic motion. No modern buildings, Japanese armor, fantasy, gore, slideshow, text, subtitles, logos, or speech. Original nonverbal ambience only, music and narration added separately. Keep bottom fifth free of essential details."
+      },
+      "source_in": 0,
+      "source_out": 10.4,
+      "sequence_start": 0
+    },
+    {
+      "id": "4d7c4c9a48a9443284edf86d06ae1234",
+      "file": "origin-v1.mp4",
+      "request": {
+        "model": "heygen-video-1",
+        "resolution": "1080p",
+        "aspectRatio": "16:9",
+        "promptEnhancement": "quality",
+        "duration": 14,
+        "referenceImages": [
+          {
+            "type": "asset_id",
+            "asset_id": "1ebbe00c35cb4fad9bbf5079f3ca4bdb"
+          },
+          {
+            "type": "asset_id",
+            "asset_id": "02769a51ecc846b6be2c9a6b42f59a2a"
+          }
+        ],
+        "prompt": "Original cinematic historical game opening, 184 AD rural northern China. Reference image 1 is the charred village environment and light; reference image 2 defines exactly one young protagonist, same face, tied black hair, faded blue-grey robe, wrapped forearms and cloth belt, rolled map, no armor. Two shots with real body and environment motion, never a slideshow. 0-5s: slow ground-level tracking through charred gate into village ruins, smoke drifting across the road, embers rising, cloth moving, water reflecting the dull dawn. No hero yet. Hard cut at 5s: medium rear three-quarter view of the young strategist on a misty mountain pass after a failed ambush, clutching his folded map, looking down an empty road for companions, then lowering his arm and taking two hesitant steps forward. The camera gently arcs beside him; keep face near profile and recognizable. He is exhausted and alone, not celebrating, no enemies or fighting, no flashback victory. Cinematic realistic animation matching the references, detailed cloth physics, melancholy scale. No lettering, speech, subtitles, logos, blood or graphic injury. No static hold."
+      },
+      "source_in": 0,
+      "source_out": 14.2,
+      "sequence_start": 10.4
+    },
+    {
+      "id": "555a47b09cc043cd8823aee6b525fba3",
+      "file": "dream-v1.mp4",
+      "request": {
+        "model": "heygen-video-1",
+        "duration": 21,
+        "resolution": "1080p",
+        "aspectRatio": "16:9",
+        "promptEnhancement": "quality",
+        "referenceImages": [
+          {
+            "type": "asset_id",
+            "asset_id": "02769a51ecc846b6be2c9a6b42f59a2a"
+          },
+          {
+            "type": "asset_id",
+            "asset_id": "dbfe58c214ee48b480aad246202e1ae8"
+          },
+          {
+            "type": "asset_id",
+            "asset_id": "abfd50d1730844ca9a1ce2c51fdd2e87"
+          },
+          {
+            "type": "asset_id",
+            "asset_id": "876ad6e42bec49d1bab5331e25ee7521"
+          }
+        ],
+        "prompt": "Original historical epic game opening, 184 AD northern China, realistic cinematic animation, three shots over 21 seconds with real movements, not a slideshow or portrait montage. Reference images control the characters: image1 young protagonist (same tied black hair, faded blue-grey robe and folded map); image2 Liu Bei (noble middle-aged man, gold/green Han clothing); image3 Guan Yu (long beard, green robe); image4 Zhang Fei (broad stocky man, rough beard, dark armor). Never merge their faces or clothing. 0-6s: at a dawn roadside encampment, Liu Bei steps toward the uncertain young strategist and offers an open hand. Guan Yu and Zhang Fei stand distinctly behind Liu Bei, look toward the youth, their cloaks moving in wind. Slow lateral camera, generous medium-wide framing, no speaking. 6-12s hard cut: close on the young strategist's face in three-quarter profile, he looks from his folded map up toward the vast horizon and steadies his expression with resolve. His hair and robe move naturally. 12-21s hard cut: crane camera rises and pulls back from behind the young strategist and three commanders on a ridge, revealing an immense river valley, converging distant army columns and countless plain banners moving in dawn wind, taking their small human silhouettes into enormous historical scale. This final vista is an aspirational vision, not a shown victory. End still in genuine slow camera movement, not a freeze. Distant soldiers remain small and plausible. Warm dawn light, atmospheric depth, rich realistic historical painted-film color. No text, captions, speech, lip syncing, magical effects, modern objects, Japanese armor, logos or gore. Narration and original music are added later; only quiet nonverbal wind ambience."
+      },
+      "source_in": 0,
+      "source_out": 11.4,
+      "sequence_start": 24.6
+    }
+  ],
+  "rejected_tail": {
+    "file": "dream-v1.mp4",
+    "source_in": 11.541667,
+    "reason": "Five figures instead of the intended four. Entire final ridge shot omitted.",
+    "coordinate": "source stream PTS; accepted clips normalize first frame to zero before trimming"
+  },
+  "failed_replacement": {
+    "request": {
+      "model": "heygen-video-1",
+      "duration": 9,
+      "resolution": "1080p",
+      "aspectRatio": "16:9",
+      "promptEnhancement": "quality",
+      "prompt": "A nine-second original historical epic landscape shot, northern China 184 AD, realistic high-budget cinematic animation. One uninterrupted crane-and-aerial pullback beginning above a rocky ridge and revealing a vast sunlit river valley, distant walled Han city, winding roads and thousands of small army silhouettes moving in coherent columns below. Many plain ochre, green and red cloth standards flutter in wind along the distant ridges, mist drifts between hills, warm dawn sun breaks through high storm clouds. Camera steadily gains height and distance, creating immense scale and tangible parallax throughout the shot. No nearby characters, no foreground people, no hero portraits, no readable symbols, no fantasy structures, no Japanese architecture, no modern objects, no text, logos, subtitles, speech, or music. Only quiet wind ambience. Natural motion, no freeze, no slideshow. Clear lower central space for subtitles; retain full scenery and original framing."
+    },
+    "error": "402 insufficient_credit: monthly free video allowance exhausted; not retried"
+  },
+  "narration": {
+    "file": "../Narration/origin-narration-v2.wav",
+    "pronunciation": "民=たみ",
+    "speed": 1,
+    "segments": [
+      {
+        "source_in": 0,
+        "source_out": 20.397,
+        "sequence_start": 0.8
+      },
+      {
+        "source_in": 23.085,
+        "source_out": 36.968,
+        "sequence_start": 21.197
+      }
+    ],
+    "omissions": [
+      "それでも、乱世は彼を待たない。",
+      "これは、英雄たちと歴史を動かす、名もなき軍師の物語。"
+    ],
+    "reason": "Tighten the edit and end on the protagonist's resolve without the rejected ridge shot."
+  },
+  "music": "App/Music/banner-of-dawn.wav",
+  "review": "All source clips sampled once per second. Source is 1344x768 despite 1080p request. Preserve geometry and watermark; no claim of finished production quality. Listening review not performed. Final encoded frames sampled once per second and ending inspected after removal of the five-figure shot. Audio measurement: -16.55 LUFS integrated, -3.08 dBTP (no clipping)."
+}
