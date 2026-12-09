@@ -1,5 +1,7 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalWidgets.h"
+#include "TacticalMusic.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SCanvas.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBorder.h"
@@ -32,6 +34,11 @@ void ATacticalController::BuildSaveInterface(TSharedRef<SCanvas> Canvas)
          + SHorizontalBox::Slot().FillWidth(1)[Button([] { return TEXT("戻る"); },[this] { PendingSaveSlot=-1;SaveStatus=TEXT("記録を選んでください。"); },[] { return true; })]];
     Content->AddSlot().AutoHeight().Padding(0,8)[Label([] { return TEXT("閲覧中と再開直後は一時停止。演出中は記録できません。旧作品のセーブとは別に保存します。"); },13)];
     Content->AddSlot().AutoHeight().Padding(0,6)[SNew(SHorizontalBox)
+      + SHorizontalBox::Slot().AutoWidth().Padding(0,0,12,0)[Button([this] {return Music.IsValid() ? Music->SettingsLabel():FString(TEXT("BGM"));},[this] {if(Music.IsValid())Music->Toggle();})]
+      + SHorizontalBox::Slot().AutoWidth().Padding(0,0,12,0)[Button([this] {return FString::Printf(TEXT("音量 %d%%"),Music.IsValid() ? Music->VolumePercent():60);},[this] {if(Music.IsValid())Music->CycleVolume();})]
+      + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label([this] {return Music.IsValid() ? Music->NowPlaying():FString();},16,Gold)]];
+    Content->AddSlot().AutoHeight().Padding(0,4)[Label([] {return TEXT("音楽提供：南雲莉翠（なぐもりずの音楽室） / PeriTune / Tak_mfk");},13)];
+    Content->AddSlot().AutoHeight().Padding(0,6)[SNew(SHorizontalBox)
       + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] { return TEXT("10分の試遊記録／F8"); },[this] { Field->TogglePlaytest(); })]
       + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] {return TEXT("戦役の地図／F3");},[this]{ToggleCampaignChronicle();},[this]{return !Field->IsPlaying() && Field->Presentation().CampaignChapters.Num()==6;})]
       + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] { return TEXT("オープニング"); },[this] { bSaveMenuOpen=false;StartOpening(); },[this] { return PendingSaveSlot<0 && !Field->IsPlaying(); },true)]
@@ -55,7 +62,7 @@ void ATacticalController::BuildSaveInterface(TSharedRef<SCanvas> Canvas)
     auto Shade=SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0,0,0,.72f))
         .Visibility_Lambda([this] { return bSaveMenuOpen ? EVisibility::Visible : EVisibility::Collapsed; });
     auto Panel=SNew(STacticalChrome).Padding(24).Accent(FLinearColor(.56f,.42f,.18f))
-        .Visibility_Lambda([this] { return bSaveMenuOpen ? EVisibility::Visible : EVisibility::Collapsed; })[Content];
+        .Visibility_Lambda([this] { return bSaveMenuOpen ? EVisibility::Visible : EVisibility::Collapsed; })[SNew(SScrollBox)+SScrollBox::Slot()[Content]];
     InputPanels.Add(Shade);InputPanels.Add(Panel);
     Canvas->AddSlot().Position(FVector2D::ZeroVector).Size(FVector2D(1600,900))[Shade];
     Canvas->AddSlot().Position(FVector2D(300,90)).Size(FVector2D(1000,720))[Panel];

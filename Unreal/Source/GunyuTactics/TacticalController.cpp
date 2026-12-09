@@ -1,6 +1,7 @@
 ﻿#include "TacticalTrial.h"
 #include "Camera/CameraActor.h"
 #include "TacticalOpeningSequence.h"
+#include "TacticalMusic.h"
 #include "TacticalMissionResponse.h"
 #include "TacticalCampaignFlow.h"
 #include "Framework/Application/SlateApplication.h"
@@ -102,6 +103,8 @@ void ATacticalController::BeginPlay()
     }
     ViewDistance=Distance;
     bDetailedBattle=bSmoke || (bCapture && !FParse::Param(FCommandLine::Get(),TEXT("GunyuSimple")));
+    if((!bSmoke && !bCapture) || FParse::Param(FCommandLine::Get(),TEXT("GunyuMusicQA")))
+        Music=MakeShared<FGunyuMusic>(GetWorld());
     BuildInterface();
 }
 
@@ -116,6 +119,9 @@ void ATacticalController::PlayerTick(float Delta)
 {
     Super::PlayerTick(Delta);
     if (!Field || !BattleCamera) return;
+    if(bCapture && FParse::Param(FCommandLine::Get(),TEXT("GunyuMusicQA")))
+    { TickMusicQA(Delta);return; }
+    UpdateMusic(Delta);
     if(bSmoke && Frames==0 && FParse::Param(FCommandLine::Get(),TEXT("GunyuOpeningOnly")))
     { const bool Passed=OpeningSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return; }
     if(TickOpening(Delta))return;
@@ -1258,6 +1264,7 @@ void ATacticalController::PlayerTick(float Delta)
 
 void ATacticalController::EndPlay(const EEndPlayReason::Type Reason)
 {
+    Music.Reset();
     if(OpeningSequence.IsValid())OpeningSequence->StopAudio();
     if (Overlay.IsValid() && GEngine && GEngine->GameViewport)
         GEngine->GameViewport->RemoveViewportWidgetContent(Overlay.ToSharedRef());

@@ -461,6 +461,13 @@ public:
     bool bShowOpening=true;
 private:
     TSharedPtr<class SOpeningSequence> OpeningSequence;
+    TSharedPtr<class FGunyuMusic> Music;
+    void UpdateMusic(float Delta);
+    bool TickMusicQA(float Delta);
+    int MusicQAStage=0,MusicQAStarts=0;
+    double MusicQAStamp=0;
+    float MusicQAPosition=0;
+    std::vector<std::uint8_t> MusicQABefore;
     bool bOpeningReleased=false;
     int OpeningFrames=0;
     int OpeningQAStage=0;

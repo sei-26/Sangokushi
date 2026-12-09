@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-09・本編BGM：`TacticalMusic.*` が場面の読取り・2声のクロスフェード・曲末の繰返し・音量設定を担当。`TacticalMusicController.cpp` が公開PresentationとOP・フォーカス・演出に接続。素材の準備と取込は `prepare_selected_music.py` / `import_selected_music.py`、実音声検証は `test_music.ps1`。[仕様と復元](SELECTED_MUSIC.md)。
+
 2026-12-09・動画OP：`TacticalOpeningSequence.*` がローカルMP4のデコード・音声・停止・ミュートを管理。`TacticalOpening.cpp` は入力復帰と実再生QA、`TacticalOpeningTimeline.*` は編集後の時刻と語り。元動画と編集区間は `Unreal/ArtSource/Opening/Film`、再編集は `Unreal/Tools/render_opening_movie.py`。旧Rescueの描画は現行の起動OPから呼ばない。[現行仕様](OPENING_PRESENTATION.md)。
 
 旧OPのコード：`TacticalOpeningRescue.*`・`TacticalOpeningRescuePaint.*` は救援説明の制作履歴として残る。現行の起動では呼ばず、動画OPの再生・検証は冒頭の項目を参照。

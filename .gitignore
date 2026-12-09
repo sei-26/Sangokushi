@@ -342,6 +342,10 @@ paket-files/
 
 # Python Tools for Visual Studio (PTVS)
 __pycache__/
+
+# Supplied third-party music: local assets only, never a public audio download.
+Unreal/ArtSource/SelectedMusic/
+Unreal/Content/Audio/SelectedMusic/
 *.pyc
 
 # Cake - Uncomment if you are using it

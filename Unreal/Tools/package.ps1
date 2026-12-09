@@ -13,6 +13,11 @@ $uat = Join-Path $EngineRoot 'Engine\Build\BatchFiles\RunUAT.bat'
 if (!(Test-Path -LiteralPath $uat)) { throw "Unreal automation tool missing: $uat" }
 if (!$OutputRoot) { $OutputRoot = Join-Path $repoRoot "Releases\GunyuSenzen-$Configuration" }
 $OutputRoot = [IO.Path]::GetFullPath($OutputRoot)
+foreach ($music in @('Kenran','Shenxian','Wuxia3','Reika')) {
+    if (!(Test-Path -LiteralPath (Join-Path $projectRoot ("Content/Audio/SelectedMusic/S_Music_$music.uasset")))) {
+        throw 'Supplied music is missing. Run prepare_selected_music.py and import_selected_music.py; see SELECTED_MUSIC.md.'
+    }
+}
 if (!$SkipRulesBuild) { & (Join-Path $PSScriptRoot 'build.ps1') -EngineRoot $EngineRoot -SkipEditor -MaxParallelActions $MaxParallelActions }
 if (!(Test-Path -LiteralPath (Join-Path $projectRoot 'Intermediate\Rules\sangokushi_rules.lib'))) {
     throw 'Build the shared rules before packaging.'
@@ -33,8 +38,11 @@ $launch = @'
 start "" "%~dp0Windows\GunyuTactics.exe" -fullscreen
 '@
 [IO.File]::WriteAllText((Join-Path $OutputRoot 'Play.cmd'), $launch, [Text.Encoding]::ASCII)
+Copy-Item -LiteralPath (Join-Path $repoRoot 'MUSIC_CREDITS.md') -Destination (Join-Path $OutputRoot 'MUSIC_CREDITS.md') -Force
 $guide = @'
 群雄戦線 — 名もなき軍師 / 序章・試遊ビルド
+
+本編のBGM：出会い・軍議・初陣・大決戦・戦後に合わせて4曲を再生。F6からBGMのON/OFFと音量を変更できます。戦法中は曲を抑え、ゲームを倍速にしても音楽は通常速度です。音楽提供と利用条件は同梱のMUSIC_CREDITS.mdをご覧ください。
 
 起動時のオープニング：約36秒。「時は、西暦一八四年。後漢末。」の語りから、軍勢、焼かれた故郷、主人公と三人の出会いへつながる動画です。「民」の声は「たみ」。生成元の透かしを含む試作。Enter・Space・Escまたはスキップで本編へ。F6 → オープニングで再視聴。音ON/OFFとフォーカスを失った時の一時停止に対応し、視聴中に本編の進行は変わりません。Movies内の動画を同梱するため、起動にネット接続は不要です。
 
