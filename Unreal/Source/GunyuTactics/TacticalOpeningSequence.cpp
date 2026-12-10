@@ -8,6 +8,7 @@
 #include "HAL/FileManager.h"
 #include "Widgets/SCanvas.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Rendering/DrawElements.h"
 using namespace gunyuui;
 SOpeningSequence::SOpeningSequence()=default;
@@ -17,12 +18,22 @@ void SOpeningSequence::Construct(const FArguments& A)
     SetVisibility(TAttribute<EVisibility>::CreateLambda([this] { return IsActive() ? EVisibility::Visible:EVisibility::Collapsed; }));
     auto Title=[this] { return IsTitle() ? EVisibility::Visible:EVisibility::Collapsed; };
     auto Canvas=SNew(SCanvas);
-    auto Identity=SNew(SVerticalBox).Visibility_Lambda(Title)
-      + SVerticalBox::Slot().AutoHeight()[Label([] { return TEXT("群雄戦線"); },112,Gold)]
-      + SVerticalBox::Slot().AutoHeight().Padding(8,0)[Label([] { return TEXT("名もなき軍師"); },38)]
-      + SVerticalBox::Slot().AutoHeight().Padding(8,32)[Label([] { return TEXT("この乱世を、自らの策で終わらせる。"); },27)];
-    Canvas->AddSlot().Position(FVector2D(124,230)).Size(FVector2D(1250,340))[Identity];
-    Canvas->AddSlot().Position(FVector2D(136,650)).Size(FVector2D(760,58))
+    auto TitleText=[](const TCHAR* Text,int Size,FLinearColor Color)
+    {
+        auto TextWidget=Label([Text] { return FString(Text); },Size,Color);
+        TextWidget->SetShadowOffset(FVector2D(1,2));
+        TextWidget->SetShadowColorAndOpacity(FLinearColor(0,0,0,.85f));
+        return TextWidget;
+    };
+    auto Identity=SNew(SVerticalBox)
+      .Visibility_Lambda([this] { return Time()>=gunyuopening::TitleReveal ? EVisibility::HitTestInvisible:EVisibility::Collapsed; })
+      + SVerticalBox::Slot().AutoHeight()[TitleText(TEXT("群雄戦線"),86,Gold)]
+      + SVerticalBox::Slot().AutoHeight().Padding(6,4)[TitleText(TEXT("名もなき軍師"),30,Ink)]
+      + SVerticalBox::Slot().AutoHeight().Padding(6,28)[TitleText(TEXT("この乱世を、\n自らの策で終わらせる。"),25,Ink)];
+    Canvas->AddSlot().Position(FVector2D(940,235)).Size(FVector2D(560,340))
+      [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("NoBrush")).Padding(0)
+       .ColorAndOpacity_Lambda([this] { return FLinearColor(1,1,1,FMath::SmoothStep(gunyuopening::TitleReveal,gunyuopening::TitleReveal+.7f,Time())); })[Identity]];
+    Canvas->AddSlot().Position(FVector2D(900,650)).Size(FVector2D(620,58))
       [SNew(SHorizontalBox).Visibility_Lambda(Title)
        + SHorizontalBox::Slot().FillWidth(1)[Button([] { return TEXT("本編へ / Enter"); },[this] { Finish(); },[] { return true; },false,24)]
        + SHorizontalBox::Slot().FillWidth(1).Padding(18,0)[Button([] { return TEXT("もう一度見る"); },[this] { Start(); },[] { return true; },false,20)]];
@@ -137,7 +148,7 @@ int32 SOpeningSequence::OnPaint(const FPaintArgs& Args,const FGeometry& G,const 
     auto Box=[&](int Z,const FSlateBrush* B,FVector2f P,FVector2f Ext,FLinearColor C)
     { FSlateDrawElement::MakeBox(E,L+Z,G.ToPaintGeometry(Ext,FSlateLayoutTransform(P)),B,ESlateDrawEffect::None,C); };
     Box(0,White,{0,0},Size,FLinearColor::Black);
-    if(VideoReady() && !IsTitle())
+    if(VideoReady() && bStarted)
         Box(1,&VideoBrush,{0,0},Size,FLinearColor::White);
     else if(Poster.IsValid())
     {

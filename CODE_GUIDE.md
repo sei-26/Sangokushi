@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-09・OP終盤：`production-v1.json` の音声区間をスコア・字幕生成で共有。`TitleReveal=32.5` で映像上にタイトルを出し、36秒に操作を表示。最後の動画フレームをメニュー背景へ保持。
+
 2026-12-09・OPスコア：`Unreal/Tools/opening_score.py` が `Film/score-v2.json` の場面別カーブ、EQ、語りに反応する音量低下を適用。`render_opening_movie.py --audio-only` で既存映像のビット列を保って音声を差し替える。
 
 2026-12-09・本編BGM：`TacticalMusic.*` が場面の読取り・2声のクロスフェード・曲末の繰返し・音量設定を担当。`TacticalMusicController.cpp` が公開PresentationとOP・フォーカス・演出に接続。素材の準備と取込は `prepare_selected_music.py` / `import_selected_music.py`、実音声検証は `test_music.ps1`。[仕様と復元](SELECTED_MUSIC.md)。

@@ -12,6 +12,9 @@ work=root/'Intermediate/origin-film';work.mkdir(parents=True,exist_ok=True)
 out=root/'Unreal/Content/Movies/OriginOpeningV1.mp4';out.parent.mkdir(parents=True,exist_ok=True)
 timing=json.loads((film.parent/'Narration/origin-narration-v2-timing.json').read_text(encoding='utf-8'))
 chars=timing['original_characters'];spoken=''.join(c['text'] for c in chars)
+edit=json.loads((film/'production-v1.json').read_text(encoding='utf-8'))
+segments=edit['narration']['segments']
+voice_end=max(s['sequence_start']+s['source_out']-s['source_in'] for s in segments)
 anchors=[
 ('時は','時は、西暦一八四年。後漢末。'),
 ('漢王朝','漢王朝の威光は衰え、'),
@@ -21,15 +24,14 @@ anchors=[
 ('そう信じ','そう信じて仕掛けた策は敗れ、\\N仲間さえ、見失った。'),
 ('りゅうび','劉備、関羽、張飛。'),
 ('やがて','やがて出会う三人と、若者は、\\Nまだ見ぬ天下へ踏み出す。'),
-('一人へ','一人への復讐を、時代を変える志へ。'),
 ('故郷を奪われ','故郷を奪われる乱世を、\\N自らの策で終わらせる。')]
 cues=[]
 for anchor,text in anchors:
     i=spoken.index(anchor);t=chars[i]['start_time']
-    if t>=23.085:t-=2.688
-    cues.append({'start':round(.8+t,3),'text':text})
+    segment=next(s for s in segments if s['source_in']<=t<s['source_out'])
+    cues.append({'start':round(segment['sequence_start']+t-segment['source_in'],3),'text':text})
 for i,c in enumerate(cues):
-    c['end']=cues[i+1]['start'] if i+1<len(cues) else 35.08
+    c['end']=cues[i+1]['start'] if i+1<len(cues) else round(voice_end,3)
     assert c['end']>c['start']
     assert max(map(len,c['text'].split('\\N')))<32
 def stamp(t):

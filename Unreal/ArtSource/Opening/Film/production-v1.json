@@ -118,23 +118,36 @@
       },
       {
         "source_in": 23.085,
-        "source_out": 36.968,
+        "source_out": 29.869,
         "sequence_start": 21.197
+      },
+      {
+        "source_in": 33.17,
+        "source_out": 36.968,
+        "sequence_start": 28.1
       }
     ],
     "omissions": [
       "それでも、乱世は彼を待たない。",
-      "これは、英雄たちと歴史を動かす、名もなき軍師の物語。"
+      "これは、英雄たちと歴史を動かす、名もなき軍師の物語。",
+      "一人への復讐を、時代を変える志へ。"
     ],
-    "reason": "Tighten the edit and end on the protagonist's resolve without the rejected ridge shot."
+    "reason": "Keep the personal loss and failed revenge; remove the repeated explanation of the change of purpose. Finish the final vow at 31.898, leaving music and moving portrait for the title at 32.5."
   },
   "music": {
     "track": "Wuxia3",
     "artist": "PeriTune",
     "cue_sheet": "score-v2.json",
-    "revision": 2,
+    "revision": 3,
     "previous": "banner-of-dawn.wav (superseded)",
     "source_url": "https://peritune.com/blog/2021/05/22/wuxia3/"
   },
-  "review": "All source clips sampled once per second. Source is 1344x768 despite 1080p request. Preserve geometry and watermark; no claim of finished production quality. Listening review not performed. Final encoded frames sampled once per second and ending inspected after removal of the five-figure shot. Score v2 measurement: -16.41 LUFS integrated, -2.98 dBTP (no clipping). Video stream retained without re-encoding."
+  "review": "Original source-shot review retained. Revised subtitle timing, full decode, each edited speech segment and wordless title tail verified. Mix -16.62 LUFS / -2.97 dBTP. Listening review not performed. Native playback checks recorded in IMPROVEMENT_LOG.md.",
+  "ending_revision": {
+    "title_reveal": 32.5,
+    "voice_end": 31.898,
+    "menu_at": 36,
+    "title_background": "Last decoded moving portrait, retained at menu; no cut back to unrelated panorama.",
+    "new_command_and_army_shot": "Not produced: connected Runway workspace does not include video generation. No generation attempted; no change to plan."
+  }
 }

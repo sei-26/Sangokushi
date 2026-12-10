@@ -13,7 +13,8 @@ bool ATacticalController::OpeningSmokeTest()
     { T.Seek(ActStarts[I]+1.3f);if(!Check(T.Read().Act==I && !T.Read().Narration.IsEmpty() && T.Read().Fade>0,TEXT("era, uprising, loss, failure, encounter, resolve")))return false; }
     T.Seek(2);if(!Check(T.Read().Narration.Contains(TEXT("一八四年")),TEXT("the film opens with the year")))return false;
     T.Seek(8);if(!Check(T.Read().Narration.Contains(TEXT("民")),TEXT("written captions retain the kanji")))return false;
-    T.Seek(32);if(!Check(T.Read().Narration.Contains(TEXT("自らの策")),TEXT("the film ends on the protagonist's ambition")))return false;
+    T.Seek(30);if(!Check(T.Read().Narration.Contains(TEXT("自らの策")),TEXT("the film ends on the protagonist's ambition")))return false;
+    T.Seek(TitleReveal);if(!Check(T.Read().Narration.IsEmpty() && !T.Read().bTitle && Duration-TitleReveal>=3.f,TEXT("music and moving picture carry the title before menu controls appear")))return false;
     T.Seek(0);T.Advance(-1);T.Advance(std::numeric_limits<float>::quiet_NaN());
     if(!Check(T.Time()==0,TEXT("invalid time cannot advance")))return false;
     T.Advance(1000);if(!Check(T.Read().bTitle && T.IsActive(),TEXT("title waits for the player")))return false;

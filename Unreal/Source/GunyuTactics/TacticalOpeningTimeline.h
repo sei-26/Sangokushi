@@ -2,9 +2,9 @@
 #include "CoreMinimal.h"
 namespace gunyuopening
 {
-    constexpr float Duration=36.f,NarrationOffset=.8f,NarrationDuration=34.28f;
+    constexpr float Duration=36.f,NarrationOffset=.8f,NarrationDuration=31.098f,TitleReveal=32.5f;
     // Phrase starts measured in the unchanged narration master, plus its lead-in.
-    constexpr float ActStarts[]={0.f,5.195f,10.357f,14.965f,21.197f,27.981f};
+    constexpr float ActStarts[]={0.f,5.195f,10.357f,14.965f,21.197f,28.1f};
     constexpr int ActCount=6;
     struct FRead
     {
