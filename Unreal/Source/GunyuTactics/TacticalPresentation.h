@@ -118,6 +118,7 @@ struct FJourneyPresentation
 {
     FString Heading, Speaker, Dialogue, Resources, Outcome, Relationships, Context, PrimaryLabel, PromiseText, History;
     TArray<FPreparationPresentation> Plans;
+    FPreparationPresentation FirstRoads[2];
     int Portrait = 0;
     FString ConvoyRouteInfo,ReviewFacts,ReviewLesson;
     TArray<FDialoguePresentation> Conversation;

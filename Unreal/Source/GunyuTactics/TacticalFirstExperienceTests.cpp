@@ -17,6 +17,12 @@ bool ATacticalField::FirstExperienceSmokeTest()
         Issue(ETacticalCommand::Restart);
         if(!Check(CanChooseFirstRoad() && ExportSession(Before),TEXT("normal new campaign offers the road decision before deployment"))) return false;
         Refresh();
+        for(int Road=0;Road<2;++Road)
+        {
+            const auto& Read=Presentation().Journey.FirstRoads[Road];const auto& Plan=PreludeOpening(Road);
+            if(!Check(Read.bAffordable && Read.Title==JourneyText(Plan.name) && Read.Description==JourneyText(Plan.roles) &&
+                Read.Tradeoff==JourneyText(Plan.caution),TEXT("first choices explain the real duties and their limits before adoption")))return false;
+        }
         if(!Check(!ChooseFirstRoad(2) && ExportSession(After) && Before==After,TEXT("reading and invalid choices do not advance or pay"))) return false;
         const auto Camp=State->Journey.world.cities[0];
         if(!Check(ChooseFirstRoad(Choice) && State->Journey.stage==JourneyStage::Preparation && MatchesPreludeOpening(State->Journey,Choice) &&

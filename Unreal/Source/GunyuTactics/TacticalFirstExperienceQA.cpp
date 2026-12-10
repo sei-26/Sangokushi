@@ -1,4 +1,6 @@
 #include "TacticalTrial.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 bool ATacticalController::PrepareFirstExperiencePreview(int Phase,int Road)
 {
     if(Phase<0 || Phase>5 || Road<0 || Road>1) return false;
@@ -7,6 +9,12 @@ bool ATacticalController::PrepareFirstExperiencePreview(int Phase,int Road)
     Field->bRealtimeCommand=true;Field->FirstMission=0;Field->EnemyPolicy=0;
     Field->Issue(ETacticalCommand::Restart);bDetailedBattle=false;
     if(!Field->CanChooseFirstRoad()) return false;
+    if(Phase==0)
+    {
+        int Page=0;FParse::Value(FCommandLine::Get(),TEXT("EncounterPage="),Page);
+        if(Page<0 || Page>2)return false;
+        for(int I=0;I<Page;++I)Field->Issue(ETacticalCommand::Dialogue);
+    }
     if(Phase>0)
     {
         ChooseEncounterRoad(Road);

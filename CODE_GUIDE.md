@@ -1,5 +1,9 @@
 # コードを読むための地図
 
+出会いの確認：`-GunyuSmoke -GunyuFirstExperienceOnly` で実際の二択から初陣・次章を検証。`-GunyuCapture -FirstExperience=0 -EncounterPage=0`（0〜2）で各話者の画面を確認。個人セーブと分けたUserDirを指定する。
+
+2026-12-11・`TacticalJourney.cpp` が出会いの作戦候補を共通 `PreludeOpening` から作成し、コピー上で準備可能性を確認。`TacticalEncounterInterface.cpp` は大きい二択と一人の台詞を表示。
+
 2026-12-11・OP採用映像も `Film/production-v1.json` の区間表から生成。32.6秒、英雄登場21.2秒、最終文24.2秒、タイトル29.1秒。音声区間欠落と語り終了後の無音もレンダー時に検証。
 
 2026-12-09・OP終盤：`production-v1.json` の音声区間をスコア・字幕生成で共有。`TitleReveal=32.5` で映像上にタイトルを出し、36秒に操作を表示。最後の動画フレームをメニュー背景へ保持。

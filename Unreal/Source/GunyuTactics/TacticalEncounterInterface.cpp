@@ -35,17 +35,23 @@ void ATacticalController::BuildEncounterInterface(TSharedRef<SCanvas> Canvas)
            .Text_Lambda([this] { return Field->Presentation().Journey.Dialogue; })
            .PageKey_Lambda([this] { return Field->Presentation().Journey.Dialogue; })]
          + SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
-            + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label([] { return TEXT("この出会いから、あなたの采配が始まる。"); },13)]
+            + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label([this] { return Field->CanChooseFirstRoad() ? TEXT("今、策を選んでもいい。軍議で選び直せる。出陣までは兵も糧も使わない。"):TEXT("この出会いから、あなたの采配が始まる。"); },17)]
             + SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(330)
               [Button([this] { return Field->Presentation().Journey.PrimaryLabel; },[this] { Field->Issue(ETacticalCommand::Dialogue); },[this] { return Field->CanIssue(ETacticalCommand::Dialogue); },false,18)]]]];
-    Canvas->AddSlot().Position_Lambda([this] { return FVector2D(64,Field->CanChooseFirstRoad() ? 430:510); }).Size(FVector2D(1472,324))[Dialogue];InputPanels.Add(Dialogue);
+    Canvas->AddSlot().Position_Lambda([this] { return FVector2D(64,Field->CanChooseFirstRoad() ? 410:510); })
+      .Size_Lambda([this] { return FVector2D(1472,Field->CanChooseFirstRoad() ? 260:324); })[Dialogue];InputPanels.Add(Dialogue);
     auto Roads=SNew(SHorizontalBox);
-    const FString Choices[]={TEXT("1  森で追手を止める\n関羽を林へ。仲間と先鋒を崩して、道を開く。"),TEXT("2  出口を先に押さえる\n劉備を出口へ。関羽と張飛で追手を引き受ける。")};
     for(int Choice=0;Choice<2;++Choice)
         Roads->AddSlot().FillWidth(1).Padding(Choice==0 ? FMargin(0,0,10,0):FMargin(0))
-          [Button([Text=Choices[Choice]] { return Text; },[this,Choice] { ChooseEncounterRoad(Choice); },[this] { return Field->CanChooseFirstRoad(); })];
+          [SNew(SButton).ButtonStyle(&CommandStyle()).IsFocusable(false).ContentPadding(FMargin(18,10))
+           .IsEnabled_Lambda([this,Choice] { return Field->CanChooseFirstRoad() && Field->Presentation().Journey.FirstRoads[Choice].bAffordable; })
+           .OnClicked_Lambda([this,Choice] { ChooseEncounterRoad(Choice);return FReply::Handled(); })
+           [SNew(SVerticalBox)
+            + SVerticalBox::Slot().AutoHeight()[Label([this,Choice] { return FString::Printf(TEXT("%d  "),Choice+1)+Field->Presentation().Journey.FirstRoads[Choice].Title; },25,Gold)]
+            + SVerticalBox::Slot().AutoHeight().Padding(0,6)[Label([this,Choice] { return Field->Presentation().Journey.FirstRoads[Choice].Description; },19)]
+            + SVerticalBox::Slot().AutoHeight()[Label([this,Choice] { const auto& P=Field->Presentation().Journey.FirstRoads[Choice];return P.bAffordable ? P.Tradeoff:P.Shortage; },17)]]];
     auto Decision=SNew(SBox).Visibility_Lambda([this] { return Field->CanChooseFirstRoad() ? EVisibility::Visible:EVisibility::Collapsed; })[Roads];
-    InputPanels.Add(Decision);Canvas->AddSlot().Position(FVector2D(64,768)).Size(FVector2D(1472,66))[Decision];
+    InputPanels.Add(Decision);Canvas->AddSlot().Position(FVector2D(64,686)).Size(FVector2D(1472,154))[Decision];
     auto Context=SNew(SBox).Visibility_Lambda(Visible)[Label([this] { return Field->Presentation().Journey.Context; },12)];
     Canvas->AddSlot().Position(FVector2D(80,854)).Size(FVector2D(1440,30))[Context];
 }

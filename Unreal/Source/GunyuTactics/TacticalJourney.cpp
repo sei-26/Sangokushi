@@ -2,6 +2,7 @@
 #include "TacticalState.h"
 #include "JourneyCampaign.hpp"
 #include "JourneyPlanExample.hpp"
+#include "JourneyPreludeOpening.hpp"
 
 using namespace frontline;
 
@@ -130,20 +131,30 @@ void ATacticalField::BuildJourneyPresentation()
     {
         const TCHAR* Names[] = {TEXT("劉備"), TEXT("関羽"), TEXT("張飛")};
         const TCHAR* Lines[] = {
-            TEXT("主人公「故郷を焼いた頭目を、峠で待ち伏せした。……来たのは囮だった。」\n劉備「その腕の傷は？」\n主人公「逃げる時についた。俺を信じて来た仲間は、まだ戻らない。」"),
-            TEXT("関羽「それで、今度は何を追う。」\n主人公「仇だ。あいつを討てば、取り戻せると思ってた。」\n関羽「戻れる村は、残っているのか。」\n主人公「……ない。だから、帰れる場所から作り直す。」"),
-            TEXT("張飛「でけえ話だな。お前一人でやるのか？」\n主人公「一人じゃ失敗した。今度は、力を貸してほしい。」\n劉備「私たちにも、まだ兵も土地も少ない。それでも始めよう。君の策を聞かせてくれ。」")};
+            TEXT("峠で、仲間とはぐれたのか。……その腕で、ここまで来たんだな。\n私たちにも兵は少ない。だが、君を一人で戻すつもりはない。まず、道の話を聞かせてくれ。"),
+            TEXT("仇を追う気持ちは捨てろとは言わぬ。だが、次に兵を預かるなら、帰す道も決めておけ。\nお前が見た峠を、地図に描け。今度は私も読む。"),
+            TEXT("乱世を終わらせたい、か。でけえ話だな！\nなら、一人で全部背負うなよ。前に出る役は俺がやる。お前は、いつ行けばいいか教えてくれ！")};
         const int Index = FMath::Clamp(State->DialogueIndex, 0, 2);
         P.Heading = TEXT("序章  ―  名もなき軍師"); P.Speaker = Names[Index]; P.Dialogue = Lines[Index]; P.Portrait = Index;
         P.PrimaryLabel = Index < 2 ? TEXT("話を聞く  /  Enter") : TEXT("軍議へ進む  /  Enter");
         if(CanChooseFirstRoad())
         {
             const TCHAR* RoadLines[]={
-                TEXT("主人公「村を焼いた奴を狙った。囮だった。仲間まで……。」\n劉備「後ろの民にも追手が迫っている。道は読めるか？」\n主人公「……今度は、逃がす側の道を読む。」"),
-                TEXT("関羽「策を外した者に、兵を預けるのか。」\n劉備「君は、どこで間違えた？」\n主人公「敵しか見てなかった。仲間の帰路を忘れてた。」"),
-                TEXT("主人公「故郷を奪われる乱世を、俺の策で終わらせたい。」\n張飛「なら、まずあの車だ。俺たちをどこへ出す？」\n主人公「森で止めるか、出口を取るか。力を貸してくれ。」")};
-            P.Heading=TEXT("序章 ― 復讐に敗れた、名もない若者");P.Dialogue=RoadLines[Index];
+                TEXT("君の故郷を、今は取り戻せない。だが、あの車には間に合う。追手は私たちに任せて、先の道を読んでくれ。"),
+                TEXT("林で待とう。敵を誘い、私を動かす合図を出せ。伏せただけでは勝てぬ。……今度は、私もお前の策を読む。"),
+                TEXT("出口へ走るなら、兄者の背中は俺が守る！ 敵を引き離す役は任せろ。軍師、俺をどこへぶつける？")};
+            P.Heading=TEXT("序章 ― 最初の采配、誰に託す？");P.Dialogue=RoadLines[Index];
             P.PrimaryLabel=Index<2 ? TEXT("もう少し話を聞く / Enter"):TEXT("皆と相談して決める / Enter");
+            // Preview the same preparation rules as adoption, on a copy only.
+            auto Candidate=std::make_unique<StrategistJourney>(J);Candidate->Meet();
+            for(int Choice=0;Choice<2;++Choice)
+            {
+                const auto& Plan=PreludeOpening(Choice);auto& Road=P.FirstRoads[Choice];
+                Road.Title=JourneyText(Plan.name);Road.Description=JourneyText(Plan.roles);
+                Road.Tradeoff=JourneyText(Plan.caution);
+                Road.bAffordable=Candidate->CanPrepare(Choice);
+                if(!Road.bAffordable)Road.Shortage=TEXT("今はこの準備ができません。皆と相談して調整できます。");
+            }
         }
         P.Outcome = TEXT("故郷を失い、独断の復讐にも敗れた若者。道と荷を見てきた知恵を、今度は仲間と使う。誰を信じて策を託すか、その始まりの一戦。");
     }
