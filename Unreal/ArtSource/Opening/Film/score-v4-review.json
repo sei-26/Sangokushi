@@ -1,0 +1,36 @@
+{
+  "revision": 4,
+  "date": "2026-12-11",
+  "frames": 978,
+  "fps": 30,
+  "video_duration": 32.6,
+  "mix_lufs": -16.84,
+  "mix_true_peak_dbtp": -2.92,
+  "movie_sha256": "76161ecfc2281f8dc93fceb03b73cb1c34333dde47eb0205373534f99941c8c2",
+  "full_decode": "pass",
+  "voice_checks": {
+    "segments": [
+      {
+        "start": 0.8,
+        "end": 21.197,
+        "peak_db": -3.2
+      },
+      {
+        "start": 21.197,
+        "end": 23.586,
+        "peak_db": -3.1
+      },
+      {
+        "start": 24.2,
+        "end": 27.998,
+        "peak_db": -5.1
+      }
+    ],
+    "title_peak_db": -91.0
+  },
+  "encounter_frame": 636,
+  "encounter_time": 21.2,
+  "name_caption_start": 21.197,
+  "difference_seconds": 0.003,
+  "listening_review": "Not performed; measurements are not a subjective listening evaluation."
+}

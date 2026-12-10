@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-09",
-  "status": "36-second edited prototype; source videos carry HeyGen watermark",
+  "date": "2026-12-11",
+  "status": "32.6-second edited prototype; source videos carry HeyGen watermark",
   "format": {
     "width": 1280,
     "height": 720,
     "fps": 30,
-    "duration": 36,
-    "video_duration_seconds": 35.9,
-    "audio_duration_seconds": 36
+    "duration": 32.6,
+    "video_duration_seconds": 32.6,
+    "audio_duration_seconds": 32.6
   },
   "reference_batch": "06261dd33a224dfd818605f4df0ecf9a",
   "clips": [
@@ -52,7 +52,7 @@
         "prompt": "Original cinematic historical game opening, 184 AD rural northern China. Reference image 1 is the charred village environment and light; reference image 2 defines exactly one young protagonist, same face, tied black hair, faded blue-grey robe, wrapped forearms and cloth belt, rolled map, no armor. Two shots with real body and environment motion, never a slideshow. 0-5s: slow ground-level tracking through charred gate into village ruins, smoke drifting across the road, embers rising, cloth moving, water reflecting the dull dawn. No hero yet. Hard cut at 5s: medium rear three-quarter view of the young strategist on a misty mountain pass after a failed ambush, clutching his folded map, looking down an empty road for companions, then lowering his arm and taking two hesitant steps forward. The camera gently arcs beside him; keep face near profile and recognizable. He is exhausted and alone, not celebrating, no enemies or fighting, no flashback victory. Cinematic realistic animation matching the references, detailed cloth physics, melancholy scale. No lettering, speech, subtitles, logos, blood or graphic injury. No static hold."
       },
       "source_in": 0,
-      "source_out": 14.2,
+      "source_out": 10.8,
       "sequence_start": 10.4
     },
     {
@@ -86,7 +86,7 @@
       },
       "source_in": 0,
       "source_out": 11.4,
-      "sequence_start": 24.6
+      "sequence_start": 21.2
     }
   ],
   "rejected_tail": {
@@ -118,36 +118,44 @@
       },
       {
         "source_in": 23.085,
-        "source_out": 29.869,
+        "source_out": 25.474,
         "sequence_start": 21.197
       },
       {
         "source_in": 33.17,
         "source_out": 36.968,
-        "sequence_start": 28.1
+        "sequence_start": 24.2
       }
     ],
     "omissions": [
       "それでも、乱世は彼を待たない。",
       "これは、英雄たちと歴史を動かす、名もなき軍師の物語。",
-      "一人への復讐を、時代を変える志へ。"
+      "一人への復讐を、時代を変える志へ。",
+      "やがて出会う三人と、若者は、まだ見ぬ天下へ踏み出す。"
     ],
-    "reason": "Keep the personal loss and failed revenge; remove the repeated explanation of the change of purpose. Finish the final vow at 31.898, leaving music and moving portrait for the title at 32.5."
+    "reason": "Let the encounter be seen, without a sentence announcing it. Name the three heroes on their cut at 21.2; final vow begins 24.2 and ends 27.998. Keep 4.602 seconds of wordless moving picture and title."
   },
   "music": {
     "track": "Wuxia3",
     "artist": "PeriTune",
     "cue_sheet": "score-v2.json",
-    "revision": 3,
+    "revision": 4,
     "previous": "banner-of-dawn.wav (superseded)",
     "source_url": "https://peritune.com/blog/2021/05/22/wuxia3/"
   },
-  "review": "Original source-shot review retained. Revised subtitle timing, full decode, each edited speech segment and wordless title tail verified. Mix -16.62 LUFS / -2.97 dBTP. Listening review not performed. Native playback checks recorded in IMPROVEMENT_LOG.md.",
+  "review": "32.6 seconds / 978 frames. Full decode and each narration segment verified. Encounter cut at 21.2 inspected, 0.003 seconds from the name caption. Final portrait and caption end inspected. Mix -16.84 LUFS / -2.92 dBTP. No new footage; listening review not performed. Native validation recorded in IMPROVEMENT_LOG.md.",
   "ending_revision": {
-    "title_reveal": 32.5,
-    "voice_end": 31.898,
-    "menu_at": 36,
+    "title_reveal": 29.1,
+    "voice_end": 27.998,
+    "menu_at": 32.6,
     "title_background": "Last decoded moving portrait, retained at menu; no cut back to unrelated panorama.",
     "new_command_and_army_shot": "Not produced: connected Runway workspace does not include video generation. No generation attempted; no change to plan."
+  },
+  "picture_revision": {
+    "date": "2026-12-11",
+    "removed": "Last 3.4 seconds of the solitary pass shot, formerly still on screen when the three heroes were named.",
+    "encounter_at": 21.2,
+    "name_caption_at": 21.197,
+    "new_footage_generated": false
   }
 }

@@ -6,9 +6,9 @@
   "source": "Unreal/ArtSource/SelectedMusic/S_Music_Wuxia3.wav",
   "original_sha256": "762f8bffea47a924d08903f94f74ada60c655815bc3cf3067afa0bb8199ce96a",
   "source_in": 0,
-  "source_out": 36,
+  "source_out": 32.6,
   "speed": 1,
-  "duration": 36,
+  "duration": 32.6,
   "bed_gain_db": 3,
   "envelope": [
     {
@@ -43,42 +43,37 @@
     },
     {
       "time": 21.2,
-      "gain": 0.52,
-      "scene": "Liu Bei, Guan Yu and Zhang Fei"
+      "gain": 0.65,
+      "scene": "the named heroes enter the picture"
     },
     {
-      "time": 24.6,
-      "gain": 0.72,
-      "scene": "the encounter becomes visible"
+      "time": 24.2,
+      "gain": 0.85,
+      "scene": "the final vow"
     },
     {
       "time": 28.0,
       "gain": 0.94,
-      "scene": "a purpose larger than revenge"
+      "scene": "voice ends; release ducking"
     },
     {
-      "time": 31.9,
-      "gain": 0.94,
-      "scene": "final vow ends; release narration ducking"
-    },
-    {
-      "time": 32.5,
+      "time": 29.1,
       "gain": 1,
-      "scene": "title appears over moving protagonist"
+      "scene": "title over the moving portrait"
     },
     {
-      "time": 34.4,
+      "time": 31.0,
       "gain": 1,
-      "scene": "music has a wordless title interval"
+      "scene": "wordless title interval"
     },
     {
-      "time": 36,
+      "time": 32.6,
       "gain": 0,
-      "scene": "resolve into the title menu"
+      "scene": "title menu"
     }
   ],
   "speech_space": "music EQ -2.5 dB at 2200 Hz, Q=0.8; music ducked by narration with slow release",
   "editing": "One continuous natural-speed excerpt; no tempo change or unrelated-song medley. Piecewise linear scene gains are applied before speech ducking.",
   "review": "Measurement and decoder checks are recorded separately from human listening evaluation.",
-  "revision": 3
+  "revision": 4
 }

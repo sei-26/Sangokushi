@@ -23,7 +23,6 @@ anchors=[
 ('仇を','仇を討てば、取り戻せる。'),
 ('そう信じ','そう信じて仕掛けた策は敗れ、\\N仲間さえ、見失った。'),
 ('りゅうび','劉備、関羽、張飛。'),
-('やがて','やがて出会う三人と、若者は、\\Nまだ見ぬ天下へ踏み出す。'),
 ('故郷を奪われ','故郷を奪われる乱世を、\\N自らの策で終わらせる。')]
 cues=[]
 for anchor,text in anchors:
@@ -65,11 +64,15 @@ if args.audio_only:
          '-c:a','aac','-b:a','256k','-ar','48000',*metadata,'-movflags','+faststart',str(staged)],'render.log')
 else:
     inputs=[]
-    for name in ['era-v1.mp4','origin-v1.mp4','dream-v1.mp4']:inputs+=['-i',str(film/name)]
+    for clip in edit['clips']:inputs+=['-i',str(film/clip['file'])]
     inputs+=['-i',str(mix)]
     filters=[]
-    for i,d in enumerate([10.4,14.2,11.4]):
-        filters.append(f'[{i}:v]setpts=PTS-STARTPTS,trim=start=0:end={d},scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30:start_time=0[v{i}]')
+    cursor=0
+    for i,clip in enumerate(edit['clips']):
+        assert abs(cursor-clip['sequence_start'])<.001, 'Picture cuts must be contiguous'
+        cursor+=clip['source_out']-clip['source_in']
+        filters.append(f"[{i}:v]setpts=PTS-STARTPTS,fps=30:start_time=0,trim=start={clip['source_in']}:end={clip['source_out']},setpts=PTS-STARTPTS,scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1[v{i}]")
+    assert abs(cursor-edit['format']['duration'])<.001
     filters+=['[v0][v1][v2]concat=n=3:v=1:a=0[picture]',
               "[picture]ass=Unreal/ArtSource/Opening/Film/origin-v1.ass:fontsdir=Unreal/Content/UI/Fonts[v]"]
     run(inputs+['-filter_complex',';'.join(filters),'-map','[v]','-map','3:a:0','-c:v','libx264','-crf','18','-preset','medium','-pix_fmt','yuv420p',

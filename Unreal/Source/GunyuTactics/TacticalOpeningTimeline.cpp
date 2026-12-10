@@ -24,8 +24,7 @@ namespace gunyuopening
             {14.965f,TEXT("仇を討てば、取り戻せる。")},
             {16.930f,TEXT("そう信じて仕掛けた策は敗れ、\n仲間さえ、見失った。")},
             {21.197f,TEXT("劉備、関羽、張飛。")},
-            {23.586f,TEXT("やがて出会う三人と、若者は、\nまだ見ぬ天下へ踏み出す。")},
-            {28.1f,TEXT("故郷を奪われる乱世を、自らの策で終わらせる。")}};
+            {24.2f,TEXT("故郷を奪われる乱世を、自らの策で終わらせる。")}};
         for(const auto& C:Captions)if(Elapsed>=C.Time)R.Narration=C.Text;
         if(Elapsed>=NarrationOffset+NarrationDuration)R.Narration.Reset();
         return R;
