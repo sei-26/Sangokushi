@@ -1,6 +1,7 @@
 #include "TacticalTrial.h"
 #include "JourneySave.hpp"
 #include "JourneyPreludeOpening.hpp"
+#include "TacticalCouncilPlanRead.h"
 #include <memory>
 using namespace frontline;
 bool ATacticalController::PreparePreludeOpeningPreview(int Phase,int Choice)
@@ -59,6 +60,19 @@ bool ATacticalController::PreludeOpeningSmokeTest()
         if(!Check(DecodeJourneySave(Before,*S) && MatchesPreludeOpening(S->journey,Choice) && S->preparation==Choice &&
             S->journey.world.cities[0].food==18000 && S->journey.trust==0 && CouncilExchange.Lines.Num()==2 &&
             CouncilChoiceLabel(Choice).Contains(TEXT("採用中")),TEXT("roles and supplies are selected together without paying or awarding trust"))) return false;
+        const auto Map=Field->Presentation().Journey.Map;
+        const int AssignedOfficer=Choice==0 ? 1:0;
+        if(!Check(gunyucouncil::Role(Map,AssignedOfficer).Contains(Choice==0 ? TEXT("伏兵担当"):TEXT("守備担当")) &&
+            gunyucouncil::Role(Map,2).Contains(TEXT("自由指揮")) &&
+            gunyucouncil::FirstStep(Map).Contains(Choice==0 ? TEXT("関羽"):TEXT("劉備")),
+            TEXT("council distinguishes actual duties from advice and names the opening action")))return false;
+        OpenCouncilMap();
+        if(!Check(bNovelMap && PlanningTile==S->journey.assignments[AssignedOfficer].tile && Field->ExportSession(After) && Before==After,
+            TEXT("adopted-plan map focuses the actual assigned tile without spending or changing orders")))return false;
+        HandleEpisodeKey(EKeys::Escape);
+        auto EditedMap=Map;
+        for(auto& D:EditedMap.Duties)if(D.Officer==AssignedOfficer)D.Tile=Campaign::At(9,9);
+        if(!Check(gunyucouncil::FocusTile(EditedMap,AssignedOfficer)==Campaign::At(9,9),TEXT("a revised duty replaces the old advice marker")))return false;
         if(!Check(Field->ImportSession(Before) && Field->PreludePlanLabel(Choice).Contains(TEXT("採用中")),TEXT("adopted roles survive save and reload without new save fields"))) return false;
         OpenJourneyEntry();DeployNovelPlan();Field->ExportSession(After);DecodeJourneySave(After,*S);
         if(!Check(S->journey.stage==JourneyStage::Battle && S->realtime.paused &&

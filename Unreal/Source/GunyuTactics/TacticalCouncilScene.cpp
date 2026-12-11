@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "JourneyEpisode.hpp"
+#include "TacticalCouncilPlanRead.h"
 bool ATacticalController::CouncilSceneVisible() const
 {
     return bEpisodeOpen && bNovelPlan && Field && Field->Presentation().Journey.bPreparation &&
@@ -29,7 +30,10 @@ void ATacticalController::OpenCouncilMap()
     if(Roles.IsEmpty()) { OpenPlanningExample();return; }
     TogglePlanningMap();
     bPlanningDuties=false;
-    SelectPlanningTile(Roles.IsValidIndex(CouncilTopic) ? Roles[CouncilTopic].Tile:Roles[0].Tile);
+    const auto& P=Field->Presentation().Journey;
+    const int Tile=Field->CanChoosePreludePlan() && P.bShortPrelude ? gunyucouncil::FocusTile(P.Map,CouncilTopic):
+        Roles.IsValidIndex(CouncilTopic) ? Roles[CouncilTopic].Tile:Roles[0].Tile;
+    if(Tile>=0)SelectPlanningTile(Tile);
 }
 FDialoguePresentation ATacticalController::CurrentCouncilLine() const
 { return CouncilExchange.Lines.IsValidIndex(CouncilPage) ? CouncilExchange.Lines[CouncilPage].Dialogue:FDialoguePresentation{}; }

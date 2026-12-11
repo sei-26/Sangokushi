@@ -1,6 +1,7 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalWidgets.h"
 #include "TacticalReadingPane.h"
+#include "TacticalCouncilPlanRead.h"
 #include "Widgets/SCanvas.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBox.h"
@@ -33,6 +34,7 @@ void ATacticalController::BuildCouncilScene(TSharedRef<SCanvas> Canvas)
             + SVerticalBox::Slot().AutoHeight()[Label([this,I]
               {
                   const auto& HUD=Field->Presentation();const auto& Roles=HUD.Journey.Map.CouncilRoles;
+                  if(Field->CanChoosePreludePlan() && HUD.Journey.bShortPrelude) return gunyucouncil::Role(HUD.Journey.Map,I);
                   if(Roles.IsValidIndex(I)) return (HUD.Mission==0 && HUD.Journey.bShortPrelude ? FString(TEXT("相談：")):FString())+Roles[I].Title;
                   return FString(I==0 ? TEXT("任務を確かめる"):I==1 ? TEXT("先遣伏兵"):TEXT("予備糧"));
               },17)]]];
@@ -58,7 +60,9 @@ void ATacticalController::BuildCouncilScene(TSharedRef<SCanvas> Canvas)
           .Text_Lambda([this] { return VisibleCouncilText(); })
           .PageKey_Lambda([this] { return FString::FromInt(CouncilPage)+CurrentCouncilLine().Text; })]
         + SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
-          + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label([this] { return CurrentCouncilLine().Direction; },17)]
+          + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label([this]
+            { const auto& P=Field->Presentation().Journey;return CouncilTopic<0 && Field->CanChoosePreludePlan() && P.bShortPrelude ?
+                gunyucouncil::FirstStep(P.Map):CurrentCouncilLine().Direction; },17)]
           + SHorizontalBox::Slot().AutoWidth().Padding(16,0,0,0)[SNew(SBox).Visibility_Lambda([this]
             { return VisibleCouncilText().Len()<CurrentCouncilLine().Text.Len() || CouncilPage+1<CouncilExchange.Lines.Num() ? EVisibility::Visible:EVisibility::Collapsed; })
             [SNew(SBox).MinDesiredWidth(260).HeightOverride(40)[Button([this] { return VisibleCouncilText().Len()<CurrentCouncilLine().Text.Len() ? TEXT("全文を見る"):TEXT("次の言葉へ / Enter"); },
@@ -79,8 +83,7 @@ void ATacticalController::BuildCouncilScene(TSharedRef<SCanvas> Canvas)
         [SNew(SBox).Visibility_Lambda([this]
          {
              const auto& P=Field->Presentation().Journey;
-             const bool Needed=CouncilTopic>0 || (CouncilTopic==0 && P.bChoosePromise) || (CouncilTopic<0 && !P.ExampleReason.IsEmpty());
-             return Needed && !P.Map.CouncilRoles.IsEmpty() ? EVisibility::Visible:EVisibility::Collapsed;
+             return !P.Map.CouncilRoles.IsEmpty() ? EVisibility::Visible:EVisibility::Collapsed;
          })
          [Button([] { return TEXT("作戦図 / M"); },[this] { OpenCouncilMap(); })]]
       + SHorizontalBox::Slot().AutoWidth().Padding(20,0)[Button([] { return TEXT("皆の意見に戻る"); },[this] { OpenCouncilVoice(-1); })]
