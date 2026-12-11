@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-12・`TacticalMapLabels.cpp`／`TacticalRosterInterface.cpp` が既存の `Officers.DutyBadge` を戦場へ表示。`TacticalLabelLayout.cpp` は演出中の実行動を優先し、停止時の命令と伏兵・連鎖予約を区別する。`GunyuPreludeOpeningOnly` で両策の担当・停止／再開・伏兵への新しい行軍・閲覧時の状態保持を確認する。
+
 2026-12-11・`TacticalCouncilPlanRead.h` は現在の公開された担当から役割・最初の一手・地図の焦点を読む。`TacticalCouncilScene*` が短い序章の軍議へ接続。`GunyuPreludeOpeningOnly` で採用後の地図焦点と状態保持を検証。
 
 出会いの確認：`-GunyuSmoke -GunyuFirstExperienceOnly` で実際の二択から初陣・次章を検証。`-GunyuCapture -FirstExperience=0 -EncounterPage=0`（0〜2）で各話者の画面を確認。個人セーブと分けたUserDirを指定する。

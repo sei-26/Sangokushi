@@ -79,6 +79,20 @@ bool ATacticalController::PreludeOpeningSmokeTest()
             S->journey.world.cities[0].food==18000-S->journey.PreparationCosts(Choice).TotalFood() &&
             (Choice==0 ? S->journey.chain.concealed[1]:S->realtime.orders[0].kind==JourneyDirective::March) &&
             !Field->ChoosePreludePlan(1-Choice),TEXT("deployment pays once and creates a real ambush or march, with no stale battle adoption"))) return false;
+        Field->ExportSession(Before);
+        const auto& Officers=Field->Presentation().Officers;
+        if(!Check(Officers[AssignedOfficer].DutyTile==S->journey.assignments[AssignedOfficer].tile &&
+            Officers[AssignedOfficer].DutyBadge== (Choice==0 ? TEXT("伏兵の準備"):TEXT("指定地点を守る")) &&
+            Officers[2].DutyBadge==TEXT("自由に指揮") &&
+            UnitMapStatus(AssignedOfficer)==(Choice==0 ? TEXT("潜伏・指示待ち"):TEXT("再開で行軍")) &&
+            Field->ExportSession(After) && Before==After,
+            TEXT("battle labels separate the council duty from the actual paused order without changing the battle")))return false;
+        if(Choice==1)
+        {
+            Field->Issue(ETacticalCommand::RealtimePause);
+            if(!Check(!Field->RealtimePaused() && UnitMapStatus(0)==TEXT("行軍指示"),TEXT("resuming removes the paused-order prompt before movement is animated")))return false;
+            Field->Issue(ETacticalCommand::RealtimePause);
+        }
         if(Choice==0)
         {
             const auto First=Field->Presentation().OpeningOrder;
@@ -90,6 +104,10 @@ bool ATacticalController::PreludeOpeningSmokeTest()
                 TEXT("the opening cue fires one paid normal tactic and returns to paused command without advancing the enemy cycle"))) return false;
             for(int Officer=0;Officer<3;++Officer) if(Officer!=First.Officer)
                 if(!Check(!S->journey.chain.spent[Officer],TEXT("the solo opening leaves the other officers available"))) return false;
+            if(!Check(Field->ImportSession(Before),TEXT("restore deployment for a separate manual march")))return false;
+            Field->SelectOfficer(1);Field->Issue(ETacticalCommand::Move);Field->CommandAt(Campaign::At(9,9));
+            if(!Check(Field->Presentation().Officers[1].Command==TEXT("行軍指示") && UnitMapStatus(1)==TEXT("再開で行軍"),
+                TEXT("a new march supersedes the concealed waiting caption before the unit moves")))return false;
         }
         if(!Check(PreparePreludeOpeningPreview(3,Choice),TEXT("both paid opening plans can finish a real initial battle"))) return false;
         const auto& P=Field->Presentation().Journey;

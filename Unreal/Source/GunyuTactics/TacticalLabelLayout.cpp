@@ -156,14 +156,24 @@ FString ATacticalController::UnitMapStatus(int Index) const
     if(U.bDisordered) return TEXT("混乱");
     if(U.bPressured) return TEXT("隙あり");
     if(U.Motion>.01f) return TEXT("行軍中");
-    if(U.bConcealed) return TEXT("潜伏中");
     const auto& H=Field->Presentation();
+    const auto& O=H.Officers;
+    // Reservations are deliberate waits; do not hide them behind concealment or guard.
+    if(Index<3 && O.IsValidIndex(Index) && (O[Index].Command==TEXT("合図待ち") || O[Index].Command==TEXT("連鎖予約")))
+        return O[Index].Command;
+    if(Index<3 && O.IsValidIndex(Index))
+    {
+        const auto& Command=O[Index].Command;
+        if(Command==TEXT("行軍指示") || Command==TEXT("攻撃指示"))
+            return H.bRealtime && H.bRealtimePaused ? (Command==TEXT("行軍指示") ? TEXT("再開で行軍"):TEXT("再開で攻撃")):Command;
+        if(Command==TEXT("進路待ち") || Command==TEXT("再捕捉待ち")) return Command;
+    }
+    if(U.bConcealed) return Index<3 ? TEXT("潜伏・指示待ち"):TEXT("潜伏中");
     if(Index==7 && !H.VeteranStatus.IsEmpty()) return H.VeteranStatus;
     if(H.bGrandBattle && H.Mission==frontline::CoalitionMission && Index>=5 && Index<=6 && !H.CoalitionAllyStatus[Index-5].IsEmpty())
         return H.CoalitionAllyStatus[Index-5];
     if(U.bGuarded) return TEXT("固守");
     if(U.bInspired) return TEXT("鼓舞");
-    const auto& O=Field->Presentation().Officers;
     if(Index<3 && O.IsValidIndex(Index)) return O[Index].Command;
     if(U.bTransport) return TEXT("護送車");
     if(U.bCavalry) return TEXT("騎兵");

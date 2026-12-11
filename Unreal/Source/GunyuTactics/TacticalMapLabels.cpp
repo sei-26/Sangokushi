@@ -130,6 +130,11 @@ void ATacticalController::BuildMapLabels(TSharedRef<SCanvas> Canvas)
                      const auto& Units=Field->VisualUnits();
                      return Units.IsValidIndex(Index) ? FString::Printf(TEXT("%s %d"),Units[Index].bTransport ? TEXT("護衛"):TEXT("兵"),Units[Index].Troops):FString();
                  },11)] ] ] ]
+          + SVerticalBox::Slot().AutoHeight()[SNew(SBox)
+             .Visibility_Lambda([this,Index]
+             { const auto& O=Field->Presentation().Officers;return Index<3 && O.IsValidIndex(Index) && !O[Index].DutyBadge.IsEmpty() ? EVisibility::HitTestInvisible:EVisibility::Collapsed; })
+             [Label([this,Index]
+             { const auto& O=Field->Presentation().Officers;return O.IsValidIndex(Index) ? O[Index].DutyBadge:FString(); },11,Gold)]]
           + SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(3)
              [SNew(SProgressBar).Style(&ProgressStyle()).Percent_Lambda([this,Index] { const auto& U=Field->VisualUnits();return U.IsValidIndex(Index) ? FMath::Clamp(U[Index].Morale/100.f,0.f,1.f):0.f; }).FillColorAndOpacity_Lambda([this,Index] { const auto& U=Field->VisualUnits();return FSlateColor(U.IsValidIndex(Index) && U[Index].bEnemy ? FLinearColor(.9f,.35f,.18f) : FLinearColor(.31f,.71f,.62f)); })]]
           + SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",11))
@@ -161,7 +166,14 @@ void ATacticalController::BuildMapLabels(TSharedRef<SCanvas> Canvas)
                 const bool Passive=bTacticCinema && Field->ReadTacticCinema().bVisible && A.bActive && A.bHasTarget && Index!=A.Actor && Index!=A.Target;
                 return FLinearColor(1,1,1,Passive ? 1-FMath::SmoothStep(0.f,.20f,A.Weight):1.f);
             })
-            .ToolTipText_Lambda([this,Index] { const auto* Read=gunyutargetui::Find(Field->Presentation(),Index);return FText::FromString(Read ? Field->Presentation().SelectedTacticName+TEXT("\n")+Read->Detail:FString()); })
+            .ToolTipText_Lambda([this,Index]
+            {
+                const auto& H=Field->Presentation();
+                const auto* Read=gunyutargetui::Find(H,Index);
+                FString Detail=Read ? H.SelectedTacticName+TEXT("\n")+Read->Detail:FString();
+                if(Index<3 && H.Officers.IsValidIndex(Index)) Detail+=(Detail.IsEmpty() ? TEXT(""):TEXT("\n"))+H.Officers[Index].Duty;
+                return FText::FromString(Detail);
+            })
             .Cursor(EMouseCursor::Hand)
             .Visibility_Lambda([this,Index]
             { const auto& U=Field->VisualUnits();return U.IsValidIndex(Index) && U[Index].Id>=0 && (U[Index].Troops>0 || Field->IsPlaying()) && !Field->Presentation().Journey.bVisible ? EVisibility::Visible : EVisibility::Collapsed; })
