@@ -27,14 +27,21 @@ void ATacticalController::BuildRosterInterface(TSharedRef<SCanvas> Canvas)
                       [Label([this,Index] { const auto& O=Field->Presentation().Officers;return O.IsValidIndex(Index) ? (O[Index].DutyBadge.IsEmpty() ? O[Index].CurrentRole:O[Index].DutyBadge):FString(); },13,Gold)]]
                  + SVerticalBox::Slot().AutoHeight().Padding(0,2)[Label([this,Index]
                     { const auto& U=Field->VisualUnits();return U.IsValidIndex(Index) ? FString::Printf(TEXT("兵 %d    士気 %d"),U[Index].Troops,U[Index].Morale) : FString(); },16)]
-                 + SVerticalBox::Slot().AutoHeight()[Label([this,Index]
+                 + SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
+                   + SHorizontalBox::Slot().AutoWidth()[Label([this,Index]
                     {
                         const auto& O=Field->Presentation().Officers;
                         if(!O.IsValidIndex(Index)) return FString();
                         // The compact row shows action availability; the map and tooltip carry conditions and duty detail.
                         TArray<FString> Lines;O[Index].Status.ParseIntoArrayLines(Lines);
                         return Lines.IsValidIndex(1) ? Lines[1]:FString();
-                    },15,FLinearColor(.48f,.82f,.78f))]
+                    },14,FLinearColor(.48f,.82f,.78f))]
+                   + SHorizontalBox::Slot().FillWidth(1).HAlign(HAlign_Right).VAlign(VAlign_Center)
+                     [Label([this,Index]
+                     {
+                         const auto& O=Field->Presentation().Officers;
+                         return !Field->IsPlaying() && O.IsValidIndex(Index) ? O[Index].March.Badge:FString();
+                     },12,Gold)]]
                  + SVerticalBox::Slot().AutoHeight().Padding(0,6)[SNew(SBox).HeightOverride(3)
                     [SNew(SProgressBar).Style(&ProgressStyle()).Percent_Lambda([this,Index] { const auto& U=Field->VisualUnits();return U.IsValidIndex(Index) ? FMath::Clamp(U[Index].Morale/100.f,0.f,1.f):0.f; })
                      .FillColorAndOpacity(FLinearColor(.23f,.62f,.57f))]]]]];

@@ -89,6 +89,13 @@ bool ATacticalController::PreludeOpeningSmokeTest()
             TEXT("battle labels separate the council duty from the actual paused order without changing the battle")))return false;
         if(Choice==1)
         {
+            if(!Check(Officers[0].March.Destination==S->journey.goal && Officers[0].March.bComplete &&
+                GoalDutyStatus(0).Contains(TEXT("固守")) && GoalDutyStatus(0).Contains(TEXT("マス")),
+                TEXT("the exit plate includes Liu Bei's actual route and arrival order"))) return false;
+            Field->Issue(ETacticalCommand::RealtimeArrival);
+            if(!Check(GoalDutyStatus(0).Contains(TEXT("待機")) && Field->Presentation().Officers[0].DutyTile==S->journey.goal,
+                TEXT("a changed arrival overrides the plan caption without changing the council duty")))return false;
+            Field->Issue(ETacticalCommand::RealtimeArrival);
             Field->Issue(ETacticalCommand::RealtimePause);
             if(!Check(!Field->RealtimePaused() && UnitMapStatus(0)==TEXT("行軍指示"),TEXT("resuming removes the paused-order prompt before movement is animated")))return false;
             Field->Issue(ETacticalCommand::RealtimePause);

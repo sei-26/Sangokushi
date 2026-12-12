@@ -17,6 +17,12 @@ enum class ETacticalInput : uint8 { Select, Move, Lure, Position };
 
 struct FOfficerPresentation
 {
+    struct FMarch
+    {
+        int Destination=-1, Steps=0;
+        bool bComplete=false;
+        FString Arrival, Badge;
+    } March;
     FString Name, Status, Tactic, Command, Duty, DutyBadge,CurrentRole;
     bool bLiving = false, bSelected = false;
     int Tile = -1, DutyTile = -1;

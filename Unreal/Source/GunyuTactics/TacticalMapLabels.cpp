@@ -6,6 +6,7 @@
 #include "TacticalTargetVisual.h"
 #include "TacticalActionFocus.h"
 #include "TacticalMapLabelLayout.h"
+#include "TacticalMarchRead.h"
 #include "TacticalBattleResponse.h"
 #include "TacticalMissionSignals.h"
 #include "Widgets/Images/SImage.h"
@@ -20,11 +21,19 @@ FString ATacticalController::GoalDutyStatus(int Index) const
     if(Index>=3) return {};
     const auto& H=Field->Presentation();
     const int Tile=Index==0 ? H.GoalTile:Index==1 ? H.SecondGoalTile:SelectedDutyTile();
-    return Tile>=0 && Tile==SelectedDutyTile() && Tile==H.DutyProgress.Tile ? H.DutyProgress.Caption:FString();
+    const bool Duty=Tile>=0 && Tile==SelectedDutyTile() && Tile==H.DutyProgress.Tile;
+    if(!Field->IsPlaying() && !bBattleLogOpen && !bMarchPlanOpen)
+        if(const auto* Plan=gunyumarch::Selected(H);Plan && Plan->Destination==Tile)
+        {
+            if(Duty && (H.DutyProgress.bTraffic || H.DutyProgress.InspectTile>=0)) return H.DutyProgress.Caption;
+            return gunyumarch::Endpoint(H);
+        }
+    return Duty ? H.DutyProgress.Caption:FString();
 }
 
 FVector2D ATacticalController::GoalLabelSize(int Index) const
 {
+    if(Index>=gunyumarch::FirstMarker) return gunyumarch::MarkerSize(Field->Presentation(),Index-gunyumarch::FirstMarker);
     auto Size=gunyumaplabel::GoalSize(Index,!Field->Presentation().Defenses.IsEmpty());
     const auto& H=Field->Presentation();
     if(Index<2 && H.bGrandBattle) Size=FVector2D(200,34);

@@ -3,6 +3,7 @@
 #include "TacticalBattleResponse.h"
 #include "TacticalTargetVisual.h"
 #include "TacticalCommandOverlayLayout.h"
+#include "TacticalMarchRead.h"
 #include "JourneySave.hpp"
 #include <memory>
 
@@ -56,11 +57,25 @@ bool ATacticalController::LabelLayoutSmokeTest(bool bExerciseInput)
             if(!Check(Leader && Leader->From.Equals(Anchor,.1) && Leader->To.Equals(Edge,.1),TEXT("each connection starts at its displayed formation and ends on its own nearest edge"))) return false;
         }
     }
+    const auto& H=Field->Presentation();
+    if(gunyumarch::Selected(H) && !bMarchPlanOpen && !bBattleLogOpen)
+        for(int I=0;I<H.MarchPoints.Num();++I)
+        {
+            const auto Tile=H.MarchPoints[I].Tile;
+            const auto P=MapLabelPosition(Field->SurfaceLocation(Tile)+FVector(0,0,15),FVector2D::ZeroVector);
+            const auto Max=gunyulayout::MapOrigin+gunyulayout::MapSize;
+            if(P.X<gunyulayout::MapOrigin.X || P.X>Max.X || P.Y<gunyulayout::MapOrigin.Y || P.Y>Max.Y) continue;
+            const bool Merged=I==H.MarchPoints.Num()-1 && (Tile==H.GoalTile || Tile==H.SecondGoalTile || Tile==SelectedDutyTile());
+            if(!Check((GoalLabelPosition(gunyumarch::FirstMarker+I)==gunyumaplabel::Hidden)==Merged,
+                TEXT("each visible waypoint has a pin unless the objective already carries its arrival")))return false;
+            for(const auto& R:Rects) if(!Check(!R.ContainsPoint(P),TEXT("the actual waypoint stays clear of unit nameplates")))return false;
+        }
     for(int I=0;I<GoalLabelPositions.Num();++I)
         if(GoalLabelPositions[I]!=gunyumaplabel::Hidden)
         {
             const auto P=GoalLabelPositions[I],S=GoalLabelSize(I);const FSlateRect G(P.X,P.Y,P.X+S.X,P.Y+S.Y);
             for(const auto& R:Rects) if(!Check(!gunyumaplabel::Intersects(R,G),TEXT("unit names and mission plates remain separate"))) return false;
+            Rects.Add(G);
         }
     if(!Check(Shown>0 && Short>0 && Field->ExportSession(After) && Before==After,TEXT("measuring, arranging and reading labels cannot spend resources or edit the session"))) return false;
     if(bExerciseInput)

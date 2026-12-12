@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalWidgets.h"
+#include "TacticalMarchRead.h"
 #include "Widgets/SCanvas.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBox.h"
@@ -73,10 +74,17 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
        [Command(ETacticalCommand::AutoBattle,[] { return TEXT("ここから自分で指揮"); })]];
     Simple->AddSlot().AutoHeight().Padding(0,0,0,6)[OpeningOrderCard()];
     Simple->AddSlot().AutoHeight().Padding(0,0,0,5)
-        [SNew(SBox).HeightOverride(28)
+       [SNew(SHorizontalBox)
+        + SHorizontalBox::Slot().FillWidth(1)
+         [SNew(SBox).HeightOverride(28)
           .Visibility_Lambda([this] { return SelectedDutyTile()>=0 && !Field->IsAutoBattle() ? EVisibility::Visible:EVisibility::Collapsed; })
           .ToolTipText_Lambda([this] { return FText::FromString(Field->Presentation().DutyProgress.Detail); })
-          [Button([] { return TEXT("担当地点へ / P"); },[this] { FocusSelectedDuty(); },[] { return true; },true)]];
+          [Button([] { return TEXT("担当地点へ / P"); },[this] { FocusSelectedDuty(); },[] { return true; },true)]]
+        + SHorizontalBox::Slot().FillWidth(1).Padding(3,0,0,0)
+         [SNew(SBox).HeightOverride(28)
+          .Visibility_Lambda([this] { return !Field->IsPlaying() && !Field->IsAutoBattle() && gunyumarch::Selected(Field->Presentation()) ? EVisibility::Visible:EVisibility::Collapsed; })
+          .ToolTipText(FText::FromString(TEXT("戦いを止め、目的地や到着後の指示を確認・変更します。")))
+          [Button([] { return TEXT("行軍計画 / V"); },[this] { ToggleMarchPlan(); },[] { return true; },true)]]];
     Simple->AddSlot().AutoHeight().Padding(0,0,0,4)
       [SNew(SBox).Visibility_Lambda([this] { return Field->IsAutoBattle() ? EVisibility::Visible:EVisibility::Collapsed; })
        [Label([this] { return Field->Presentation().ClockLabel; },13,Gold)]];

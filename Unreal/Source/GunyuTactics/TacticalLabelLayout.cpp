@@ -6,6 +6,7 @@
 #include "TacticalActionFocus.h"
 #include "TacticalBattleResponse.h"
 #include "TacticalMapLabelLayout.h"
+#include "TacticalMarchRead.h"
 #include "TacticalCommandOverlayLayout.h"
 #include "TacticalMissionSignals.h"
 #include "HexGrid.hpp"
@@ -13,7 +14,7 @@
 void ATacticalController::LayoutMapLabels()
 {
     using namespace gunyumaplabel;
-    LabelLayoutFrame=GFrameCounter;UnitLabelPositions.Init(Hidden,frontline::GrandBattleArmyCount);GoalLabelPositions.Init(Hidden,7);MapLabelLeaders.Reset();
+    LabelLayoutFrame=GFrameCounter;UnitLabelPositions.Init(Hidden,frontline::GrandBattleArmyCount);GoalLabelPositions.Init(Hidden,gunyumarch::FirstMarker+gunyumarch::MaxMarkers);MapLabelLeaders.Reset();
     if(!Field || Field->Presentation().Journey.bVisible) return;
     const auto& Units=Field->VisualUnits();const auto& H=Field->Presentation();
     const bool WideShot=bTacticCinema && Field->ReadTacticCinema().bVisible;
@@ -64,6 +65,14 @@ void ATacticalController::LayoutMapLabels()
         { const float Top=gunyucommandlayout::EnemyDetailTop(bDetailedBattle);Occupied.Add(FSlateRect(16,Top,716,Top+gunyucommandlayout::EnemyDetailHeight)); }
     }
     Occupied.Add(FSlateRect(16,gunyucommandlayout::FeedTop,16+gunyucommandlayout::FeedWidth,gunyucommandlayout::FeedTop+gunyucommandlayout::FeedHeight));
+    const bool MarchVisible=gunyumarch::Selected(H) && !Field->IsPlaying() && !bBattleLogOpen && !bMarchPlanOpen;
+    if(MarchVisible)
+        for(const auto& Point:H.MarchPoints)
+        {
+            const auto P=MapLabelPosition(Field->SurfaceLocation(Point.Tile)+FVector(0,0,15),FVector2D::ZeroVector);
+            if(P.X>=Min.X && P.X<=Max.X && P.Y>=Min.Y && P.Y<=Max.Y)
+                Occupied.Add(FSlateRect(P.X-10,P.Y-10,P.X+10,P.Y+10));
+        }
     TArray<int> Priority;
     if(Action.bActive && Action.bHasTarget) { Priority.AddUnique(Action.Actor);Priority.AddUnique(Action.Target); }
     Priority.AddUnique(H.Selected);
@@ -119,6 +128,20 @@ void ATacticalController::LayoutMapLabels()
         }
     }
     for(int I=AttentionCount;I<Priority.Num();++I) PlaceUnit(Priority[I]);
+    // The endpoint shares the objective plate when possible. Loose pins use the
+    // same collision pass as formations, so they never cover a selectable face.
+    if(!MarchVisible) return;
+    for(int I=H.MarchPoints.Num()-1;I>=0;--I)
+    {
+        const int Tile=H.MarchPoints[I].Tile;
+        if(I==H.MarchPoints.Num()-1 && (Tile==H.GoalTile || Tile==H.SecondGoalTile || Tile==DutyTile)) continue;
+        const auto Anchor=MapLabelPosition(Field->SurfaceLocation(Tile)+FVector(0,0,15),FVector2D::ZeroVector);
+        if(Anchor.X<Min.X || Anchor.X>Max.X || Anchor.Y<Min.Y || Anchor.Y>Max.Y) continue;
+        const auto Size=gunyumarch::MarkerSize(H,I);
+        const auto P=Reserve(Anchor-FVector2D(Size.X*.5,Size.Y+12),Size,Min,Max,Occupied);
+        GoalLabelPositions[gunyumarch::FirstMarker+I]=P;
+        if(P!=Hidden) MapLabelLeaders.Add({Anchor,NearestEdge(Anchor,P,Size),FLinearColor(1.f,.81f,.28f),-1,1.8f});
+    }
 }
 FString ATacticalController::UnitMapStatus(int Index) const
 {

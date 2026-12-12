@@ -39,7 +39,7 @@ TSharedRef<SWidget> ATacticalController::MarchRouteOverlay(bool bConvoy)
         .Points([this,bConvoy]
         {
             TArray<FVector2f> Points;const auto& H=Field->Presentation();
-            if (!Field->bRealtimeCommand || !H.bBattle || bMarchPlanOpen || bBattleLogOpen) return Points;
+            if (!Field->bRealtimeCommand || !H.bBattle || bMarchPlanOpen || bBattleLogOpen || (!bConvoy && Field->IsPlaying())) return Points;
             for (int Tile : bConvoy ? H.ConvoyRoute : H.MarchRoute)
             {
                 const FVector2D Point=MapLabelPosition(Field->SurfaceLocation(Tile)+FVector(0,0,15),FVector2D::ZeroVector);

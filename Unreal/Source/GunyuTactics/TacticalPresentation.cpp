@@ -79,7 +79,6 @@ void ATacticalField::BuildPresentation()
     }
     HUD.Report = State->Report;
     BuildBattleWatchPresentation();
-    BuildMarchPresentation();
     HUD.WithdrawLabel = State->bConfirmWithdrawal ? TEXT("撤収を決める / 任務中止") : TEXT("深追いを止め、撤収する");
     HUD.NextLabel = HUD.bBattle ? (State->bConfirmEndTurn ? TEXT("予約を破棄して進める") : TEXT("次の指揮へ  /  Space"))
         : J.stage == JourneyStage::Debrief && J.won ? TEXT("戦果を引き継いで次へ") : TEXT("設定した任務から再開");
@@ -160,6 +159,7 @@ void ATacticalField::BuildPresentation()
         }
         HUD.Officers.Add(MoveTemp(Officer));
     }
+    BuildMarchPresentation();
     const auto* Contact = J.intelligence[0].Find(State->Target);
     HUD.Target = State->Target<0 ? TEXT("標的は未選択\n敵の札、または味方を支える戦法を選ぼう"):
         J.HasConvoy() ? TEXT("対象にできる敵なし\n護送路を空け、車を出口まで送ろう") : TEXT("対象にできる敵なし\n見えている敵を指定するか、周囲を確認しよう");
