@@ -63,11 +63,20 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
     auto PressedMarch=MakeShared<FTacticalPresentation::FMissionMarch>();
     Simple->AddSlot().AutoHeight().Padding(0,0,0,7)
       [SNew(SButton).ButtonStyle(&CommandStyle()).IsFocusable(false).ContentPadding(FMargin(7,6))
-      .Visibility_Lambda([this] { const auto& H=Field->Presentation();return H.MissionMarch.bVisible && (H.MissionMarch.bCanIssue || H.MissionMarch.bCanRelief || H.BattleChoices.IsEmpty()) ? EVisibility::Visible:EVisibility::Collapsed; })
+      .Visibility_Lambda([this] { const auto& M=Field->Presentation().MissionMarch;return M.bVisible && (M.bCanIssue || M.bCanRelief) ? EVisibility::Visible:EVisibility::Collapsed; })
        .IsEnabled_Lambda([this] { const auto& M=Field->Presentation().MissionMarch;return M.bCanIssue || M.bCanRelief; })
        .ToolTipText_Lambda([this] { return FText::FromString(Field->Presentation().MissionMarch.Detail); })
        .OnPressed_Lambda([this,PressedMarch] { *PressedMarch=Field->Presentation().MissionMarch; })
        .OnClicked_Lambda([this,PressedMarch] { const auto& Now=Field->Presentation().MissionMarch;if(PressedMarch->bCanRelief && Now.bCanRelief && PressedMarch->Army==Now.Army && PressedMarch->Focus==Now.Focus) OpenTacticPositionComparison();else Field->IssueMissionMarch(*PressedMarch);return FReply::Handled(); })
+       [Label([this] { return Field->Presentation().MissionMarch.Label; },13,Gold)]];
+    Simple->AddSlot().AutoHeight()
+      [SNew(SBox).Padding(FMargin(3,0,3,5))
+       .Visibility_Lambda([this]
+       {
+           const auto& H=Field->Presentation();const auto& M=H.MissionMarch;
+           return M.bVisible && !M.bCanIssue && !M.bCanRelief && H.BattleChoices.IsEmpty() ? EVisibility::Visible:EVisibility::Collapsed;
+       })
+       .ToolTipText_Lambda([this] { return FText::FromString(Field->Presentation().MissionMarch.Detail); })
        [Label([this] { return Field->Presentation().MissionMarch.Label; },13,Gold)]];
     Simple->AddSlot().AutoHeight().Padding(0,0,0,8)
       [SNew(SBox).Visibility_Lambda([this] { return Field->Presentation().bDecisionPaused ? EVisibility::Visible:EVisibility::Collapsed; })

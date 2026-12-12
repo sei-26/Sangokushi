@@ -50,7 +50,8 @@ void ATacticalController::BuildEnemyInterface(TSharedRef<SCanvas> Canvas)
            {
                const auto& Reads=Field->Presentation().EnemyReads;
                const auto* Enemy=Reads.FindByPredicate([](const auto& R) { return R.bSelected; });
-               return Enemy ? TEXT("読み（推定）：")+Enemy->Name+TEXT(" ／ ")+(Enemy->TacticThreat.IsEmpty() ? Enemy->Intent:Enemy->TacticThreat):FString(TEXT("読み（推定）：見えている敵の札を選ぼう"));
+               if(Enemy) return TEXT("読み（推定）：")+Enemy->Name+TEXT(" ／ ")+(Enemy->TacticThreat.IsEmpty() ? Enemy->Intent:Enemy->TacticThreat);
+               return Reads.IsEmpty() ? FString(TEXT("今は敵の動きを読めません")):FString(TEXT("敵の札を押すと、その隊の狙いを確認できます"));
            },17,Gold)]
          + SHorizontalBox::Slot().AutoWidth().Padding(10,0,0,0)
            [Button([this] { return bEnemyDetailsOpen ? TEXT("閉じる / I"):TEXT("詳しく / I"); },[this] { bEnemyDetailsOpen=!bEnemyDetailsOpen; },[] { return true; },true)]]
@@ -59,7 +60,8 @@ void ATacticalController::BuildEnemyInterface(TSharedRef<SCanvas> Canvas)
              if(!Field->Presentation().NpcTacticNotice.IsEmpty())return Field->Presentation().NpcTacticNotice;
              const auto& Reads=Field->Presentation().EnemyReads;
              const auto* Enemy=Reads.FindByPredicate([](const auto& R) { return R.bSelected; });
-             if(!Enemy) return FString(TEXT("視界外の状況は不明。点線矢印は現在の情報から読む移動の見込み。"));
+             if(!Enemy) return Reads.IsEmpty() ? FString(TEXT("右上の「目標を見る」で、次に向かう場所を確認できます。")):
+                 FString(TEXT("札にマウスを置くと、部隊の位置が光ります。点線の矢印は予想進路です。"));
              FString First,Rest;
              return Enemy->Counter.Split(TEXT("\n"),&First,&Rest) ? First:Enemy->Counter;
          },15)]];

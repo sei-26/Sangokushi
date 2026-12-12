@@ -91,7 +91,9 @@ void ATacticalController::LayoutMapLabels()
         if(Focused && Id!=Action.Actor && Id!=Action.Target) return;
         const auto& U=Units[Id];const auto Anchor=MapLabelPosition(U.Position+FVector(0,0,70),FVector2D::ZeroVector);
         if(Anchor.X<Min.X-60 || Anchor.X>Max.X+60 || Anchor.Y<Min.Y-60 || Anchor.Y>Max.Y+60) return;
-        const auto Size=UnitLabelSize(Id),Base=MapLabelPosition(U.Position+FVector(0,0,240),Size);
+        const auto Size=UnitLabelSize(Id);
+        // In a crowd, prefer the nearest free side of a formation over a distant spot above it.
+        const auto Base=H.bGrandBattle && !WideShot ? Anchor-Size*.5-FVector2D(0,10):MapLabelPosition(U.Position+FVector(0,0,240),Size);
         const auto Chosen=Reserve(Base,Size,Min,Max,Occupied);
         UnitLabelPositions[Id]=Chosen;
         if(Chosen==Hidden) return;
@@ -162,8 +164,8 @@ FString ATacticalController::UnitMapStatus(int Index) const
     if(U.bEnemy && Field->Presentation().bMomentumEnabled && (Index==3 || Index==8 || Index==9))
     {
         if(Field->Presentation().MomentumBroken&(1<<Index)) return U.Morale<=25 ? TEXT("指揮崩壊・敗走"):TEXT("旗崩し済／戦意回復");
-        if(U.bPressured) return TEXT("指揮の旗 ／ 隙あり");
-        return U.bDisordered ? TEXT("指揮の旗 ／ 混乱"):U.bGuarded ? TEXT("指揮の旗 ／ 固守"):TEXT("指揮の旗を支える隊");
+        if(U.bPressured) return TEXT("指揮旗・隙あり");
+        return U.bDisordered ? TEXT("指揮旗・混乱"):U.bGuarded ? TEXT("指揮旗・固守"):TEXT("指揮旗を支援");
     }
     if(U.bEnemy && !bDetailedBattle && !Field->Presentation().GrandOrderStatus.IsEmpty())
     {

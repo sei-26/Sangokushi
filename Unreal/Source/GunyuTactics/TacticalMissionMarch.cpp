@@ -46,7 +46,11 @@ void ATacticalField::BuildMissionMarch()
     {
         const auto Approach=State->Realtime.ReliefApproach(J,Actor,Focus);
         if(Approach.state!=JourneyApproachState::Clear && Approach.state!=JourneyApproachState::Adjacent)
-        { P.Label=TEXT("目標への進路を確認しよう");P.Detail+=TEXT("\n捕捉中の敵や味方で道が塞がれている。手動で進路を選ぶか、別の隊を使おう。");return; }
+        {
+            P.Label=TEXT("目標への道が塞がれています。");
+            P.Detail=TEXT("「目標を見る」で周囲を確認できます。別の隊を選ぶか、地図で空いた場所を指定してください。");
+            return;
+        }
         Plan.route=Approach.route;
     }
     if(Plan.route.empty()) return;

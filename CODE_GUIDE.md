@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-12・戦場の武将札は `TacticalRosterInterface.cpp` の `PointedUnit` と `PickRosterOfficer` が位置の確認と選択を扱う。`TacticalLabelLeaders.cpp` は描画用の線だけを強調し、札の配置や命令に触れない。`-GunyuSmoke -GunyuLabelsOnly` で武将欄・地図のマウス操作と状態保持を検証。実画面は `-GunyuCapture -GunyuSimple -GrandPreview=5 -GrandPhase=3 -GrandOrder=2 -GunyuLabelRead` で陽人の反撃時を確認できる。
+
 2026-12-12・行軍の表示は `TacticalMarch.cpp` が三隊の観測済み経路と最終指示を読み、`TacticalMarchRead.h` が選択隊の目的地札を組み立てる。`TacticalLabelLayout.cpp` と `TacticalMapLabels.cpp` が経由地の配置と目標札への統合を担当。確認には `-GunyuSmoke -GunyuMarchPlanOnly` と `-GunyuSmoke -GunyuPreludeOpeningOnly` を使う。`-GunyuCapture -GunyuMarchPlan -GunyuLabelRead` で河港の配置を検証し、`-GunyuMarchMenu` を加えると計画画面を撮影できる。
 
 2026-12-12・`TacticalMapLabels.cpp`／`TacticalRosterInterface.cpp` が既存の `Officers.DutyBadge` を戦場へ表示。`TacticalLabelLayout.cpp` は演出中の実行動を優先し、停止時の命令と伏兵・連鎖予約を区別する。`GunyuPreludeOpeningOnly` で両策の担当・停止／再開・伏兵への新しい行軍・閲覧時の状態保持を確認する。

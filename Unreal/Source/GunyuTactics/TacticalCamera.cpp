@@ -4,6 +4,7 @@
 #include "TacticalWidgets.h"
 #include "TacticalBattleResponse.h"
 #include "TacticalActionFocus.h"
+#include "JourneyMission.hpp"
 #include "Widgets/SCanvas.h"
 #include "Widgets/SBoxPanel.h"
 using namespace gunyuui;
@@ -17,7 +18,9 @@ void ATacticalController::ResetBattleCamera()
 {
     CameraYaw=90;CameraElevation=48.f;CameraPreset=0;
     Focus=FVector(1600,1400,0);Distance=4300;
-    if(Field && Field->Presentation().bGrandBattle) Focus.X=2050;
+    // Centre the wide front in the space left of the orders and above the report.
+    if(Field && Field->Presentation().bGrandBattle)
+        Focus=FVector(2370,Field->Presentation().Mission==frontline::CoalitionMission ? 1400:1570,0);
 }
 void ATacticalController::CycleCameraView()
 {
@@ -117,7 +120,15 @@ void ATacticalController::BuildCameraInterface(TSharedRef<SCanvas> Canvas)
         + SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
           + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,6,0)[Button([this]
             { const TCHAR* Names[]={TEXT("標準"),TEXT("臨場"),TEXT("俯瞰"),TacticalMap::SceneryLayout(Field->Presentation().Mission).ViewName};return FString(TEXT("視点 "))+(CameraPreset<0 ? TEXT("自由") : Names[CameraPreset])+TEXT(" / K"); },[this] { CycleCameraView(); },[] { return true; },true)]
-          + SHorizontalBox::Slot().FillWidth(1)[Button([] { return TEXT("選択隊へ J"); },[this] { FocusSelectedOfficer(); },[] { return true; },true)]]
+          + SHorizontalBox::Slot().FillWidth(1)[Button([this]
+            {
+                const auto& U=Field->VisualUnits();const int Id=Field->Presentation().Selected;
+                return U.IsValidIndex(Id) && U[Id].Troops>0 ? U[Id].Name+TEXT("へ寄る J"):FString(TEXT("選択隊へ J"));
+            },[this] { FocusSelectedOfficer(); },[this]
+            {
+                const auto& U=Field->VisualUnits();const int Id=Field->Presentation().Selected;
+                return U.IsValidIndex(Id) && U[Id].Id>=0 && U[Id].Troops>0;
+            },true)]]
         + SVerticalBox::Slot().AutoHeight().Padding(0,4,0,0)[SNew(SHorizontalBox)
           + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,6,0)[Button([] { return TEXT("全景 Home"); },[this] { ResetBattleCamera(); },[] { return true; },true)]
           + SHorizontalBox::Slot().FillWidth(1)[Button([this] { return bTacticCinema ? TEXT("演出ON O") : TEXT("演出OFF O"); },[this] { bTacticCinema=!bTacticCinema; },[] { return true; },true)]]

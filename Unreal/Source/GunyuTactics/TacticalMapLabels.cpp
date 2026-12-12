@@ -14,6 +14,7 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Notifications/SProgressBar.h"
 using namespace gunyuui;
 FString ATacticalController::GoalDutyStatus(int Index) const
@@ -55,6 +56,7 @@ FVector2D ATacticalController::UnitLabelSize(int Index) const
 void ATacticalController::BuildMapLabels(TSharedRef<SCanvas> Canvas)
 {
     UnitLabelContents.SetNum(frontline::GrandBattleArmyCount);
+    MapUnitCards.SetNum(frontline::GrandBattleArmyCount);
     for (int Index = 0; Index < 7; ++Index)
         Canvas->AddSlot().Position_Lambda([this,Index] { return GoalLabelPosition(Index); })
         .Size_Lambda([this,Index] { return GoalLabelSize(Index); })
@@ -123,7 +125,11 @@ void ATacticalController::BuildMapLabels(TSharedRef<SCanvas> Canvas)
         auto Contents=SNew(SVerticalBox).Visibility(EVisibility::HitTestInvisible)
           + SVerticalBox::Slot().AutoHeight()
           [ SNew(SBorder).Padding(FMargin(4, 2)).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
-            .BorderBackgroundColor_Lambda([this, Index] { return Field->VisualUnits().IsValidIndex(Index) && Field->VisualUnits()[Index].bEnemy ? FLinearColor(.14f, .04f, .025f, .96f) : FLinearColor(.025f, .065f, .065f, .96f); })
+            .BorderBackgroundColor_Lambda([this, Index]
+            {
+                if(Field->Presentation().Selected==Index) return FLinearColor(.22f,.12f,.02f,.98f);
+                return Field->VisualUnits().IsValidIndex(Index) && Field->VisualUnits()[Index].bEnemy ? FLinearColor(.14f, .04f, .025f, .96f) : FLinearColor(.025f, .065f, .065f, .96f);
+            })
             [SNew(SHorizontalBox)
               + SHorizontalBox::Slot().AutoWidth()[SNew(SBox).Visibility(Index < 3 ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[PortraitWidget([Index] { return Index; }, 28, 32)]]
               + SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(28).HeightOverride(28)
@@ -133,7 +139,14 @@ void ATacticalController::BuildMapLabels(TSharedRef<SCanvas> Canvas)
                     HistoricalPortraitBrush(U[Index].HistoricalSpeaker):nullptr; })]]
               + SHorizontalBox::Slot().FillWidth(1).Padding(3, 0)
                 [SNew(SVerticalBox)
-                 + SVerticalBox::Slot().AutoHeight()[Label([this, Index] { return Field->VisualUnits().IsValidIndex(Index) ? Field->VisualUnits()[Index].Name.Replace(TEXT("の"), TEXT("")) : FString(); }, 13, Gold)]
+                 + SVerticalBox::Slot().AutoHeight()[SNew(SScaleBox).Stretch(EStretch::ScaleToFitX).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left)
+                     [SNew(STextBlock).Font(gunyustyle::Font(13)).ColorAndOpacity(Gold).Text_Lambda([this,Index]
+                     {
+                         const auto& Units=Field->VisualUnits();
+                         if(!Units.IsValidIndex(Index)) return FText::GetEmpty();
+                         const FString Name=Units[Index].Name.Replace(TEXT("の"),TEXT(""));
+                         return FText::FromString(Index<3 ? FString::Printf(TEXT("%d  %s"),Index+1,*Name):Name);
+                     })]]
                  + SVerticalBox::Slot().AutoHeight()[Label([this, Index]
                  {
                      const auto& Units=Field->VisualUnits();
@@ -167,8 +180,13 @@ void ATacticalController::BuildMapLabels(TSharedRef<SCanvas> Canvas)
             [Label([this, Index] { return Field->VisualUnits().IsValidIndex(Index) && Field->VisualUnits()[Index].Loss > 0 ? FString::Printf(TEXT("−%d"), Field->VisualUnits()[Index].Loss) : FString(); }, 21, FLinearColor(1.f, .35f, .15f))]];
         UnitLabelContents[Index]=Contents;
         auto Plate=SNew(SBorder).Padding(1).BorderImage_Lambda([this,Index]
-            { const auto& U=Field->VisualUnits();const auto& H=Field->Presentation();return FCoreStyle::Get().GetBrush(H.Selected==Index || (U.IsValidIndex(Index) && gunyutargetui::MapTargetSelected(H,U[Index])) ? "WhiteBrush":"NoBrush"); })
-            .BorderBackgroundColor_Lambda([this,Index] { const auto* Read=gunyutargetui::Find(Field->Presentation(),Index);return Read ? gunyutargetui::Color(*Read):Field->Presentation().Selected==Index ? Gold:FLinearColor(.98f,.48f,.31f); })
+            { const auto& U=Field->VisualUnits();const auto& H=Field->Presentation();return FCoreStyle::Get().GetBrush(H.Selected==Index || PointedUnit()==Index || (U.IsValidIndex(Index) && gunyutargetui::MapTargetSelected(H,U[Index])) ? "WhiteBrush":"NoBrush"); })
+            .BorderBackgroundColor_Lambda([this,Index]
+            {
+                if(PointedUnit()==Index) return FLinearColor(.43f,1.f,.93f);
+                const auto* Read=gunyutargetui::Find(Field->Presentation(),Index);
+                return Read ? gunyutargetui::Color(*Read):Field->Presentation().Selected==Index ? Gold:FLinearColor(.98f,.48f,.31f);
+            })
             .ColorAndOpacity_Lambda([this,Index]
             {
                 const auto A=Field->ReadActionFocus();
@@ -180,7 +198,16 @@ void ATacticalController::BuildMapLabels(TSharedRef<SCanvas> Canvas)
                 const auto& H=Field->Presentation();
                 const auto* Read=gunyutargetui::Find(H,Index);
                 FString Detail=Read ? H.SelectedTacticName+TEXT("\n")+Read->Detail:FString();
+                const auto& Units=Field->VisualUnits();
+                if(!Units.IsValidIndex(Index) || Units[Index].Id<0) return FText::GetEmpty();
                 if(Index<3 && H.Officers.IsValidIndex(Index)) Detail+=(Detail.IsEmpty() ? TEXT(""):TEXT("\n"))+H.Officers[Index].Duty;
+                if(!Field->IsPlaying())
+                {
+                    const FString Tip=Index<3 ? TEXT("クリックでこの隊を選択"):
+                        Units[Index].bEnemy ? TEXT("左クリックで敵の情報を見る"):
+                        TEXT("クリックでこの隊の位置を見る");
+                    Detail=Tip+(Detail.IsEmpty() ? FString():TEXT("\n")+Detail);
+                }
                 return FText::FromString(Detail);
             })
             .Cursor(EMouseCursor::Hand)
@@ -199,6 +226,7 @@ void ATacticalController::BuildMapLabels(TSharedRef<SCanvas> Canvas)
                 return FReply::Unhandled();
             })[SNew(SBorder).Padding(0).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
                 .BorderBackgroundColor(FLinearColor(.012f,.024f,.026f,.96f))[Contents]];
+        MapUnitCards[Index]=Plate;
         InputPanels.Add(Plate);Canvas->AddSlot().Position_Lambda([this,Index] { return LabelPosition(Index); })
             .Size_Lambda([this,Index] { return UnitLabelSize(Index); })[Plate];
     }

@@ -53,8 +53,13 @@ void ATacticalField::BuildCommandGuide()
     }
     if(H.MissionMarch.bVisible)
     {
-        Text=H.MissionMarch.bCanIssue ? TEXT("目標へ一隊の行軍を指示できる。移動はSpaceで再開してから。"):
-            H.MissionMarch.Label+TEXT("。別の隊や地図から、次の一手を選ぼう。");return;
+        if(H.MissionMarch.bCanRelief)
+        { Text=TEXT("守りを続けるなら別の隊を選ぼう。交代するなら右で後任を選ぼう。");return; }
+        if(H.MissionMarch.bCanIssue)
+        { Text=TEXT("右の「")+H.MissionMarch.Label+TEXT("」で行軍を指示。Spaceで再開。");return; }
+        if(!H.MarchPoints.IsEmpty())
+        { Text=TEXT("行軍計画（V）で行き先と到着後の指示を確認できます。");return; }
+        Text=TEXT("右上の「目標を見る」（U）で場所を確認。下の武将で隊を切替。");return;
     }
     Text=bRealtimeCommand ? TEXT("下で武将を選び、地図で相手を選ぶ。Spaceで戦いを進められる。"):
         TEXT("下で武将を選び、地図で相手を選ぶ。Spaceで指揮を終える。");

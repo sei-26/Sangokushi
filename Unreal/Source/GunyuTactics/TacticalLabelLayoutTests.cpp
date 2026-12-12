@@ -83,8 +83,36 @@ bool ATacticalController::LabelLayoutSmokeTest(bool bExerciseInput)
         auto A=std::make_unique<frontline::JourneySaveData>(),B=std::make_unique<frontline::JourneySaveData>();
         if(!frontline::DecodeJourneySave(Before,*A)) return false;
         const auto OldFocus=Focus;const bool EnemyDetails=bEnemyDetailsOpen;
+        const float OldDistance=Distance;
+        const FPointerEvent Pointer;
+        for(const auto& Weak:{RosterCards[1],MapUnitCards[1]})
+        {
+            const auto Card=Weak.Pin();
+            if(!Check(Card.IsValid(),TEXT("both the roster and the map expose the same displayed officer")))return false;
+            Card->OnMouseEnter(Card->GetCachedGeometry(),Pointer);
+            const int Pointed=PointedUnit();
+            Card->OnMouseLeave(Pointer);
+            if(!Check(Pointed==1 && PointedUnit()!=1 && Focus.Equals(OldFocus) && Field->ExportSession(After) && After==Before,
+                TEXT("hover links both plates without moving the camera, selecting a unit or changing an order")))return false;
+        }
         SelectMapUnit(1);
         if(!Check(Field->Presentation().Selected==1,TEXT("the Guan Yu plate selects Guan Yu after compaction"))) return false;
+        if(!Field->ExportSession(After)) return false;
+        PickRosterOfficer(1);
+        std::vector<std::uint8_t> Zoomed;
+        if(!Check(Focus.Equals(Field->VisualUnits()[1].Position) && Distance<=2600.f && Field->ExportSession(Zoomed) && Zoomed==After,
+            TEXT("pressing the selected card again finds its displayed unit without touching the orders")))return false;
+        Focus=OldFocus;Distance=OldDistance;
+        PickRosterOfficer(0);
+        if(!Check(Field->Presentation().Selected==0 && Focus.Equals(OldFocus),TEXT("selecting a visible officer keeps the overview")))return false;
+        // A zoomed/panned view can leave an officer with no plate in the playable area.
+        const auto PrevPlate=UnitLabelPositions[1];
+        UnitLabelPositions[1]=gunyumaplabel::Hidden;LabelLayoutFrame=GFrameCounter;
+        PickRosterOfficer(1);
+        if(!Check(Field->Presentation().Selected==1 && Focus.Equals(Field->VisualUnits()[1].Position),
+            TEXT("an officer without a visible plate is brought into view on the first click")))return false;
+        UnitLabelPositions[1]=PrevPlate;Focus=OldFocus;Distance=OldDistance;LabelLayoutFrame=MAX_uint64;
+        SelectMapUnit(1);
         int Enemy=-1;for(int Id=3;Id<Units.Num();++Id) if(Units[Id].Id>=0 && Units[Id].bEnemy && Units[Id].Troops>0){Enemy=Id;break;}
         if(Enemy>=0)
         {
