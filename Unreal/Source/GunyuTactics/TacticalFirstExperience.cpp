@@ -66,12 +66,14 @@ void ATacticalField::BuildFirstStrike()
     if(Def.unique || !Def.targetsEnemy || Preview.completed!=1 || Preview.events.size()!=1) return;
     auto& P=H.OpeningOrder;P.Officer=Order.army;P.Tile=J.world.armies[Order.army].tile;
     P.Name=JourneyText(J.world.generals[J.world.armies[Order.army].general].name);
-    P.Place=TEXT("最初は、一隊の戦法から");
+    P.Place=Order.tactic==ChainTactic::Lure ? TEXT("敵を森の伏兵へ誘う"):TEXT("一隊で先鋒を攻める");
     int Loss=0;for(const auto& Change:Preview.events[0].changes) if(Change.army==Order.army) Loss=FMath::Max(0,J.world.armies[Order.army].troops-Change.troops);
     P.Instruction=P.Name+TEXT("「")+JourneyText(Def.name)+TEXT("」。")+
         (Order.tactic==ChainTactic::Lure ? TEXT("敵を森の伏兵へ寄せる。後退先も今の捕捉から選ぶ。") : TEXT("先鋒に隙を作る。"))+
         FString::Printf(TEXT("士気%d・味方損耗%d。仲間の行動は残る。"),Def.moraleCost,Loss);
-    P.ActionLabel=P.Name+TEXT("に、この一手を託す");P.Action=EOpeningOrderAction::Solo;
+    P.ActionLabel=JourneyText(Def.name)+FString::Printf(TEXT("を託す　士気−%d"),Def.moraleCost);
+    if(Loss>0) P.ActionLabel+=FString::Printf(TEXT("・味方兵−%d"),Loss);
+    P.Action=EOpeningOrderAction::Solo;
     P.SoloVersion=H.BattleChoiceVersion;P.SoloTarget=State->Target;
 }
 

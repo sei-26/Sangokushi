@@ -255,6 +255,9 @@ struct FTacticalPresentation
     {
         FString Title,Outcome,Cost,Detail;
         int Actor=-1,Target=-1,MomentumTargets=0;
+        // Only direct attacks have a common target and comparable forecasts.
+        TArray<int> Attackers;
+        FString Officers,Techniques,Damage,Effect,Remaining,Payment;
     };
     TArray<FBattleChoice> BattleChoices;
     FString BattleChoiceReason,BattleChoiceTarget;

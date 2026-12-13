@@ -61,6 +61,8 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
     Simple->AddSlot().AutoHeight().Padding(0,0,0,6)[SNew(SBox).Visibility_Lambda([this]
       { return Field->Presentation().bGrandOrdersPending ? EVisibility::Visible:EVisibility::Collapsed; })[BuildGrandOrderInterface()]];
     auto PressedMarch=MakeShared<FTacticalPresentation::FMissionMarch>();
+    Simple->AddSlot().AutoHeight()[OpeningOrderCard()];
+    Simple->AddSlot().AutoHeight().Padding(0,3,0,2)[BuildBattleChoicesInterface()];
     Simple->AddSlot().AutoHeight().Padding(0,0,0,7)
       [SNew(SButton).ButtonStyle(&CommandStyle()).IsFocusable(false).ContentPadding(FMargin(7,6))
       .Visibility_Lambda([this] { const auto& M=Field->Presentation().MissionMarch;return M.bVisible && (M.bCanIssue || M.bCanRelief) ? EVisibility::Visible:EVisibility::Collapsed; })
@@ -81,7 +83,6 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
     Simple->AddSlot().AutoHeight().Padding(0,0,0,8)
       [SNew(SBox).Visibility_Lambda([this] { return Field->Presentation().bDecisionPaused ? EVisibility::Visible:EVisibility::Collapsed; })
        [Command(ETacticalCommand::AutoBattle,[] { return TEXT("ここから自分で指揮"); })]];
-    Simple->AddSlot().AutoHeight().Padding(0,0,0,6)[OpeningOrderCard()];
     Simple->AddSlot().AutoHeight().Padding(0,0,0,5)
        [SNew(SHorizontalBox)
         + SHorizontalBox::Slot().FillWidth(1)
@@ -113,7 +114,6 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
           if(Field->Presentation().DutyProgress.InspectTile>=0) FocusDutyObstacle();
           else Field->Issue(ETacticalCommand::ResumeDuty);
       })]];
-    Simple->AddSlot().AutoHeight().Padding(0,6,0,2)[BuildBattleChoicesInterface()];
     Simple->AddSlot().AutoHeight().Padding(0,2,0,4)[BuildSupportChoicesInterface()];
     Simple->AddSlot().AutoHeight().Padding(0,2,0,6)[ManualTacticsWidget()];
     auto Content=SNew(SVerticalBox);

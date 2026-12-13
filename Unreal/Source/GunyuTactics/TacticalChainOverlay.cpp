@@ -59,6 +59,17 @@ TSharedRef<SWidget> ATacticalController::ChainPlanOverlay()
             if(H.BattleChoiceVersion==HoveredBattleChoiceVersion && H.BattleChoices.IsValidIndex(HoveredBattleChoice))
             {
                 const auto& Choice=H.BattleChoices[HoveredBattleChoice];
+                if(U.IsValidIndex(Choice.Target) && U[Choice.Target].Id==Choice.Target && U[Choice.Target].bEnemy && U[Choice.Target].Troops>0)
+                {
+                    const auto To=MapLabelPosition(U[Choice.Target].Position+FVector(0,0,55),FVector2D::ZeroVector);
+                    for(const int Actor:Choice.Attackers)
+                    {
+                        if(!U.IsValidIndex(Actor) || U[Actor].Id!=Actor || U[Actor].bEnemy || U[Actor].Troops<=0) continue;
+                        const auto From=MapLabelPosition(U[Actor].Position+FVector(0,0,55),FVector2D::ZeroVector);
+                        if(From.X>-1000 && To.X>-1000)
+                            Result.Add({FVector2f(From-gunyulayout::MapOrigin),FVector2f(To-gunyulayout::MapOrigin),FLinearColor(.32f,1.f,.90f,.98f),true});
+                    }
+                }
                 if(U.IsValidIndex(Choice.Target) && U[Choice.Target].Id==Choice.Target && U[Choice.Target].bEnemy)
                     for(int A=3;A<U.Num() && A<11;++A) if((Choice.MomentumTargets&(1<<A)) && U[A].Id==A && U[A].bEnemy && U[A].Troops>0)
                     {

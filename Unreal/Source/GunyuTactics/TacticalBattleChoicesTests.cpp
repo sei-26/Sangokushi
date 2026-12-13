@@ -2,6 +2,7 @@
 #include "TacticalState.h"
 #include "TacticalSettledTarget.h"
 #include "JourneyChoiceTradeoff.hpp"
+#include "JourneyStrategicResponse.hpp"
 bool ATacticalField::BattleChoicesSmokeTest()
 {
     const bool Mode=bRealtimeCommand,Council=bStartWithCouncil,Legacy=bLegacyJourney,Playback=State->bNoPlayback;
@@ -19,6 +20,25 @@ bool ATacticalField::BattleChoicesSmokeTest()
     for(int I=0;I<State->HUD.BattleChoices.Num();++I)
     {
         const auto Read=frontline::ReadJourneyChoiceTradeoff(State->Journey,State->BattleChoices[I].orders);
+        const auto& Card=State->HUD.BattleChoices[I];const auto& Forecast=State->BattleChoices[I];
+        const auto Remaining=frontline::RemainingOfficers(State->Journey,Forecast.orders);
+        if(!Check(Card.Attackers.Num()==int(Forecast.orders.size()) && Card.Target==Forecast.target &&
+            Card.Damage==FString::Printf(TEXT("敵兵 −%d"),Forecast.damage) &&
+            Card.Payment==FString::Printf(TEXT("士気計 −%d"),Forecast.moraleCost) &&
+            (Remaining==U"なし" ? Card.Remaining.Contains(TEXT("使い切る")):Card.Remaining.Contains(JourneyText(Remaining))),
+            TEXT("compact attack card matches the public outcome, total payment and unspent officers"))) return false;
+        FString Names;
+        for(int Step=0;Step<Card.Attackers.Num();++Step)
+        {
+            const auto& Order=Forecast.orders[Step];
+            if(Step) Names+=TEXT("→");
+            Names+=JourneyText(State->Journey.world.generals[State->Journey.world.armies[Order.army].general].name);
+            if(!Check(Card.Attackers[Step]==Order.army && Card.Techniques.Contains(JourneyText(frontline::TacticChain::Name(Order.tactic))),
+                TEXT("each preview link uses an actual participant in execution order"))) return false;
+        }
+        if(!Check(Card.Officers==Names && (I==0 || Forecast.damage==State->BattleChoices[0].damage ||
+            Card.Effect.Contains(FString::FromInt(FMath::Abs(Forecast.damage-State->BattleChoices[0].damage)))),
+            TEXT("attack order and damage difference compare the displayed pair"))) return false;
         if(!Check(Read.valid && State->HUD.BattleChoices[I].Cost.Contains(TEXT("消費士気")),TEXT("normal cards expose per-officer payments"))) return false;
         for(const auto& Order:State->BattleChoices[I].orders)
         {

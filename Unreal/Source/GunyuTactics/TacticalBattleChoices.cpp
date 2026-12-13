@@ -79,6 +79,9 @@ void ATacticalField::BuildBattleChoices()
             Tactics+=JourneyText(TacticChain::Name(Order.tactic));
             if(!TacticDetail.IsEmpty()) TacticDetail+=TEXT(" → ");
             const auto Officer=JourneyText(J.world.generals[J.world.armies[Order.army].general].name);
+            Choice.Attackers.Add(Order.army);
+            if(!Choice.Officers.IsEmpty()) Choice.Officers+=TEXT("→");
+            Choice.Officers+=Officer;
             TacticDetail+=Officer+TEXT("「")+JourneyText(TacticChain::Name(Order.tactic))+TEXT("」");
             if(!Payments.IsEmpty()) Payments+=TEXT("・");
             Payments+=FString::Printf(TEXT("%s%d"),*Officer,TacticChain::Definition(Order.tactic).moraleCost);
@@ -94,9 +97,29 @@ void ATacticalField::BuildBattleChoices()
         for(int A=0;A<3;++A) if(Tradeoff.readyReserves&(1<<A))
         { if(!ReadyNames.IsEmpty()) ReadyNames+=TEXT("・");ReadyNames+=JourneyText(J.world.generals[J.world.armies[A].general].name); }
         Choice.Cost=TEXT("消費士気：")+Payments+(Signature ? TEXT(" ／ 固有・一戦一度"):TEXT(""));
-        Choice.Cost+=TEXT("\n温存：")+JourneyText(RemainingOfficers(J,Plan.orders));
-        if(ReadyNames.IsEmpty() && RemainingOfficers(J,Plan.orders)!=U"なし") Choice.Cost+=TEXT("（戦法候補なし）");
-        Choice.Detail+=TEXT("\n次に成立する戦法の候補：")+(ReadyNames.IsEmpty() ? FString(TEXT("なし")):ReadyNames);
+        const auto Remaining=RemainingOfficers(J,Plan.orders);
+        Choice.Cost+=TEXT("\n温存：")+JourneyText(Remaining);
+        if(ReadyNames.IsEmpty() && Remaining!=U"なし") Choice.Cost+=TEXT("（戦法候補なし）");
+        Choice.Techniques=Tactics;
+        Choice.Damage=FString::Printf(TEXT("敵兵 −%d"),Plan.damage);
+        Choice.Payment=FString::Printf(TEXT("士気計 −%d"),Plan.moraleCost);
+        Choice.Remaining=Remaining==U"なし" ? TEXT("行動を使い切る"):TEXT("行動を残す　")+JourneyText(Remaining);
+        auto Effect=[&Choice](const FString& Text)
+        {
+            if(!Choice.Effect.IsEmpty()) Choice.Effect+=TEXT("・");
+            Choice.Effect+=Text;
+        };
+        if(Plan.orders.size()>1 && Plan.damage!=State->BattleChoices.front().damage)
+            Effect(FString::Printf(TEXT("単独より%+d"),Plan.damage-State->BattleChoices.front().damage));
+        if(Plan.opensDepotColumn) Effect(TEXT("護衛を崩す"));
+        if(Plan.damage>=Seen->observed.troops) Effect(TEXT("撃破"));
+        else if(Plan.disordered && !J.chain.disordered[Plan.target]) Effect(TEXT("混乱"));
+        else if(Plan.pressured && !J.chain.pressured[Plan.target]) Effect(TEXT("隙を作る"));
+        if(Plan.shakenEnemies) Effect(TEXT("周囲も動揺"));
+        else if(Plan.brokenFlags) Effect(TEXT("指揮崩し"));
+        if(Signature) Effect(TEXT("一戦一度"));
+        if(Plan.friendlyLoss>0) Effect(FString::Printf(TEXT("味方兵 −%d"),Plan.friendlyLoss));
+        Choice.Detail+=TEXT("\n次に戦法を使える武将　")+(ReadyNames.IsEmpty() ? FString(TEXT("なし")):ReadyNames);
         for(int A=0;A<3;++A) if(!(Tradeoff.participants&(1<<A)) && TacticChain::Living(J.world,A))
             Choice.Detail+=TEXT("\n不参加：")+JourneyText(J.world.generals[J.world.armies[A].general].name)+TEXT(" ／ ")+JourneyText(Tradeoff.reserveReason[A]);
         if(!Plan.reserveWork.empty())
@@ -104,9 +127,8 @@ void ATacticalField::BuildBattleChoices()
             if(Plan.orders.size()==1) Choice.Cost+=TEXT("\n")+JourneyText(Plan.reserveWork.front());
             for(const auto& Work:Plan.reserveWork) Choice.Detail+=TEXT("\n残す隊の使い道：")+JourneyText(Work);
         }
-        Choice.Detail+=TEXT("\nこの策で戦法の行動を使わない仲間：")+JourneyText(RemainingOfficers(J,Plan.orders));
-        Choice.Detail+=TEXT("\n参加する隊の行動と士気を使って、今すぐ発動。参加しない隊の行動は使わない。捕捉からの見込みで、未知の状況では停止することもある。");
-        Choice.Detail+=TEXT("\n温存は未使用の行動。戦法候補は現在捕捉中の相手・味方への仮計算で成立するもの。守備などの命令変更は別に確認。");
+        Choice.Detail=Choice.Outcome+TEXT("\n")+Choice.Detail;
+        Choice.Detail+=TEXT("\nクリックで発動。見えている敵からの予測です。状況によって途中で止まることがあります。");
         H.BattleChoices.Add(MoveTemp(Choice));
     }
     if(H.BattleChoices.IsEmpty())

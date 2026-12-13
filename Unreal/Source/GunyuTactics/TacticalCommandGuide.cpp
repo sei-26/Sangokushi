@@ -30,13 +30,13 @@ void ATacticalField::BuildCommandGuide()
     if(State->bRealtimeStepping || State->bRealtimeChainRequested)
     { Text=TEXT("命令を実行中。完了を待って、次の一手を選ぼう。");return; }
     if(H.OpeningOrder.Action==EOpeningOrderAction::Solo)
-    { Text=TEXT("最初は右の「この一手を託す」から。消費を読み、一隊で戦法を試せる。");return; }
+    { Text=TEXT("迷ったら右の「託す」で一隊から。策に触れると参加する隊が分かる。");return; }
     if(H.bGuardOrder)
     { Text=TEXT("固守中。戦法を使うには「固守解除」から。行動済みなら周期を進めよう。");return; }
     if(J.lastChain.completed==1 && !H.BattleChoices.IsEmpty())
     {
         bool Ready=false;for(int I=0;I<3;++I) Ready|=TacticChain::Living(J.world,I) && !J.chain.spent[I];
-        if(Ready) { Text=TEXT("未行動の仲間が残っている。右の単独・連鎖を比べて、次を選ぼう。");return; }
+        if(Ready) { Text=TEXT("未行動の仲間が残っている。右の策を見て、次の一手を選ぼう。");return; }
     }
     if(TacticChain::Living(J.world,State->Selected) && J.chain.spent[State->Selected])
     {
@@ -47,9 +47,11 @@ void ATacticalField::BuildCommandGuide()
     }
     if(!H.BattleChoices.IsEmpty())
     {
+        if(H.BattleChoices[0].Attackers.IsEmpty()) { Text=TEXT("右の策を選ぶと、烽火を守るための戦法を発動する。");return; }
+        if(H.BattleChoices.Num()==1) { Text=TEXT("今の提案は単独。右の策に触れて参加する隊を確認し、クリックで発動。");return; }
         Text=J.HasGrandStrategy() && !J.battleReview.grand.relievedOn && TacticChain::Living(J.world,6) ?
             TEXT("北へ回す仲間を残すか、今の敵に連鎖を使うか。右の策は選ぶと発動。"):
-            TEXT("右の策は選ぶと発動する。単独で仕掛けるか、仲間とつなぐかを選ぼう。");return;
+            TEXT("仲間を残す？　連鎖で攻める？　右の策に触れると参加する隊から線が出る。");return;
     }
     if(H.MissionMarch.bVisible)
     {

@@ -47,11 +47,24 @@ TSharedRef<SWidget> ATacticalController::MapLabelLeaderOverlay()
             auto Lines=MapLabelLeaders;
             if(Field->IsPlaying()) return Lines;
             const int Hover=PointedUnit();
-            const int Emphasis=Hover>=0 ? Hover:Field->Presentation().Selected;
+            const auto& H=Field->Presentation();
+            const int Emphasis=Hover>=0 ? Hover:H.Selected;
+            const auto* Preview=Hover<0 && !bEpisodeOpen && !bTacticPickerOpen && !bCampaignChronicleOpen &&
+                H.BattleChoiceVersion==HoveredBattleChoiceVersion && H.BattleChoices.IsValidIndex(HoveredBattleChoice) &&
+                !H.BattleChoices[HoveredBattleChoice].Attackers.IsEmpty() ? &H.BattleChoices[HoveredBattleChoice]:nullptr;
             for(auto& Line:Lines)
             {
                 if(Line.Army<0) continue;
-                if(Line.Army==Emphasis)
+                if(Preview)
+                {
+                    if(Preview->Attackers.Contains(Line.Army) || Preview->Target==Line.Army)
+                    {
+                        Line.Width=2.7f;
+                        Line.Color=Line.Army==Preview->Target ? FLinearColor(1.f,.65f,.29f):FLinearColor(.43f,1.f,.93f);
+                    }
+                    else Line.Color.A=.35f;
+                }
+                else if(Line.Army==Emphasis)
                 {
                     Line.Width=2.7f;
                     Line.Color=Hover>=0 ? FLinearColor(.43f,1.f,.93f):FLinearColor(1.f,.81f,.35f);

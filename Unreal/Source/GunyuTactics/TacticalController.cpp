@@ -955,7 +955,15 @@ void ATacticalController::PlayerTick(float Delta)
         UE_LOG(LogTemp,Display,TEXT("GUNYU_STRATEGY_EXPERIENCE_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
         if(!Valid) {FPlatformMisc::RequestExitWithStatus(false,1);return;}
     }
-    if(bWarCampaignCapture && WarView==0 && Frames==60)
+    int HoverChoice=0;
+    if(bCapture && Frames==60 && FParse::Value(FCommandLine::Get(),TEXT("HoverChoice="),HoverChoice))
+    {
+        const auto& H=Field->Presentation();
+        if(!H.BattleChoices.IsValidIndex(HoverChoice) || H.BattleChoices[HoverChoice].Attackers.IsEmpty())
+        { UE_LOG(LogTemp,Error,TEXT("GUNYU_ATTACK_PREVIEW: FAIL (missing card)"));FPlatformMisc::RequestExitWithStatus(false,1);return; }
+        HoveredBattleChoice=HoverChoice;HoveredBattleChoiceVersion=H.BattleChoiceVersion;
+    }
+    else if(bWarCampaignCapture && WarView==0 && Frames==60)
     {
         HoveredBattleChoice=0;HoveredBattleChoiceVersion=Field->Presentation().BattleChoiceVersion;
     }
