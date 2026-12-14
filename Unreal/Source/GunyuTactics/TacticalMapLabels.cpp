@@ -198,6 +198,12 @@ void ATacticalController::BuildMapLabels(TSharedRef<SCanvas> Canvas)
                 const auto& H=Field->Presentation();
                 const auto* Read=gunyutargetui::Find(H,Index);
                 FString Detail=Read ? H.SelectedTacticName+TEXT("\n")+Read->Detail:FString();
+                if(!bDetailedBattle && !Field->IsPlaying() && H.OfficerReply.Target==Index && !H.BattleChoices.IsEmpty())
+                {
+                    const auto& Card=H.BattleChoices[0];
+                    Detail=Card.Officers+TEXT("の「")+Card.Techniques+TEXT("」は右の「単独」で発動。")+
+                        (Detail.IsEmpty() ? FString():TEXT("\n選択中の戦法　")+Detail);
+                }
                 const auto& Units=Field->VisualUnits();
                 if(!Units.IsValidIndex(Index) || Units[Index].Id<0) return FText::GetEmpty();
                 if(Index<3 && H.Officers.IsValidIndex(Index)) Detail+=(Detail.IsEmpty() ? TEXT(""):TEXT("\n"))+H.Officers[Index].Duty;

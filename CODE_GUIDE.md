@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-14・`TacticalPlayback.cpp` が単独戦法の再生終了時に一時的な指揮周期を記録。`TacticalOfficerReply.h` は直前の結果と、観測中の同じ敵への単独案から応答を決める。`TacticalBattleFeed.cpp` と `TacticalBattleChoicesInterface.cpp` が台詞と対応する選択肢を表示。保存形式と戦法計算は変更しない。`-GunyuSmoke -GunyuFirstExperienceOnly` で実行と再読込を検証し、`-GunyuCapture -GunyuSimple -FirstExperience=3 -FirstRoad=0` で誘導後の関羽、さらに `-AcceptReply` で伏兵後の張飛を撮影できる。
+
 2026-12-14・通常攻撃の比較は `TacticalBattleChoices.cpp` で実行候補ごとに参加順、兵の損耗、士気合計、行動が残る武将を作る。`TacticalBattleChoicesInterface.cpp` が単独と連鎖を同じ順序で表示し、`TacticalChainOverlay.cpp` は候補の版が一致するときだけ地図に参加隊の線を描く。烽火の援護は専用の内容を維持。`-GunyuSmoke -GunyuSupportComboOnly` で検証し、`-GunyuCapture -GunyuSimple -FirstExperience=2 -FirstRoad=0 -HoverChoice=1` で初陣の連鎖を確認できる。
 
 2026-12-12・戦場の武将札は `TacticalRosterInterface.cpp` の `PointedUnit` と `PickRosterOfficer` が位置の確認と選択を扱う。`TacticalLabelLeaders.cpp` は描画用の線だけを強調し、札の配置や命令に触れない。`-GunyuSmoke -GunyuLabelsOnly` で武将欄・地図のマウス操作と状態保持を検証。実画面は `-GunyuCapture -GunyuSimple -GrandPreview=5 -GrandPhase=3 -GrandOrder=2 -GunyuLabelRead` で陽人の反撃時を確認できる。

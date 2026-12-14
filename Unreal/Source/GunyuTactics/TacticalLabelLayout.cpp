@@ -176,6 +176,12 @@ FString ATacticalController::UnitMapStatus(int Index) const
         return Index==8 ? TEXT("北の敵軍"):Index==9 ? TEXT("南の敵軍"):Index==10 ? TEXT("敵本陣"):TEXT("前陣の敵軍");
     }
     if(Field->Presentation().Position.Relief.bVisible && Field->Presentation().Position.Relief.Incoming==Index) return TEXT("後任を比較中");
+    const auto& View=Field->Presentation();
+    if(!bDetailedBattle && View.OfficerReply.Target==Index && !View.BattleChoices.IsEmpty())
+    {
+        const auto* Selected=gunyutargetui::Find(View,Index);
+        if(!Selected || !Selected->bReady) return View.BattleChoices[0].Officers+TEXT("の")+View.BattleChoices[0].Techniques+TEXT("可");
+    }
     if(const auto* Read=gunyutargetui::Find(Field->Presentation(),Index))
         return Read->Badge+(U.bDisordered ? TEXT(" / 混乱"):U.bPressured ? TEXT(" / 隙"):U.bGuarded ? TEXT(" / 固守"):TEXT(""));
     if(U.bDisordered) return TEXT("混乱");

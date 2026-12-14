@@ -260,6 +260,11 @@ struct FTacticalPresentation
         FString Officers,Techniques,Damage,Effect,Remaining,Payment;
     };
     TArray<FBattleChoice> BattleChoices;
+    struct FOfficerReply
+    {
+        int Speaker=-1,Target=-1;
+        FString Line;
+    } OfficerReply;
     FString BattleChoiceReason,BattleChoiceTarget;
     int BattleChoiceVersion=0;
     FString MissionStep,MissionAdvice,MissionDetail;

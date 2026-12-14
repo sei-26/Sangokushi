@@ -22,8 +22,27 @@ void ATacticalController::BuildBattleFeed(TSharedRef<SCanvas> Canvas)
           [Button([this] { return FString::Printf(TEXT("履歴 %d / L"),Field->Presentation().BattleNotices.Num()); },[this] { ToggleBattleLog(); },[this] { return Field->bRealtimeCommand; },true)];
     auto Feed=SNew(SVerticalBox)
         + SVerticalBox::Slot().FillHeight(1)
-          [SNew(SScrollBox).ScrollBarThickness(FVector2D(8,8))+SScrollBox::Slot()
-           [Label([this] { return Field->Presentation().Report; },16)]]
-        + SVerticalBox::Slot().AutoHeight().Padding(0,6,0,0)[Tools];
-    AddBattlePanel(Canvas,FVector2D(16,gunyucommandlayout::FeedTop),FVector2D(gunyucommandlayout::FeedWidth,gunyucommandlayout::FeedHeight),Feed,8);
+          [SNew(SHorizontalBox)
+           + SHorizontalBox::Slot().AutoWidth()
+             [SNew(SBox).WidthOverride(466).Padding(FMargin(0,0,12,0))
+              .Visibility_Lambda([this]
+              {
+                  return bCommandHints && !bDetailedBattle && !Field->IsPlaying() && Field->Presentation().OfficerReply.Speaker>=0 ?
+                      EVisibility::HitTestInvisible:EVisibility::Collapsed;
+              })
+              [SNew(SHorizontalBox)
+               + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                 [PortraitWidget([this] { return Field->Presentation().OfficerReply.Speaker; },43,52)]
+               + SHorizontalBox::Slot().FillWidth(1).Padding(9,0).VAlign(VAlign_Center)
+                 [SNew(SVerticalBox)
+                  + SVerticalBox::Slot().AutoHeight()[Label([this]
+                    { const auto& H=Field->Presentation();return H.OfficerReply.Speaker>=0 && !H.BattleChoices.IsEmpty() ?
+                        H.BattleChoices[0].Officers+TEXT("　／　")+H.BattleChoices[0].Techniques:FString(); },14,Gold)]
+                  + SVerticalBox::Slot().AutoHeight()[Label([this] { return Field->Presentation().OfficerReply.Line; },16)]]]]
+           + SHorizontalBox::Slot().FillWidth(1)
+             [SNew(SScrollBox).ScrollBarThickness(FVector2D(8,8))+SScrollBox::Slot()
+              [Label([this] { return Field->Presentation().Report; },15)]]]
+        + SVerticalBox::Slot().AutoHeight().Padding(0,2,0,0)[Tools];
+    // Leave three full result lines next to the reply at the 720p layout.
+    AddBattlePanel(Canvas,FVector2D(16,gunyucommandlayout::FeedTop),FVector2D(gunyucommandlayout::FeedWidth,gunyucommandlayout::FeedHeight),Feed,4);
 }

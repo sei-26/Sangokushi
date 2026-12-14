@@ -166,6 +166,7 @@ void ATacticalField::StartTrial()
     State->GrandMoment={};State->GrandMomentRemaining=0;
     State->SettledMissionSignals={};State->MissionSignalRemaining={};
     State->RetryDefenseAid={};
+    State->SoloReplyTurn=-1;
     State->RoadClearArmy=State->RoadClearStep=State->RoadClearTile=-1;
     State->Realtime.Reset();State->bRealtimeInBattle=false;State->bRealtimeStepping=false;
     State->ChainSignal.Cancel();State->SignalRead={};

@@ -180,6 +180,7 @@ void ATacticalField::Issue(ETacticalCommand Command)
         else
         {
             if(!bRealtimeCommand) IssueRealtime(ETacticalCommand::RealtimeMode);
+            State->SoloReplyTurn=-1;
             State->bAutoBattle=true;State->bAutoCyclePending=false;State->Realtime.paused=false;
             State->Input=ETacticalInput::Select;
             State->Report=TEXT("皆に任せよう！ 味方が目標への行軍・攻撃・戦法を判断する。いつでも「自分で指揮」で止められる。");

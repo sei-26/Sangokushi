@@ -39,6 +39,7 @@ struct FJourneyState
     std::vector<int> BattleChoiceKey;
     std::vector<frontline::JourneyBattleChoice> BattleChoices;
     int BattleChoiceVersion=0; // Display-only generation; never saved.
+    int SoloReplyTurn=-1; // Only the player's last completed single order may invite a reply.
     std::vector<frontline::JourneySupportAction> SupportActions;
     std::vector<int> SupportActionKey;
     bool bSupportBattleChoices=false;

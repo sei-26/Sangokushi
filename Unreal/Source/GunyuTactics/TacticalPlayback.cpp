@@ -156,6 +156,7 @@ void ATacticalField::QueueChain(const TArray<FVisualUnit>& Before,FMissionProgre
 
 void ATacticalField::BeginPlayback()
 {
+    State->SoloReplyTurn=-1;
     State->MissionResponse={};State->MissionResponseRemaining=0;
     State->GrandMoment={};State->GrandMomentRemaining=0;
     State->bSupplyPlayback=false;
@@ -186,6 +187,9 @@ void ATacticalField::FinishPlayback(bool bShowMissionResponse)
         // tactical result readable. Keep existing mission-result priorities.
         if(!gunyutacticimpact::Settled(State->Beats).Line.IsEmpty()) PublishMissionResponse();
     }
+    if(!State->bAutoBattle && State->Beats.Num()==1 && State->Beats[0].ChainStep==1 &&
+       State->Beats[0].Kind!=EBattleCue::Stop && State->Journey.stage==JourneyStage::Battle)
+        State->SoloReplyTurn=State->Journey.turn;
     if(!State->Beats.IsEmpty() && State->Beats.Last().Kind==EBattleCue::Enemy) State->RetryDefenseAid={};
     if(State->bSupplyPlayback && bRealtimeCommand) State->Realtime.paused=true;
     State->bSupplyPlayback=false;

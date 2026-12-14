@@ -1,5 +1,6 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "TacticalOfficerReply.h"
 #include "JourneySave.hpp"
 #include "JourneyPreludeOpening.hpp"
 using namespace frontline;
@@ -62,17 +63,57 @@ bool ATacticalField::FirstExperienceSmokeTest()
         if(!Check(!UseFirstStrike(Ready.SoloVersion,Ready.SoloTarget),TEXT("a double click cannot fire during playback"))) return false;
         AdvancePresentation(60);
         if(!Check(!IsPlaying() && RealtimePaused() && State->Journey.turn==Turn,TEXT("the first strike ends paused without an extra enemy cycle"))) return false;
+        const auto Reply=Presentation().OfficerReply;
+        if(!Check(Reply.Speaker==1 && Reply.Target==3 && Reply.Line.Contains(TEXT("兄者")) &&
+            !Presentation().BattleChoices.IsEmpty() && Presentation().BattleChoices[0].Actor==Reply.Speaker &&
+            Presentation().BattleChoices[0].Techniques==JourneyText(TacticChain::Name(ChainTactic::Ambush)) &&
+            Presentation().Selected==Opening.army,TEXT("Guan Yu offers the actual solo ambush without taking over selection"))) return false;
+        if(!ExportSession(Before)) return false;
+        Refresh();Refresh();
+        if(!Check(ExportSession(After) && Before==After && Presentation().OfficerReply.Speaker==1,
+            TEXT("reading a reply changes neither orders nor saved state"))) return false;
+        State->SoloReplyTurn=Turn-1;Refresh();
+        if(!Check(Presentation().OfficerReply.Speaker<0,TEXT("the last chain never revives the reply in a later cycle"))) return false;
+        State->SoloReplyTurn=Turn;Refresh();
+        bool CheckedLostContact=false;
+        for(auto& C:State->Journey.intelligence[0].contacts) if(C.id==Reply.Target)
+        {
+            C.current=false;
+            const bool Hidden=gunyureply::Read(*State).Speaker<0;
+            C.current=true;
+            CheckedLostContact=true;
+            if(!Check(Hidden,TEXT("even a retained card cannot suggest a lost contact"))) return false;
+        }
+        if(!Check(CheckedLostContact,TEXT("the lost-contact test used the actual target"))) return false;
+        State->Orders=State->BattleChoices.front().orders;Refresh();
+        if(!Check(Presentation().OfficerReply.Speaker<0,TEXT("a manual reservation takes precedence over the invitation"))) return false;
+        State->Orders.clear();Refresh();
         if(!Check(Presentation().CommandGuide.Contains(TEXT("未行動")),TEXT("after the real solo tactic the guide points to the remaining officers"))) return false;
         const auto Spent=State->Journey.chain.spent;
         for(int Officer=0;Officer<3;++Officer) State->Journey.chain.spent[Officer]=true;
         Refresh();if(!ExportSession(Before)) return false;Refresh();
-        if(!Check(Presentation().CommandGuide.Contains(TEXT("1周期")) && ExportSession(After) && Before==After,
+        if(!Check(Presentation().OfficerReply.Speaker<0 && Presentation().CommandGuide.Contains(TEXT("1周期")) && ExportSession(After) && Before==After,
             TEXT("with all actions spent the guide explains the real cycle control without advancing or paying"))) return false;
         State->Journey.chain.spent=Spent;Refresh();
         const auto GuardOrders=State->Realtime;
         State->Realtime.Queue(State->Journey,State->Selected,JourneyDirective::Hold);Refresh();
         if(!Check(Presentation().bGuardOrder && Presentation().CommandGuide.Contains(TEXT("固守解除")),TEXT("a continuing guard is explained before cycle recovery"))) return false;
         State->Realtime=GuardOrders;Refresh();
+        if(!ExportSession(Before) || State->BattleChoices.empty()) return false;
+        const auto Follow=State->BattleChoices.front();
+        const int Initial=State->Journey.world.armies[3].troops;
+        if(!Check(UseBattleChoice(0,Presentation().BattleChoiceVersion) && IsPlaying() &&
+            State->Journey.lastChain.completed==1 && State->Journey.lastChain.events.front().comboPercent==100 &&
+            State->Journey.chain.spent[1] && !State->Journey.chain.spent[2] &&
+            Initial-State->Journey.world.armies[3].troops==Follow.damage,
+            TEXT("accepting the reply pays a separate single attack and leaves Zhang Fei free"))) return false;
+        Issue(ETacticalCommand::Skip);
+        if(!Check(RealtimePaused() && Presentation().OfficerReply.Speaker==2 &&
+            Presentation().OfficerReply.Line.Contains(TEXT("俺")) && State->Journey.turn==Turn,
+            TEXT("skipping the ambush shows Zhang Fei's real reply on the same cycle"))) return false;
+        if(!Check(ImportSession(Before) && Presentation().OfficerReply.Speaker<0 && !Presentation().BattleChoices.IsEmpty(),
+            TEXT("reloading keeps legal options without replaying the spoken reaction"))) return false;
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_OFFICER_REPLY: PASS (real lure, ambush, next actor, timing, costs, skip and reload)"));
         State->bNoPlayback=true;Issue(ETacticalCommand::AutoBattle);
         for(int Cycle=0;Cycle<24 && State->Journey.stage==JourneyStage::Battle;++Cycle)
         { AdvanceRealtime(12.1f);AdvancePresentation(60);AdvanceRealtime(.1f);AdvancePresentation(60); }

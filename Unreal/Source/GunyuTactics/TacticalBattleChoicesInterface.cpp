@@ -42,6 +42,9 @@ TSharedRef<SWidget> ATacticalController::BuildBattleChoicesInterface()
         auto Read=[this,Index]() -> const FCard& { static const FCard Empty;const auto& H=Field->Presentation();return H.BattleChoices.IsValidIndex(Index) ? H.BattleChoices[Index]:Empty; };
         auto PressedVersion=MakeShared<int>(-1);
         auto Card=SNew(SButton).ButtonStyle(&CommandStyle()).IsFocusable(false).ContentPadding(FMargin(9,5)).HAlign(HAlign_Fill)
+          .ButtonColorAndOpacity_Lambda([this,Index]
+          { return bCommandHints && Index==0 && !Field->IsPlaying() && Field->Presentation().OfficerReply.Speaker>=0 ?
+              FSlateColor(FLinearColor(1.7f,2.25f,1.4f)):FSlateColor(FLinearColor::White); })
           .Visibility_Lambda([this,Index] { return Field->Presentation().BattleChoices.IsValidIndex(Index) ? EVisibility::Visible:EVisibility::Collapsed; })
           .IsEnabled_Lambda([this,Index] { return !Field->IsPlaying() && !Field->IsAutoBattle() && Field->Presentation().BattleChoices.IsValidIndex(Index); })
           .ToolTip(SNew(SToolTip)[SNew(SBox).WidthOverride(520)[Label([Read] { return Read().Detail; },14)]])

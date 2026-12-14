@@ -51,12 +51,7 @@ void ATacticalField::BuildFirstStrike()
        IsPlaying() || State->bAutoBattle || State->OpeningOfficer<0 || State->Input!=ETacticalInput::Select ||
        !State->Orders.empty() || State->ChainSignal.Armed() || State->bRealtimeStepping || State->bRealtimeChainRequested) return;
     bool Used=false;for(int A=0;A<3;++A) Used=Used || J.chain.spent[A];
-    if(Used)
-    {
-        if(J.lastChain.completed==1 && J.chain.pressured[3])
-            H.BattleChoicePrompt=TEXT("一手が届いた。次は仲間の戦法を比べよう");
-        return;
-    }
+    if(Used) return;
     if(J.world.revision!=State->OpeningRevision) return; // Free movement or another decision takes precedence over the lesson.
     if(H.BattleChoices.IsEmpty() || State->BattleChoices.empty() || State->Target!=3) return;
     const auto Order=FirstOrder(*State);

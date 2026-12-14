@@ -1,6 +1,7 @@
 ﻿#include "TacticalPresentation.h"
 #include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "TacticalOfficerReply.h"
 #include "JourneyBattlefield.hpp"
 #include "JourneyCommitment.hpp"
 #include "JourneyCampaignOverview.hpp"
@@ -217,6 +218,7 @@ void ATacticalField::BuildPresentation()
         else Card.Detail = TEXT("先行する戦法が停止するため保留。順序や配置を見直そう。");
         HUD.Orders.Add(MoveTemp(Card));
     }
+    HUD.OfficerReply=gunyureply::Read(*State);
     BuildCommandGuide();
     State->Reachable.Reset();
     if (!HUD.bBattle || !TacticChain::Living(J.world, State->Selected)) return;

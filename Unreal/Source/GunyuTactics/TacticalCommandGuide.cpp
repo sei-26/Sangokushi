@@ -33,7 +33,13 @@ void ATacticalField::BuildCommandGuide()
     { Text=TEXT("迷ったら右の「託す」で一隊から。策に触れると参加する隊が分かる。");return; }
     if(H.bGuardOrder)
     { Text=TEXT("固守中。戦法を使うには「固守解除」から。行動済みなら周期を進めよう。");return; }
-    if(J.lastChain.completed==1 && !H.BattleChoices.IsEmpty())
+    if(H.OfficerReply.Speaker>=0)
+    {
+        const auto& Card=H.BattleChoices[0];
+        Text=TEXT("未行動の")+Card.Officers+TEXT("が「")+Card.Techniques+TEXT("」を提案。右の「単独」で任せよう。");
+        return;
+    }
+    if(State->SoloReplyTurn==J.turn && J.lastChain.completed==1 && !H.BattleChoices.IsEmpty())
     {
         bool Ready=false;for(int I=0;I<3;++I) Ready|=TacticChain::Living(J.world,I) && !J.chain.spent[I];
         if(Ready) { Text=TEXT("未行動の仲間が残っている。右の策を見て、次の一手を選ぼう。");return; }
