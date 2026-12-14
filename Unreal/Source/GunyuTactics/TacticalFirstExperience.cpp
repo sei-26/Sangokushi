@@ -74,6 +74,7 @@ void ATacticalField::BuildFirstStrike()
     if(Exposes)
         P.Instruction+=TEXT("\n誘導だけで止めると敵が関羽の隣に来て潜伏が解けます。後から伏兵を使うと、通常の急襲で隙を作ります。");
     P.Action=EOpeningOrderAction::Solo;
+    H.bIntroduceTeam=H.TeamProposal.Num()>1 && State->Report==JourneyText(J.message);
     P.SoloVersion=H.BattleChoiceVersion;P.SoloTarget=State->Target;
 }
 

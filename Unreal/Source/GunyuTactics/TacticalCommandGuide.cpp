@@ -41,7 +41,7 @@ void ATacticalField::BuildCommandGuide()
     if(H.OpeningOrder.Action==EOpeningOrderAction::Solo)
     {
         Text=gunyuambush::OfferedInChain(*State) ?
-            TEXT("森の伏兵を活かすなら、右の「連鎖」で誘導から一気に攻めよう。"):
+            TEXT("「連鎖」で森の伏兵まで一気に。「単独」なら仲間の行動を残せる。"):
             TEXT("迷ったら右の「託す」で一隊から。策に触れると参加する隊が分かる。");
         return;
     }
@@ -74,9 +74,22 @@ void ATacticalField::BuildCommandGuide()
     {
         if(H.BattleChoices[0].Attackers.IsEmpty()) { Text=TEXT("右の策を選ぶと、烽火を守るための戦法を発動する。");return; }
         if(H.BattleChoices.Num()==1) { Text=TEXT("今の提案は単独。右の策に触れて参加する隊を確認し、クリックで発動。");return; }
+        if(bRealtimeCommand && !H.TeamProposal.IsEmpty())
+        {
+            const auto& History=State->BattleWatch.History();
+            const bool Contact=std::any_of(History.begin(),History.end(),[&](const auto& Notice)
+                { return Notice.kind==JourneyNoticeKind::Contact && Notice.army==State->Target && Notice.turn==J.turn; });
+            if(Contact)
+            {
+                const auto& First=H.TeamProposal[0];
+                const auto Name=JourneyText(J.world.generals[J.world.armies[First.Actor].general].name);
+                Text=Name+TEXT("「")+First.Line+TEXT("」　「連鎖」に触れて続きを聞く。");
+                return;
+            }
+        }
         Text=J.HasGrandStrategy() && !J.battleReview.grand.relievedOn && TacticChain::Living(J.world,6) ?
             TEXT("北へ回す仲間を残すか、今の敵に連鎖を使うか。右の策は選ぶと発動。"):
-            TEXT("仲間を残す？　連鎖で攻める？　右の策に触れると参加する隊から線が出る。");return;
+            TEXT("右の「連鎖」にカーソルを合わせて仲間の策を聞く。クリックで発動。");return;
     }
     if(H.MissionMarch.bVisible)
     {

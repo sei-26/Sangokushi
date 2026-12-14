@@ -31,6 +31,10 @@ bool ATacticalField::BattleChoicesSmokeTest()
         for(int Step=0;Step<Card.Attackers.Num();++Step)
         {
             const auto& Order=Forecast.orders[Step];
+            if(I==1 && !Check(State->HUD.TeamProposal.IsValidIndex(Step) &&
+                State->HUD.TeamProposal[Step].Actor==Order.army &&
+                State->HUD.TeamProposal[Step].Role.Contains(JourneyText(frontline::TacticChain::Name(Order.tactic))) &&
+                !State->HUD.TeamProposal[Step].Line.IsEmpty(),TEXT("each chain speaker owns the named tactic"))) return false;
             if(Step) Names+=TEXT("→");
             Names+=JourneyText(State->Journey.world.generals[State->Journey.world.armies[Order.army].general].name);
             if(!Check(Card.Attackers[Step]==Order.army && Card.Techniques.Contains(JourneyText(frontline::TacticChain::Name(Order.tactic))),
@@ -64,11 +68,20 @@ bool ATacticalField::BattleChoicesSmokeTest()
     if(!Check(State->HUD.BattleChoices.IsEmpty() && !UseBattleChoice(0,State->BattleChoiceVersion) && State->Orders.size()==Reserved.size(),TEXT("existing manual reservations are never discarded by a quick decision"))) return false;
     State->Orders.clear();bRealtimeCommand=true;Issue(ETacticalCommand::Restart);
     const int Turn=State->Journey.turn;const auto Team=State->BattleChoices[1];
+    const auto Seen=frontline::JourneyBattleWatch::Capture(State->Journey,State->Realtime);
+    if(!Check(State->Target>=3 && State->Target<int(Seen.units.size()) && Seen.units[State->Target].id==State->Target,
+        TEXT("the contact fixture uses a currently visible enemy"))) return false;
+    auto Unseen=Seen;Unseen.units[State->Target]={};
+    State->BattleWatch.Record(Unseen,Seen);Refresh();
+    if(!Check(State->HUD.TeamProposal.Num()==int(Team.orders.size()) &&
+        Presentation().CommandGuide.Contains(State->HUD.TeamProposal[0].Line) &&
+        Presentation().CommandGuide.Contains(TEXT("続きを聞く")),
+        TEXT("a fresh contact invites the actual first actor to speak"))) return false;
     if(!Check(State->Realtime.paused && UseBattleChoice(1,State->BattleChoiceVersion) && IsPlaying() && State->bRealtimeStepping,TEXT("paused planning takes a direct decision without an extra resume command"))) return false;
     AdvancePresentation(20);
     if(!Check(!IsPlaying() && State->Realtime.paused && !State->bRealtimeStepping && State->Journey.turn==Turn && State->Journey.lastChain.completed==int(Team.orders.size()),TEXT("natural completion returns paused without a free enemy turn or repeated effect"))) return false;
     Issue(ETacticalCommand::Restart);Issue(ETacticalCommand::AutoBattle);
-    if(!Check(State->HUD.BattleChoices.IsEmpty() && !UseBattleChoice(0,State->BattleChoiceVersion),TEXT("delegation owns its commands until explicit manual takeover"))) return false;
+    if(!Check(State->HUD.TeamProposal.IsEmpty() && State->HUD.BattleChoices.IsEmpty() && !UseBattleChoice(0,State->BattleChoiceVersion),TEXT("delegation owns its commands until explicit manual takeover"))) return false;
     StopAutoBattle();
     if(!Check(PrepareGrandBattlePreview(frontline::YellowTurbanMission,3,1),TEXT("the actual Guangzong relief supplies a settled northern objective"))) return false;
     std::vector<std::uint8_t> Relief;

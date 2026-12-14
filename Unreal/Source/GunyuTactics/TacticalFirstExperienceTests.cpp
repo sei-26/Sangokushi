@@ -1,6 +1,7 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "TacticalOfficerReply.h"
+#include "TacticalTeamProposal.h"
 #include "JourneySave.hpp"
 #include "JourneyPreludeOpening.hpp"
 using namespace frontline;
@@ -48,13 +49,23 @@ bool ATacticalField::FirstExperienceSmokeTest()
             TEXT("the player sees the risk of stopping after lure and the prepared alternative before acting"))) return false;
         auto Together=std::make_unique<StrategistJourney>(State->Journey);
         const auto Combo=Together->Execute(State->BattleChoices[1].orders);
+        const auto& Voices=Presentation().TeamProposal;
+        if(!Check(Combo.completed==3 && Voices.Num()==3 && gunyuteam::Show(Presentation(),-1,-1) &&
+            !gunyuteam::Show(Presentation(),0,First.SoloVersion) && !gunyuteam::Show(Presentation(),1,First.SoloVersion-1) &&
+            Voices[0].Line.Contains(TEXT("誘おう")) && Voices[1].Role.Contains(TEXT("伏兵＋25％")) &&
+            Voices[1].Line.Contains(TEXT("兄者")) && Voices[2].Line.Contains(TEXT("俺")),
+            TEXT("the opening offers three voices, only for the current chain"))) return false;
+        for(int Step=0;Step<Voices.Num();++Step)
+            if(!Check(Voices[Step].Actor==Combo.events[Step].army &&
+                Voices[Step].Role.Contains(JourneyText(TacticChain::Name(Combo.events[Step].tactic))),
+                TEXT("the order and roles match the actual attack"))) return false;
         if(!Check(Combo.completed>=2 && Combo.events[1].tactic==ChainTactic::Ambush &&
             Combo.events[1].setupPercent==125 && Combo.events[1].comboPercent==125 &&
             Together->chain.disordered[3],TEXT("the opening chain actually gets both setup and combo bonuses"))) return false;
         if(!ExportSession(Before)) return false;Refresh();
         if(!Check(ExportSession(After) && Before==After,TEXT("the first-strike explanation is read-only"))) return false;
         State->Orders={{1,3,ChainTactic::Ambush,-1}};Refresh();if(!ExportSession(Before)) return false;
-        if(!Check(!UseFirstStrike(First.SoloVersion,First.SoloTarget) && ExportSession(After) && Before==After,
+        if(!Check(Presentation().TeamProposal.IsEmpty() && !UseFirstStrike(First.SoloVersion,First.SoloTarget) && ExportSession(After) && Before==After,
             TEXT("a stale first-strike click never clears the player's reserved tactic"))) return false;
         State->Orders.clear();Refresh();const auto Ready=Presentation().OpeningOrder;
         ChainOrder Opening;
@@ -73,6 +84,11 @@ bool ATacticalField::FirstExperienceSmokeTest()
         AdvancePresentation(60);
         if(!Check(!IsPlaying() && RealtimePaused() && State->Journey.turn==Turn,TEXT("the first strike ends paused without an extra enemy cycle"))) return false;
         const auto Reply=Presentation().OfficerReply;
+        const auto& Pair=Presentation().TeamProposal;
+        if(!Check(Pair.Num()==2 && Pair[0].Actor==1 && Pair[1].Actor==2 &&
+            Pair[0].Role.Contains(TEXT("通常")) && Pair[0].Line.Contains(TEXT("隙")) && Pair[1].Line.Contains(TEXT("その隙")) &&
+            !gunyuteam::Show(Presentation(),-1,-1) && gunyuteam::Show(Presentation(),1,Presentation().BattleChoiceVersion),
+            TEXT("hover reveals only Guan and Zhang while the solo reply stays available at rest"))) return false;
         if(!Check(State->Journey.assignments[1].completed && !State->Journey.chain.concealed[1] &&
             Presentation().Officers[1].DutyBadge==TEXT("伏兵・敵隣接") &&
             !Presentation().BattleChoices.IsEmpty() && Presentation().BattleChoices[0].Effect.Contains(TEXT("潜伏なし")) &&
@@ -140,6 +156,7 @@ bool ATacticalField::FirstExperienceSmokeTest()
             TEXT("reloading keeps legal options without replaying the spoken reaction"))) return false;
         UE_LOG(LogTemp,Display,TEXT("GUNYU_AMBUSH_READ: PASS (opening warning, real 125 setup versus 100, contact, waiting order and reload)"));
         UE_LOG(LogTemp,Display,TEXT("GUNYU_OFFICER_REPLY: PASS (real lure, ambush, next actor, timing, costs, skip and reload)"));
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_TEAM_PROPOSAL: PASS (actual opening order, exposed pair, hover version, solo priority, reservations and save equality)"));
         State->bNoPlayback=true;Issue(ETacticalCommand::AutoBattle);
         for(int Cycle=0;Cycle<24 && State->Journey.stage==JourneyStage::Battle;++Cycle)
         { AdvanceRealtime(12.1f);AdvancePresentation(60);AdvanceRealtime(.1f);AdvancePresentation(60); }

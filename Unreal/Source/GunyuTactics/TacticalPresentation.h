@@ -261,6 +261,13 @@ struct FTacticalPresentation
         FString Officers,Techniques,Damage,Effect,Remaining,Payment;
     };
     TArray<FBattleChoice> BattleChoices;
+    struct FProposalVoice
+    {
+        int Actor=-1;
+        FString Role,Line;
+    };
+    TArray<FProposalVoice> TeamProposal;
+    bool bIntroduceTeam=false;
     struct FOfficerReply
     {
         int Speaker=-1,Target=-1;

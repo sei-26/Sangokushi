@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-14・`TacticalTeamProposal.h` が発動順と戦法から武将の台詞を決める。`TacticalBattleChoices.cpp` は戦闘予測と同じ命令列から `TeamProposal` を作る。`TacticalFirstExperience.cpp` で初陣の出陣報告に限り自動表示し、通常は `TacticalBattleFeed.cpp` が「連鎖」に触れた間だけ表示する。発見直後のひと言は `TacticalCommandGuide.cpp` が今の指揮で捕捉した対象に限って出す。テストは `-GunyuSmoke -GunyuFirstExperienceOnly` と `-GunyuSmoke -GunyuChoicesOnly`。二人の提案は `-GunyuCapture -GunyuSimple -FirstExperience=3 -FirstRoad=0 -HoverChoice=1` で撮影。
+
 2026-12-14・`TacticalBattleChoices.cpp` は敵が見えていないとき、関羽が潜伏中なら軍議の担当・継続命令・行動状況を見て偵察役を提案する。`TacticalAmbushCallTests.cpp` で提案と再準備、待機、予約や自動指揮の優先を確認する。
 
 2026-12-14・`TacticalRealtime.cpp` が指揮の更新前後を `TacticalAmbushRead.h` の `Observe` に渡す。敵の隣接を観測できる間は一度だけ待機を伝え、実際に潜伏に移ったときだけ準備完了を伝える。`TacticalPlayback.cpp` は演出完了時の指揮モードと節目停止設定を参照。`TacticalBattleFeed.cpp` が武将の応答欄に表示する。テストは `-GunyuSmoke -GunyuFirstExperienceOnly`、撮影は `-GunyuCapture -GunyuSimple -FirstExperience=3 -FirstRoad=0 -AmbushCall`。撮影用に敵を後退させて再準備を試す。後退前の待機を撮る場合は `-AmbushBlocked` も指定する。

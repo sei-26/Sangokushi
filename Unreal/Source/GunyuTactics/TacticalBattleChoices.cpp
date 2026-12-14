@@ -1,6 +1,7 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "TacticalAmbushRead.h"
+#include "TacticalTeamProposal.h"
 #include "TacticalSettledTarget.h"
 #include "JourneyStrategicResponse.hpp"
 #include "JourneyChoiceTradeoff.hpp"
@@ -96,6 +97,7 @@ void ATacticalField::BuildBattleChoices()
         }
         FString Payments;bool Signature=false;
         FString DisplayTactics;
+        bool PreparedAmbush=false;
         for(const auto& Order:Plan.orders)
         {
             if(!Tactics.IsEmpty()) { Tactics+=TEXT(" → ");DisplayTactics+=TEXT("→"); }
@@ -111,6 +113,7 @@ void ATacticalField::BuildBattleChoices()
                 {
                     const auto& StepRead=Preview.events[Step];
                     const bool Prepared=StepRead.setupPercent>100;
+                    PreparedAmbush=Prepared;
                     if(Plan.orders.size()>1) DisplayTactics+=Prepared ? TEXT("＋25％"):TEXT("(通常)");
                     Choice.Detail+=Prepared ? TEXT("森から伏兵。連鎖とは別に伏兵の威力が25％上がり、敵が混乱します。\n"):
                         TEXT("潜伏していないため通常の急襲。敵に隙を作ります。\n");
@@ -169,6 +172,21 @@ void ATacticalField::BuildBattleChoices()
         }
         Choice.Detail=Choice.Outcome+TEXT("\n")+Choice.Detail;
         Choice.Detail+=TEXT("\nクリックで発動。見えている敵からの予測です。状況によって途中で止まることがあります。");
+        if(Plan.orders.size()>1 && H.BattleChoices.Num()==1 && State->Input==ETacticalInput::Select &&
+            !State->bConfirmWithdrawal && !State->bConfirmEndTurn)
+        {
+            for(int Step=0;Step<int(Plan.orders.size());++Step)
+            {
+                const auto& O=Plan.orders[Step];
+                const FString Line=gunyuteam::Line(Plan.orders,Step,PreparedAmbush);
+                if(!H.Officers.IsValidIndex(O.army) || Line.IsEmpty() || O.enemy!=State->Target)
+                { H.TeamProposal.Reset();break; }
+                const auto Speaker=JourneyText(J.world.generals[J.world.armies[O.army].general].name);
+                FString StepLabel=FString::Printf(TEXT("第%d手　%s　／　%s"),Step+1,*Speaker,*JourneyText(TacticChain::Name(O.tactic)));
+                if(O.tactic==ChainTactic::Ambush) StepLabel+=PreparedAmbush ? TEXT("＋25％"):TEXT("（通常）");
+                H.TeamProposal.Add({O.army,MoveTemp(StepLabel),Line});
+            }
+        }
         H.BattleChoices.Add(MoveTemp(Choice));
     }
     if(H.BattleChoices.IsEmpty())
