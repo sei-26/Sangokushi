@@ -31,6 +31,8 @@ bool ATacticalController::PrepareFirstExperiencePreview(int Phase,int Road)
         const auto First=Field->Presentation().OpeningOrder;
         if(!Field->UseFirstStrike(First.SoloVersion,First.SoloTarget)) return false;
         Field->AdvancePresentation(60);
+        if(Phase==3 && FParse::Param(FCommandLine::Get(),TEXT("AmbushCall")))
+            return Field->PrepareAmbushCallPreview(!FParse::Param(FCommandLine::Get(),TEXT("AmbushBlocked")));
         if(Phase==3 && FParse::Param(FCommandLine::Get(),TEXT("AcceptReply")))
         {
             if(Field->Presentation().OfficerReply.Speaker!=1 ||

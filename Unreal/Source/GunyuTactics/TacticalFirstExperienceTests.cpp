@@ -134,6 +134,7 @@ bool ATacticalField::FirstExperienceSmokeTest()
         if(!Check(State->Realtime.orders[1].kind==JourneyDirective::Ambush && RealtimePaused() &&
             State->Journey.turn==Turn && State->Journey.chain.spent==Paid && !State->Journey.chain.concealed[1] &&
             !CanIssue(ETacticalCommand::ResumeDuty),TEXT("in-place preparation is an order, not immediate concealment or a free action"))) return false;
+        if(!AmbushCallSmokeTest()) return false;
         if(!Check(ImportSession(Before) && Presentation().OfficerReply.Speaker<0 && !Presentation().BattleChoices.IsEmpty() &&
             Presentation().Officers[1].DutyBadge==TEXT("伏兵・敵隣接"),
             TEXT("reloading keeps legal options without replaying the spoken reaction"))) return false;

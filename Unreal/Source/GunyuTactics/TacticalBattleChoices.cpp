@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "TacticalAmbushRead.h"
 #include "TacticalSettledTarget.h"
 #include "JourneyStrategicResponse.hpp"
 #include "JourneyChoiceTradeoff.hpp"
@@ -27,7 +28,28 @@ void ATacticalField::BuildBattleChoices()
     if(J.depotInterception && State->Target==4)
     { H.BattleChoicePrompt=TEXT("荷駄隊を捕らえる");H.BattleChoiceReason=TEXT("攻める相手は護衛。車は東から止めよう。");return; }
     if(!Seen || !Seen->current || Seen->observed.troops<=0)
-    { H.BattleChoiceReason=TEXT("敵の札を選ぶと、単独と連鎖の策を比べられる。");return; }
+    {
+        const auto& Contacts=J.intelligence[0].contacts;
+        const bool HasEnemy=std::any_of(Contacts.begin(),Contacts.end(),[&](const auto& C)
+            { return C.current && C.observed.troops>0 && J.world.Hostile(J.world.player,C.observed.faction); });
+        if(HasEnemy)
+        { H.BattleChoiceReason=TEXT("敵の札を選ぶと、単独と連鎖の策を比べられる。");return; }
+
+        H.BattleChoicePrompt=TEXT("敵が見えないときは");
+        H.BattleChoiceReason=TEXT("「目標を見る」で行き先を確認しよう。");
+        if(gunyuambush::Hidden(J,1))
+        {
+            for(int Id:{0,2})
+            {
+                if(!TacticChain::Living(J.world,Id) || J.chain.spent[Id] || J.chain.moved[Id] || J.guarding[Id] ||
+                    J.assignments[Id].duty!=JourneyDuty::None || State->Realtime.orders[Id].kind!=JourneyDirective::None) continue;
+                const FString Name=JourneyText(J.world.generals[J.world.armies[Id].general].name);
+                H.BattleChoiceReason=TEXT("関羽は森に残そう。")+Name+TEXT("を選び、少し前へ出して敵を探せる。");
+                break;
+            }
+        }
+        return;
+    }
     const FString Settled=gunyucommand::SettledTargetReason(J,State->Target);
     if(!Settled.IsEmpty())
     { H.BattleChoicePrompt=TEXT("この敵への対処は完了");H.BattleChoiceReason=Settled;return; }

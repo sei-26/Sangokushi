@@ -30,6 +30,14 @@ void ATacticalField::BuildCommandGuide()
         TEXT("戦法を予約中。Cで連鎖を実行、順番は「詳しい采配」で確認。");return; }
     if(State->bRealtimeStepping || State->bRealtimeChainRequested)
     { Text=TEXT("命令を実行中。完了を待って、次の一手を選ぼう。");return; }
+    if(H.AmbushCall==EAmbushCall::Ready)
+    {
+        Text=gunyuambush::OfferedInChain(*State) ? TEXT("右の「連鎖」で関羽の伏兵を活かせる。"):
+            TEXT("関羽を動かすと潜伏が解ける。敵を森へ誘い込もう。");
+        return;
+    }
+    if(H.AmbushCall==EAmbushCall::Waiting)
+    { Text=TEXT("関羽は敵が離れたら潜伏する。指示はそのままで大丈夫。");return; }
     if(H.OpeningOrder.Action==EOpeningOrderAction::Solo)
     {
         Text=gunyuambush::OfferedInChain(*State) ?

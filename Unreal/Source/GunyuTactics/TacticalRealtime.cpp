@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "TacticalAmbushRead.h"
 #include "JourneyAutoBattle.hpp"
 using namespace frontline;
 
@@ -10,6 +11,8 @@ void ATacticalField::SyncRealtime()
 {
     if (IsPlaying()) return; // Keep route previews at the displayed observation until playback finishes.
     const bool Active=bRealtimeCommand && State->Journey.stage==JourneyStage::Battle;
+    if(!Active || !State->bRealtimeInBattle || !gunyuambush::OnWatch(*State))
+    { State->AmbushCall=EAmbushCall::None;State->bAmbushWaitReported=false; }
     if (Active && !State->bRealtimeInBattle)
     {
         const double Speed=State->Realtime.speed;
@@ -94,8 +97,8 @@ void ATacticalField::IssueRealtime(ETacticalCommand Command)
         RT.speed=RT.speed<.75 ? 1. : RT.speed<1.5 ? 2. : RT.speed<2.5 ? 3. : RT.speed<3.5 ? 4. : RT.speed<4.5 ? 5. : .5;break;
     case ETacticalCommand::RealtimeAlertPause:
         bPauseOnBattleAlert=!bPauseOnBattleAlert;
-        State->Report=bPauseOnBattleAlert ? TEXT("危険時停止をON。損耗や停滞、軍師が判断したい戦況の変化で停止する。") :
-            TEXT("危険時停止をOFF。報告は記録し、作戦を続ける。合図の発動後・失効時の停止は維持する。");break;
+        State->Report=bPauseOnBattleAlert ? TEXT("節目停止をON。損耗や停滞、手動指揮で伏兵の準備が整ったときなどに停止する。") :
+            TEXT("節目停止をOFF。報告を受けながら作戦を続ける。合図の発動後・失効時の停止は維持する。");break;
     case ETacticalCommand::RealtimeStep:
         RunRealtimeCycle(true);return;
     case ETacticalCommand::RealtimeChainSignal:
@@ -145,6 +148,9 @@ void ATacticalField::RunRealtimeCycle(bool bSingleStep)
     }
     State->Report=FString::Printf(TEXT("味方の行軍 %d / 進路待ち %d。交戦・補給・護送を更新。 "),Moved,Waiting)+JourneyText(State->Journey.message);
     QueueAction(EBattleCue::Enemy,-1,-1,Before,MissionBefore);
+    gunyuambush::Observe(*State,Before[1].bConcealed);
+    if(!IsPlaying() && bPauseOnBattleAlert && gunyuambush::Current(*State)==EAmbushCall::Ready)
+        State->Realtime.paused=true;
     RecordBattleWatch(WatchBefore);
     if(WatchDecision)
         State->DecisionPending=gunyudecision::Compare(DecisionBefore,gunyudecision::Capture(State->Journey));

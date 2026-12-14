@@ -40,6 +40,8 @@ struct FJourneyState
     std::vector<frontline::JourneyBattleChoice> BattleChoices;
     int BattleChoiceVersion=0; // Display-only generation; never saved.
     int SoloReplyTurn=-1; // Only the player's last completed single order may invite a reply.
+    EAmbushCall AmbushCall=EAmbushCall::None;
+    bool bAmbushWaitReported=false; // One warning per continuous wait, never part of a save.
     std::vector<frontline::JourneySupportAction> SupportActions;
     std::vector<int> SupportActionKey;
     bool bSupportBattleChoices=false;

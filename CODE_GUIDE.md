@@ -1,5 +1,9 @@
 # コードを読むための地図
 
+2026-12-14・`TacticalBattleChoices.cpp` は敵が見えていないとき、関羽が潜伏中なら軍議の担当・継続命令・行動状況を見て偵察役を提案する。`TacticalAmbushCallTests.cpp` で提案と再準備、待機、予約や自動指揮の優先を確認する。
+
+2026-12-14・`TacticalRealtime.cpp` が指揮の更新前後を `TacticalAmbushRead.h` の `Observe` に渡す。敵の隣接を観測できる間は一度だけ待機を伝え、実際に潜伏に移ったときだけ準備完了を伝える。`TacticalPlayback.cpp` は演出完了時の指揮モードと節目停止設定を参照。`TacticalBattleFeed.cpp` が武将の応答欄に表示する。テストは `-GunyuSmoke -GunyuFirstExperienceOnly`、撮影は `-GunyuCapture -GunyuSimple -FirstExperience=3 -FirstRoad=0 -AmbushCall`。撮影用に敵を後退させて再準備を試す。後退前の待機を撮る場合は `-AmbushBlocked` も指定する。
+
 2026-12-14・`TacticalAmbushRead.h` は現在の潜伏と地形、見えている敵から伏兵役の札と助言を作る。軍議の担当履歴は準備判定に使わない。`TacticalBattleChoices.cpp` と `TacticalTacticTargets.cpp` は予測結果の `setupPercent` を読んで連鎖倍率と区別する。`TacticalDutyProgress.cpp` は担当の森に着いている伏兵役にその場で準備を指示する。`-GunyuSmoke -GunyuFirstExperienceOnly` で連鎖と単独の戦果、再指示、保存復元を比較できる。
 
 2026-12-14・`TacticalPlayback.cpp` が単独戦法の再生終了時に一時的な指揮周期を記録。`TacticalOfficerReply.h` は直前の結果と、観測中の同じ敵への単独案から応答を決める。`TacticalBattleFeed.cpp` と `TacticalBattleChoicesInterface.cpp` が台詞と対応する選択肢を表示。保存形式と戦法計算は変更しない。`-GunyuSmoke -GunyuFirstExperienceOnly` で実行と再読込を検証し、`-GunyuCapture -GunyuSimple -FirstExperience=3 -FirstRoad=0` で誘導後の関羽、さらに `-AcceptReply` で伏兵後の張飛を撮影できる。

@@ -27,18 +27,31 @@ void ATacticalController::BuildBattleFeed(TSharedRef<SCanvas> Canvas)
              [SNew(SBox).WidthOverride(466).Padding(FMargin(0,0,12,0))
               .Visibility_Lambda([this]
               {
-                  return bCommandHints && !bDetailedBattle && !Field->IsPlaying() && Field->Presentation().OfficerReply.Speaker>=0 ?
+                  const auto& H=Field->Presentation();
+                  return bCommandHints && !bDetailedBattle && !Field->IsPlaying() &&
+                      (H.OfficerReply.Speaker>=0 || H.AmbushCall!=EAmbushCall::None) ?
                       EVisibility::HitTestInvisible:EVisibility::Collapsed;
               })
               [SNew(SHorizontalBox)
                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-                 [PortraitWidget([this] { return Field->Presentation().OfficerReply.Speaker; },43,52)]
+                 [PortraitWidget([this]
+                    { const auto& H=Field->Presentation();return H.AmbushCall!=EAmbushCall::None ? 1:H.OfficerReply.Speaker; },43,52)]
                + SHorizontalBox::Slot().FillWidth(1).Padding(9,0).VAlign(VAlign_Center)
                  [SNew(SVerticalBox)
                   + SVerticalBox::Slot().AutoHeight()[Label([this]
-                    { const auto& H=Field->Presentation();return H.OfficerReply.Speaker>=0 && !H.BattleChoices.IsEmpty() ?
+                    {
+                        const auto& H=Field->Presentation();
+                        if(H.AmbushCall==EAmbushCall::Ready) return FString(TEXT("関羽　／　伏兵＋25％"));
+                        if(H.AmbushCall==EAmbushCall::Waiting) return FString(TEXT("関羽　／　潜伏待ち"));
+                        return H.OfficerReply.Speaker>=0 && !H.BattleChoices.IsEmpty() ?
                         H.BattleChoices[0].Officers+TEXT("　／　")+H.BattleChoices[0].Techniques:FString(); },14,Gold)]
-                  + SVerticalBox::Slot().AutoHeight()[Label([this] { return Field->Presentation().OfficerReply.Line; },16)]]]]
+                  + SVerticalBox::Slot().AutoHeight()[Label([this]
+                    {
+                        const auto& H=Field->Presentation();
+                        if(H.AmbushCall==EAmbushCall::Ready) return FString(TEXT("軍師殿、森に伏せました。合図を。"));
+                        if(H.AmbushCall==EAmbushCall::Waiting) return FString(TEXT("まだ近い。敵が背を向けるまで待とう。"));
+                        return H.OfficerReply.Line;
+                    },16)]]]]
            + SHorizontalBox::Slot().FillWidth(1)
              [SNew(SScrollBox).ScrollBarThickness(FVector2D(8,8))+SScrollBox::Slot()
               [Label([this] { return Field->Presentation().Report; },15)]]]

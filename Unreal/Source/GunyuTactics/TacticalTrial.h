@@ -198,6 +198,8 @@ public:
     void RevealFirstReply();
     bool UseFirstStrike(int ExpectedVersion,int ExpectedTarget);
     bool FirstExperienceSmokeTest();
+    bool AmbushCallSmokeTest();
+    bool PrepareAmbushCallPreview(bool bReady);
     bool StrategicDepthSmokeTest();
     bool PrepareStrategicDepthPreview(int Phase);
     FString PreludePlanLabel(int Choice) const;

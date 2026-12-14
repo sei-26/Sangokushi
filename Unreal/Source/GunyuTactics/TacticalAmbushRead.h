@@ -27,6 +27,44 @@ namespace gunyuambush
         return false;
     }
 
+    // Guan is the forest specialist in the three-officer party. Observe the
+    // settled cycle, after scouting can expose a newly concealed unit.
+    inline bool OnWatch(const FJourneyState& S)
+    {
+        return !S.bAutoBattle && S.Journey.stage==frontline::JourneyStage::Battle &&
+            S.Realtime.orders[1].kind==frontline::JourneyDirective::Ambush &&
+            frontline::TacticChain::Living(S.Journey.world,1);
+    }
+
+    inline bool CanReport(const FJourneyState& S)
+    {
+        return OnWatch(S) && S.Orders.empty() && !S.ChainSignal.Armed() && !S.bRealtimeChainRequested;
+    }
+
+    inline void Observe(FJourneyState& S,bool WasHidden)
+    {
+        S.AmbushCall=EAmbushCall::None;
+        if(!OnWatch(S)) { S.bAmbushWaitReported=false;return; }
+        const auto& J=S.Journey;
+        const bool Ready=Hidden(J,1);
+        const bool Blocked=!Ready && J.world.tiles[J.world.armies[1].tile].terrain==frontline::Terrain::Forest &&
+            EnemyBeside(J,1);
+        if(CanReport(S))
+        {
+            if(Ready && !WasHidden) S.AmbushCall=EAmbushCall::Ready;
+            else if(Blocked && !S.bAmbushWaitReported) S.AmbushCall=EAmbushCall::Waiting;
+        }
+        S.bAmbushWaitReported=Blocked;
+    }
+
+    inline EAmbushCall Current(const FJourneyState& S)
+    {
+        if(S.AmbushCall==EAmbushCall::None || !CanReport(S)) return EAmbushCall::None;
+        if(S.AmbushCall==EAmbushCall::Ready)
+            return Hidden(S.Journey,1) && !S.Journey.chain.spent[1] ? EAmbushCall::Ready:EAmbushCall::None;
+        return !Hidden(S.Journey,1) && EnemyBeside(S.Journey,1) ? EAmbushCall::Waiting:EAmbushCall::None;
+    }
+
     inline FString Badge(const frontline::StrategistJourney& J,int Id)
     {
         if(!frontline::TacticChain::Living(J.world,Id)) return TEXT("伏兵・離脱");

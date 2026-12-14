@@ -222,6 +222,12 @@ void ATacticalField::BuildPresentation()
         HUD.Orders.Add(MoveTemp(Card));
     }
     HUD.OfficerReply=gunyureply::Read(*State);
+    if(HUD.OfficerReply.Speaker<0 && State->Input==ETacticalInput::Select)
+    {
+        HUD.AmbushCall=gunyuambush::Current(*State);
+        if(HUD.AmbushCall==EAmbushCall::Ready)
+            HUD.Report=TEXT("関羽が森に潜伏。伏兵の威力＋25％。\n")+HUD.Report;
+    }
     BuildCommandGuide();
     State->Reachable.Reset();
     if (!HUD.bBattle || !TacticChain::Living(J.world, State->Selected)) return;

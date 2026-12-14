@@ -15,6 +15,7 @@ enum class ETacticalCommand : uint8
 };
 enum class ETacticalInput : uint8 { Select, Move, Lure, Position };
 
+enum class EAmbushCall : uint8 { None, Waiting, Ready };
 struct FOfficerPresentation
 {
     struct FMarch
@@ -265,6 +266,7 @@ struct FTacticalPresentation
         int Speaker=-1,Target=-1;
         FString Line;
     } OfficerReply;
+    EAmbushCall AmbushCall=EAmbushCall::None;
     FString BattleChoiceReason,BattleChoiceTarget;
     int BattleChoiceVersion=0;
     FString MissionStep,MissionAdvice,MissionDetail;

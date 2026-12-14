@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "TacticalAmbushRead.h"
 #include "JourneyEpisode.hpp"
 #include "JourneyCouncilStage.hpp"
 #include "TacticalTacticImpact.h"
@@ -157,6 +158,7 @@ void ATacticalField::QueueChain(const TArray<FVisualUnit>& Before,FMissionProgre
 void ATacticalField::BeginPlayback()
 {
     State->SoloReplyTurn=-1;
+    State->AmbushCall=EAmbushCall::None;
     State->MissionResponse={};State->MissionResponseRemaining=0;
     State->GrandMoment={};State->GrandMomentRemaining=0;
     State->bSupplyPlayback=false;
@@ -194,7 +196,9 @@ void ATacticalField::FinishPlayback(bool bShowMissionResponse)
     if(State->bSupplyPlayback && bRealtimeCommand) State->Realtime.paused=true;
     State->bSupplyPlayback=false;
     State->Beats.Reset(); State->BeatIndex = 0; State->BeatTime = 0;
-    if (bRealtimeCommand && (State->bRealtimePauseAfterPlayback || (State->bWatchPauseAfterPlayback && bPauseOnBattleAlert)))
+    // Use the current pause setting even if it changed during the beat.
+    const bool Alert=bPauseOnBattleAlert && (State->bWatchPauseAfterPlayback || gunyuambush::Current(*State)==EAmbushCall::Ready);
+    if (bRealtimeCommand && (State->bRealtimePauseAfterPlayback || Alert))
     { State->Realtime.paused=true;State->bRealtimePauseAfterPlayback=false; }
     State->bWatchPauseAfterPlayback=false;
     PublishBattleNotices();
