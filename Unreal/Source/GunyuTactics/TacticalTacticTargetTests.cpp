@@ -47,7 +47,9 @@ bool ATacticalField::TacticTargetSmokeTest()
     State->Orders.clear();Refresh();
     if(!Check(!Target(3).bReady && Presentation().bTacticUnavailable,TEXT("Guan cannot claim solo range before the lure"))) return false;
     State->Orders=Prefix;Refresh();
-    if(!Check(Follow.bReady && Follow.Step==2 && Follow.ComboPercent==125 && Presentation().TacticAvailability.Contains(TEXT("125％")),TEXT("map and command panel both accept the post-lure second step"))) return false;
+    if(!Check(Follow.bReady && Follow.Step==2 && Follow.ComboPercent==125 && Presentation().TacticAvailability.Contains(TEXT("125％")) &&
+        Presentation().TacticAvailability.Contains(State->Journey.chain.concealed[1] ? TEXT("潜伏＋25％"):TEXT("潜伏なし")),
+        TEXT("a queued lure shows separate combo and ambush setup effects"))) return false;
     Issue(ETacticalCommand::QueueTactic);SelectOfficer(2);const auto Finish=Target(3);
     if(!Check(Finish.bReady && Finish.Step==3 && Finish.ComboPercent==150,TEXT("third actor gets the real 150 percent continuation"))) return false;
     Issue(ETacticalCommand::QueueTactic);Issue(ETacticalCommand::Execute);Issue(ETacticalCommand::Skip);

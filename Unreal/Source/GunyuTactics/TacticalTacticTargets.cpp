@@ -42,6 +42,8 @@ FTacticTargetPresentation ATacticalField::ReadTacticTarget(int Target) const
         if(Tactic==ChainTactic::Lure)
             Read.Detail+=FString::Printf(TEXT(" / 後退先%d候補。予約して水色の後退先を選ぶ。"),Read.RetreatChoices);
         else Read.Detail+=FString::Printf(TEXT(" / 予測損害 %d"),Read.Damage);
+        if(Tactic==ChainTactic::Ambush)
+            Read.Detail+=Event.setupPercent>100 ? TEXT(" / 潜伏＋25％・混乱"):TEXT(" / 潜伏なし・隙");
         Read.Detail+=TEXT("\n")+JourneyText(Event.reason);
     }
     else

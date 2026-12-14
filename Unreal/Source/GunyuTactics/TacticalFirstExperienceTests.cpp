@@ -42,6 +42,15 @@ bool ATacticalField::FirstExperienceSmokeTest()
         }
         const auto First=Presentation().OpeningOrder;
         if(!Check(First.Action==EOpeningOrderAction::Solo && State->BattleChoices[0].orders.size()==1,TEXT("forest plan offers a genuinely usable solo tactic"))) return false;
+        if(!Check(First.Place.Contains(TEXT("露見")) && Presentation().CommandGuide.Contains(TEXT("連鎖")) &&
+            Presentation().Officers[1].DutyBadge==TEXT("伏兵＋25％") && Presentation().BattleChoices.Num()==2 &&
+            Presentation().BattleChoices[1].Techniques.Contains(TEXT("伏兵＋25％")),
+            TEXT("the player sees the risk of stopping after lure and the prepared alternative before acting"))) return false;
+        auto Together=std::make_unique<StrategistJourney>(State->Journey);
+        const auto Combo=Together->Execute(State->BattleChoices[1].orders);
+        if(!Check(Combo.completed>=2 && Combo.events[1].tactic==ChainTactic::Ambush &&
+            Combo.events[1].setupPercent==125 && Combo.events[1].comboPercent==125 &&
+            Together->chain.disordered[3],TEXT("the opening chain actually gets both setup and combo bonuses"))) return false;
         if(!ExportSession(Before)) return false;Refresh();
         if(!Check(ExportSession(After) && Before==After,TEXT("the first-strike explanation is read-only"))) return false;
         State->Orders={{1,3,ChainTactic::Ambush,-1}};Refresh();if(!ExportSession(Before)) return false;
@@ -64,6 +73,11 @@ bool ATacticalField::FirstExperienceSmokeTest()
         AdvancePresentation(60);
         if(!Check(!IsPlaying() && RealtimePaused() && State->Journey.turn==Turn,TEXT("the first strike ends paused without an extra enemy cycle"))) return false;
         const auto Reply=Presentation().OfficerReply;
+        if(!Check(State->Journey.assignments[1].completed && !State->Journey.chain.concealed[1] &&
+            Presentation().Officers[1].DutyBadge==TEXT("伏兵・敵隣接") &&
+            !Presentation().BattleChoices.IsEmpty() && Presentation().BattleChoices[0].Effect.Contains(TEXT("潜伏なし")) &&
+            !Presentation().BattleChoices[0].Techniques.Contains(TEXT("＋25％")),
+            TEXT("a paid duty remains recorded but exposed Guan only offers an unprepared attack"))) return false;
         if(!Check(Reply.Speaker==1 && Reply.Target==3 && Reply.Line.Contains(TEXT("兄者")) &&
             !Presentation().BattleChoices.IsEmpty() && Presentation().BattleChoices[0].Actor==Reply.Speaker &&
             Presentation().BattleChoices[0].Techniques==JourneyText(TacticChain::Name(ChainTactic::Ambush)) &&
@@ -104,15 +118,26 @@ bool ATacticalField::FirstExperienceSmokeTest()
         const int Initial=State->Journey.world.armies[3].troops;
         if(!Check(UseBattleChoice(0,Presentation().BattleChoiceVersion) && IsPlaying() &&
             State->Journey.lastChain.completed==1 && State->Journey.lastChain.events.front().comboPercent==100 &&
+            State->Journey.lastChain.events.front().setupPercent==100 &&
             State->Journey.chain.spent[1] && !State->Journey.chain.spent[2] &&
             Initial-State->Journey.world.armies[3].troops==Follow.damage,
             TEXT("accepting the reply pays a separate single attack and leaves Zhang Fei free"))) return false;
         Issue(ETacticalCommand::Skip);
+        if(!Check(Presentation().Officers[1].DutyBadge==TEXT("伏兵役・行動済") &&
+            Presentation().DutyProgress.InspectLabel==TEXT("敵が離れたら潜伏") && CanIssue(ETacticalCommand::ResumeDuty),
+            TEXT("the spent ambusher can plan concealment for later without a march"))) return false;
         if(!Check(RealtimePaused() && Presentation().OfficerReply.Speaker==2 &&
             Presentation().OfficerReply.Line.Contains(TEXT("俺")) && State->Journey.turn==Turn,
             TEXT("skipping the ambush shows Zhang Fei's real reply on the same cycle"))) return false;
-        if(!Check(ImportSession(Before) && Presentation().OfficerReply.Speaker<0 && !Presentation().BattleChoices.IsEmpty(),
+        const auto Paid=State->Journey.chain.spent;
+        Issue(ETacticalCommand::ResumeDuty);
+        if(!Check(State->Realtime.orders[1].kind==JourneyDirective::Ambush && RealtimePaused() &&
+            State->Journey.turn==Turn && State->Journey.chain.spent==Paid && !State->Journey.chain.concealed[1] &&
+            !CanIssue(ETacticalCommand::ResumeDuty),TEXT("in-place preparation is an order, not immediate concealment or a free action"))) return false;
+        if(!Check(ImportSession(Before) && Presentation().OfficerReply.Speaker<0 && !Presentation().BattleChoices.IsEmpty() &&
+            Presentation().Officers[1].DutyBadge==TEXT("伏兵・敵隣接"),
             TEXT("reloading keeps legal options without replaying the spoken reaction"))) return false;
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_AMBUSH_READ: PASS (opening warning, real 125 setup versus 100, contact, waiting order and reload)"));
         UE_LOG(LogTemp,Display,TEXT("GUNYU_OFFICER_REPLY: PASS (real lure, ambush, next actor, timing, costs, skip and reload)"));
         State->bNoPlayback=true;Issue(ETacticalCommand::AutoBattle);
         for(int Cycle=0;Cycle<24 && State->Journey.stage==JourneyStage::Battle;++Cycle)

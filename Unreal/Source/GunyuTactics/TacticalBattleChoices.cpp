@@ -73,10 +73,28 @@ void ATacticalField::BuildBattleChoices()
             if(Plan.friendlyLoss!=Solo.friendlyLoss) Choice.Detail+=FString::Printf(TEXT("単独との差：味方損耗%+d\n"),Plan.friendlyLoss-Solo.friendlyLoss);
         }
         FString Payments;bool Signature=false;
+        FString DisplayTactics;
         for(const auto& Order:Plan.orders)
         {
-            if(!Tactics.IsEmpty()) Tactics+=TEXT(" → ");
+            if(!Tactics.IsEmpty()) { Tactics+=TEXT(" → ");DisplayTactics+=TEXT("→"); }
             Tactics+=JourneyText(TacticChain::Name(Order.tactic));
+            DisplayTactics+=JourneyText(TacticChain::Name(Order.tactic));
+            if(Order.tactic==ChainTactic::Ambush)
+            {
+                // Compare the actual step in the public preview, including the
+                // preceding lure. Setup and consecutive-hit bonuses are distinct.
+                const auto Preview=J.Preview(Plan.orders);
+                const int Step=Choice.Attackers.Num();
+                if(Step<int(Preview.events.size()) && Preview.events[Step].success)
+                {
+                    const auto& StepRead=Preview.events[Step];
+                    const bool Prepared=StepRead.setupPercent>100;
+                    if(Plan.orders.size()>1) DisplayTactics+=Prepared ? TEXT("＋25％"):TEXT("(通常)");
+                    Choice.Detail+=Prepared ? TEXT("森から伏兵。連鎖とは別に伏兵の威力が25％上がり、敵が混乱します。\n"):
+                        TEXT("潜伏していないため通常の急襲。敵に隙を作ります。\n");
+                    if(Plan.orders.size()==1) Choice.Effect=Prepared ? TEXT("伏兵＋25％"):TEXT("潜伏なし");
+                }
+            }
             if(!TacticDetail.IsEmpty()) TacticDetail+=TEXT(" → ");
             const auto Officer=JourneyText(J.world.generals[J.world.armies[Order.army].general].name);
             Choice.Attackers.Add(Order.army);
@@ -100,7 +118,7 @@ void ATacticalField::BuildBattleChoices()
         const auto Remaining=RemainingOfficers(J,Plan.orders);
         Choice.Cost+=TEXT("\n温存：")+JourneyText(Remaining);
         if(ReadyNames.IsEmpty() && Remaining!=U"なし") Choice.Cost+=TEXT("（戦法候補なし）");
-        Choice.Techniques=Tactics;
+        Choice.Techniques=DisplayTactics;
         Choice.Damage=FString::Printf(TEXT("敵兵 −%d"),Plan.damage);
         Choice.Payment=FString::Printf(TEXT("士気計 −%d"),Plan.moraleCost);
         Choice.Remaining=Remaining==U"なし" ? TEXT("行動を使い切る"):TEXT("行動を残す　")+JourneyText(Remaining);

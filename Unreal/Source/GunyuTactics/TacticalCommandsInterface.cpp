@@ -108,7 +108,7 @@ void ATacticalController::BuildCommandInterface(TSharedRef<SCanvas> Canvas)
       [Button([this]
       {
           const auto& Duty=Field->Presentation().DutyProgress;
-          return Duty.InspectTile>=0 ? Duty.InspectLabel:FString(TEXT("担当へ行軍を指示"));
+          return !Duty.InspectLabel.IsEmpty() ? Duty.InspectLabel:FString(TEXT("担当へ行軍を指示"));
       },[this]
       {
           if(Field->Presentation().DutyProgress.InspectTile>=0) FocusDutyObstacle();

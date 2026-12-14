@@ -2,6 +2,7 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
 #include "TacticalOfficerReply.h"
+#include "TacticalAmbushRead.h"
 #include "JourneyBattlefield.hpp"
 #include "JourneyCommitment.hpp"
 #include "JourneyCampaignOverview.hpp"
@@ -16,7 +17,7 @@ namespace
     {
         const auto& Duty=Journey.assignments[Officer];
         if(Duty.duty==JourneyDuty::None) return TEXT("自由に指揮");
-        if(Duty.duty==JourneyDuty::Ambush) return TEXT("伏兵の準備");
+        if(Duty.duty==JourneyDuty::Ambush) return gunyuambush::Badge(Journey,Officer);
         if(Journey.Definition().kind==JourneyObjective::HoldPositions)
         {
             if(Duty.tile==Journey.goal) return TEXT("北の烽火を守る");
@@ -140,16 +141,18 @@ void ATacticalField::BuildPresentation()
             }
         if(J.assignments[Id].duty!=JourneyDuty::None)
         {
-            Officer.Duty=JourneyText(J.AssignmentStatus(Id));
-            Officer.Status+=TEXT("\n")+FString(J.assignments[Id].duty==JourneyDuty::Hold ? TEXT("守備"):TEXT("伏兵"))+
-                (J.assignments[Id].completed ? TEXT("○"):TEXT("未"));
+            Officer.Duty=J.assignments[Id].duty==JourneyDuty::Ambush ?
+                gunyuambush::Advice(J,Id):JourneyText(J.AssignmentStatus(Id));
+            if(J.assignments[Id].duty==JourneyDuty::Hold)
+                Officer.Status+=J.assignments[Id].completed ? TEXT("\n守備○"):TEXT("\n守備未");
         }
         if(HasCouncilDuties)
         {
             Officer.DutyBadge=CouncilDutyBadge(J,Id);
             if(J.assignments[Id].duty!=JourneyDuty::None) Officer.DutyTile=J.assignments[Id].tile;
             Officer.Duty=Officer.Duty.IsEmpty() ? Officer.DutyBadge:Officer.DutyBadge+TEXT("\n")+Officer.Duty;
-            Officer.Duty=TEXT("軍議の担当　")+Officer.Duty;
+            Officer.Duty=J.assignments[Id].duty==JourneyDuty::Ambush ?
+                TEXT("軍議の担当　伏兵配置\n現在　")+Officer.Duty:TEXT("軍議の担当　")+Officer.Duty;
             if(bRealtimeCommand) Officer.Duty+=TEXT("\n現在　")+Officer.Command;
         }
         if(HUD.bBattle)

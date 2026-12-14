@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "TacticalAmbushRead.h"
 #include "JourneyMarchBlocker.hpp"
 
 using namespace frontline;
@@ -32,11 +33,17 @@ void ATacticalField::ResumeDuty()
     const auto& A=J.assignments[Id];
     auto Candidate=State->Realtime;
     const auto Arrival=A.duty==JourneyDuty::Hold ? JourneyArrival::Hold:JourneyArrival::Ambush;
-    if(!Candidate.Queue(J,Id,JourneyDirective::March,A.tile) || !Candidate.SetArrival(J,Id,Arrival)) return;
+    const bool InForest=A.duty==JourneyDuty::Ambush && J.world.armies[Id].tile==A.tile;
+    if(InForest)
+    {
+        if(!Candidate.Queue(J,Id,JourneyDirective::Ambush)) return;
+    }
+    else if(!Candidate.Queue(J,Id,JourneyDirective::March,A.tile) || !Candidate.SetArrival(J,Id,Arrival)) return;
     Candidate.paused=true;
     State->Realtime=std::move(Candidate);
     State->Input=ETacticalInput::Select;State->bConfirmWithdrawal=State->bConfirmEndTurn=false;
-    State->Report=TEXT("担当地点への行軍を指示。到着後に")+FString(Arrival==JourneyArrival::Hold ? TEXT("固守"):TEXT("伏兵準備"))+TEXT("を試みます。");
+    State->Report=InForest ? FString(TEXT("伏兵の準備を指示。再開すると、敵が隣にいないときにこの森で潜伏を試みます。")):
+        TEXT("担当地点への行軍を指示。到着後に")+FString(Arrival==JourneyArrival::Hold ? TEXT("固守"):TEXT("伏兵準備"))+TEXT("を試みます。");
     Refresh();
 }
 
@@ -56,10 +63,19 @@ void ATacticalField::BuildDutyProgress()
     const bool March=bRealtimeCommand && Order.kind==JourneyDirective::March;
     if(J.world.armies[Id].tile==A.tile)
     {
+        if(!Hold)
+        {
+            P.Caption=gunyuambush::Badge(J,Id);
+            P.Detail=gunyuambush::Advice(J,Id);
+            if(P.bCanResume) P.InspectLabel=gunyuambush::EnemyBeside(J,Id) ? TEXT("敵が離れたら潜伏"):TEXT("この森で伏兵を準備");
+            else if(Order.kind==JourneyDirective::Ambush && !J.chain.concealed[Id])
+                P.Detail+=TEXT("\n準備を指示済み。次の指揮で再び試みます。");
+            return;
+        }
         const bool Ready=DutyReady(J,Id);
-        const bool Ordered=bRealtimeCommand && (Order.kind==(Hold ? JourneyDirective::Hold:JourneyDirective::Ambush) ||
+        const bool Ordered=bRealtimeCommand && (Order.kind==JourneyDirective::Hold ||
             (March && Order.destination==A.tile && Order.waypoints.empty() && Order.arrival==Arrival));
-        P.Caption=Ready ? FString(Hold ? TEXT("到着・固守中"):TEXT("到着・潜伏中")):
+        P.Caption=Ready ? FString(TEXT("到着・固守中")):
             FString::Printf(TEXT("到着・%s%s"),DutyAction,Ordered ? (A.completed ? TEXT("指示あり"):TEXT("待ち")):TEXT("なし"));
         if(Ready) P.Detail=TEXT("担当地点で構えています。");
         else if(Ordered && A.completed) P.Detail=TEXT("この地点で構えた記録があります。次の指揮でも現在の命令を続けます。");

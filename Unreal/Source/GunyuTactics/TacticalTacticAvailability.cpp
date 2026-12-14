@@ -45,7 +45,7 @@ void ATacticalField::BuildTacticAvailability()
         for(const auto& Read:H.TacticTargets) if(Read.bSelected)
         {
             H.bTacticUnavailable=!Read.bReady;
-            H.TacticAvailability=Read.bReady ? (Tactic==ChainTactic::Lure ? TEXT("後退先あり。予約から水色の候補を指定。"):
+            H.TacticAvailability=Read.bReady && Tactic!=ChainTactic::Ambush ? (Tactic==ChainTactic::Lure ? TEXT("後退先あり。予約から水色の候補を指定。"):
                 Read.Step==1 ? TEXT("単独で発動できます。予約 → 発動 / C。"):
                 FString::Printf(TEXT("第%d手の成立見込み / 火力%d％"),Read.Step,Read.ComboPercent)):
                 Read.Detail.Left(Read.Detail.Find(TEXT("\n"))<0 ? Read.Detail.Len():Read.Detail.Find(TEXT("\n")));

@@ -89,9 +89,9 @@ TSharedRef<SWidget> ATacticalController::ManualTacticsWidget()
             .Visibility_Lambda([this]
             {
                 const auto& H=Field->Presentation();
-                const bool Lure=H.Tactics.ContainsByPredicate([](const FTacticOptionPresentation& T)
-                    { return T.bSelected && T.Id==int(frontline::ChainTactic::Lure); });
-                return H.bBusy || H.bTacticUnavailable || Lure ? EVisibility::Visible:EVisibility::Collapsed;
+                const bool Setup=H.Tactics.ContainsByPredicate([](const FTacticOptionPresentation& T)
+                    { return T.bSelected && (T.Id==int(frontline::ChainTactic::Lure) || T.Id==int(frontline::ChainTactic::Ambush)); });
+                return H.bBusy || H.bTacticUnavailable || Setup ? EVisibility::Visible:EVisibility::Collapsed;
             })
             [Label([this]
               { const auto& H=Field->Presentation();return H.bBusy ? FString(TEXT("行動の再生中。終わると次の戦法を選べる。")):H.TacticAvailability; },11)]]

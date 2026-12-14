@@ -82,7 +82,7 @@ bool ATacticalController::PreludeOpeningSmokeTest()
         Field->ExportSession(Before);
         const auto& Officers=Field->Presentation().Officers;
         if(!Check(Officers[AssignedOfficer].DutyTile==S->journey.assignments[AssignedOfficer].tile &&
-            Officers[AssignedOfficer].DutyBadge== (Choice==0 ? TEXT("伏兵の準備"):TEXT("指定地点を守る")) &&
+            Officers[AssignedOfficer].DutyBadge== (Choice==0 ? TEXT("伏兵＋25％"):TEXT("指定地点を守る")) &&
             Officers[2].DutyBadge==TEXT("自由に指揮") &&
             UnitMapStatus(AssignedOfficer)==(Choice==0 ? TEXT("潜伏・指示待ち"):TEXT("再開で行軍")) &&
             Field->ExportSession(After) && Before==After,

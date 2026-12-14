@@ -51,7 +51,21 @@ bool ATacticalController::PrepareDutyProgressPreview(int Variant)
     if(Variant==1) return P.InspectTile==P.Tile && !P.bTraffic && P.Caption.Contains(TEXT("張飛"));
     if(Variant==2) return P.Caption==TEXT("到着・固守指示あり") && P.InspectTile<0 && !P.bCanResume;
     if(Variant==3) return P.Caption==TEXT("担当への指示なし") && P.bCanResume;
-    if(Variant==4) return GoalDutyStatus(0)==P.Caption && !P.Caption.IsEmpty();
+    if(Variant==4)
+    {
+        // At a shared goal the map includes the arrival order. The duty panel
+        // tracks the same distance while identifying the assigned march.
+        const auto& H=Field->Presentation();
+        const auto& M=H.Officers[0].March;
+        const FString DistanceText=FString::Printf(TEXT("あと%dマス"),M.Steps);
+        const FString Label=GoalDutyStatus(0);
+        const bool Valid=P.Tile==H.GoalTile && M.Destination==P.Tile && M.bComplete && M.Steps>0 &&
+            P.Caption.Contains(TEXT("担当へ行軍")) && P.Caption.Contains(DistanceText) &&
+            Label.Contains(DistanceText) && Label.Contains(TEXT("固守"));
+        if(!Valid) UE_LOG(LogTemp,Error,TEXT("GUNYU_DUTY_PROGRESS: goal=%d duty=%d destination=%d steps=%d panel=%s map=%s"),
+            H.GoalTile,P.Tile,M.Destination,M.Steps,*P.Caption,*Label);
+        return Valid;
+    }
     if(Variant==5)
     {
         FocusDutyObstacle();

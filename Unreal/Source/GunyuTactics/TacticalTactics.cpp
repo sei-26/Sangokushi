@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "TacticalAmbushRead.h"
 #include "TacticBattlefield.hpp"
 #include "TacticalTacticImpact.h"
 
@@ -35,6 +36,10 @@ void ATacticalField::BuildTacticsPresentation()
         FTacticOptionPresentation Option;
         Option.Id = static_cast<int>(Tactic); Option.Name = JourneyText(Info.name);
         Option.Description = JourneyText(Info.description);
+        if(Tactic==ChainTactic::Ambush)
+            Option.Description=gunyuambush::Hidden(J,State->Selected) ?
+                TEXT("潜伏中。伏兵の威力＋25％、敵の士気−25・混乱。動くと潜伏解除。"):
+                TEXT("通常の急襲。敵の士気−12・隙。森で潜伏してから使うと強化。");
         Option.bSelected = Tactic == Selected; Option.bUnique = Info.unique;
         Option.bUsed = Info.unique && J.chain.signatureUsed[State->Selected];
         Option.Cost = FString::Printf(TEXT("消費%d / 必要士気%d・兵150%s"), Info.moraleCost, FMath::Max(15, Info.moraleCost),

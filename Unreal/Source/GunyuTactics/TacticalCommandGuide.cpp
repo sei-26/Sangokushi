@@ -1,5 +1,6 @@
 #include "TacticalTrial.h"
 #include "TacticalState.h"
+#include "TacticalAmbushRead.h"
 using namespace frontline;
 
 // This is a view of the current command state. It never advances a cycle,
@@ -30,12 +31,22 @@ void ATacticalField::BuildCommandGuide()
     if(State->bRealtimeStepping || State->bRealtimeChainRequested)
     { Text=TEXT("命令を実行中。完了を待って、次の一手を選ぼう。");return; }
     if(H.OpeningOrder.Action==EOpeningOrderAction::Solo)
-    { Text=TEXT("迷ったら右の「託す」で一隊から。策に触れると参加する隊が分かる。");return; }
+    {
+        Text=gunyuambush::OfferedInChain(*State) ?
+            TEXT("森の伏兵を活かすなら、右の「連鎖」で誘導から一気に攻めよう。"):
+            TEXT("迷ったら右の「託す」で一隊から。策に触れると参加する隊が分かる。");
+        return;
+    }
     if(H.bGuardOrder)
     { Text=TEXT("固守中。戦法を使うには「固守解除」から。行動済みなら周期を進めよう。");return; }
     if(H.OfficerReply.Speaker>=0)
     {
         const auto& Card=H.BattleChoices[0];
+        if(State->BattleChoices[0].orders.front().tactic==ChainTactic::Ambush && !gunyuambush::Hidden(J,Card.Actor))
+        {
+            Text=TEXT("未行動の")+Card.Officers+TEXT("は潜伏していない。右の「単独」で隙を作れる。");
+            return;
+        }
         Text=TEXT("未行動の")+Card.Officers+TEXT("が「")+Card.Techniques+TEXT("」を提案。右の「単独」で任せよう。");
         return;
     }
