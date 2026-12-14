@@ -1,4 +1,5 @@
 ﻿#include "TacticalGroundAtmosphere.h"
+#include "TacticalRankBreak.h"
 namespace gunyuatmosphere
 {
     TArray<FCloud> GroundDust(const TArray<FVisualUnit>& Units,const FBattleBeat* Beat,float P)
@@ -27,6 +28,15 @@ namespace gunyuatmosphere
             }
             const bool ActualLoss=Combat && (Beat->Kind==EBattleCue::Enemy || Id==Beat->Target) && U.Loss>0 && Beat->After[Id].Troops<Beat->Before[Id].Troops;
             if(!ActualLoss || P<.48f || P>=.94f) continue;
+            const auto Break=gunyubreak::Read(Beat,U,P);
+            if(Break.Active()) for(int I=0;I<10;++I)
+            {
+                const float T=Break.Phase(P,I);
+                const float Strength=FMath::Sin(T*PI);
+                if(Strength<.01f) continue;
+                const FVector Drift=Break.Offset(FVector::ZeroVector,I,T);
+                Out.Add({U.Position+Drift,FVector(.70,.53,.35)*Strength,8+T*28});
+            }
             const float Age=FMath::Clamp((P-.48f)/.46f,0.f,1.f);
             const float Fade=FMath::SmoothStep(0.f,.12f,Age)*(1-FMath::SmoothStep(.50f,1.f,Age));
             for(int I=0;I<14;++I)

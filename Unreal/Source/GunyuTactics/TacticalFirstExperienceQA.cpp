@@ -26,6 +26,21 @@ bool ATacticalController::PrepareFirstExperiencePreview(int Phase,int Road)
         DeployNovelPlan();ResetBattleCamera();
         if(!Field->Presentation().bBattle) return false;
     }
+    int FinishView=0;
+    if(Phase==2 && Road==0 && FParse::Value(FCommandLine::Get(),TEXT("ChainFinish="),FinishView))
+    {
+        if(FinishView<0 || FinishView>3) return false;
+        if(FinishView==3)
+        {
+            const auto First=Field->Presentation().OpeningOrder;
+            if(!Field->UseFirstStrike(First.SoloVersion,First.SoloTarget)) return false;
+            Field->Issue(ETacticalCommand::Skip);
+        }
+        if(!Field->UseBattleChoice(1,Field->Presentation().BattleChoiceVersion)) return false;
+        Field->AdvancePresentation(FinishView==0 ? 5.1f:FinishView==1 ? 8.08f:15.f);
+        NovelElapsed=1000;
+        return FinishView<2 ? Field->IsPlaying():!Field->IsPlaying();
+    }
     if(Phase>=3 && Road==0)
     {
         const auto First=Field->Presentation().OpeningOrder;

@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalCinematicStyle.h"
+#include "TacticalChainFinish.h"
 #include "TacticalState.h"
 FTacticCinematicRead ATacticalField::ReadTacticCinema() const
 {
@@ -15,7 +16,7 @@ FTacticCinematicRead ATacticalField::ReadTacticCinema() const
     R.Impact=R.bResolved ? FMath::SmoothStep(.48f,.53f,P)*(1-FMath::SmoothStep(.81f,.98f,P)) : 0;
     // The next officer is already part of the player's queued plan. Never read
     // the next kind, success, reason or After snapshot for this handoff.
-    if(B->Kind!=EBattleCue::Stop && P>.81f && State->Beats.IsValidIndex(State->BeatIndex+1))
+    if(B->Kind!=EBattleCue::Stop && R.bResolved && State->Beats.IsValidIndex(State->BeatIndex+1))
     {
         const auto& Next=State->Beats[State->BeatIndex+1];const int Id=Next.Actor;
         if(Id>=0 && Id<3 && VisualUnits().IsValidIndex(Id) && VisualUnits()[Id].Id==Id && VisualUnits()[Id].Troops>0)
@@ -49,5 +50,14 @@ FTacticCinematicRead ATacticalField::ReadTacticCinema() const
     else if(!A.bPressured && Z.bPressured) R.Secondary+=TEXT(" / 隙");
     if(A.bGuarded && !Z.bGuarded) R.Secondary+=TEXT(" / 固守解除");
     if(!A.Position.Equals(Z.Position)) R.Secondary+=TEXT(" / 押し返し");
+    if(State->BeatIndex==State->Beats.Num()-1 && B->Combo>=2)
+    {
+        const auto End=gunyufinish::Read(State->Beats);
+        if(End.Kind!=gunyufinish::EResult::None)
+        {
+            R.Secondary=FString::Printf(TEXT("%s　／　連鎖合計 −%d兵"),*End.Caption(),End.Loss);
+            if(End.Kind==gunyufinish::EResult::Defeated) R.Accent=FLinearColor(1.f,.76f,.24f);
+        }
+    }
     return R;
 }

@@ -38,7 +38,12 @@ namespace gunyuresponse
             const bool Opened=A.bGuarded && !Z.bGuarded,Pressured=!A.bPressured && Z.bPressured;
             Meaningful=Loss>0 || Moved || Disordered || Opened || Pressured || Z.Morale<A.Morale;
             const auto Impact=gunyutacticimpact::Read(*B,U);
-            if(!Impact.Line.IsEmpty())
+            if(B->Combo>=2 && Z.bEnemy && Z.Troops==0)
+            {
+                R.Caption=A.Name+TEXT("を撃破");
+                Say(TEXT("やったぞ！　皆の力だ。"),TEXT("軍師殿、狙いどおりだ。"),TEXT("見たか軍師！　仕留めたぜ！"));
+            }
+            else if(!Impact.Line.IsEmpty())
             { R.Caption=Impact.Caption;R.Line=Impact.Line; }
             else if(!Meaningful)
             {
@@ -74,8 +79,23 @@ namespace gunyuresponse
         }
         if(Meaningful && B->Combo>=2) R.Caption=FString::Printf(TEXT("%d連鎖成立 / "),B->Combo)+R.Caption;
         R.Weight=FMath::SmoothStep(.48f,.55f,P)*(1-FMath::SmoothStep(.92f,.995f,P));
-        // A queued ally acknowledges the CURRENT result; their own outcome is unknown.
-        if(Meaningful && P>.81f && Next>=0 && Next<3 && Next!=Id && Known(U,Next) && !U[Next].bEnemy && U[Next].Troops>0)
+        // Address a queued ally at impact, then give them the last word.
+        // Only the current result and the queued officer's identity are public.
+        const bool Handoff=Meaningful && Next>=0 && Next<3 && Next!=Id && Known(U,Next) && !U[Next].bEnemy && U[Next].Troops>0;
+        if(Handoff && B->SupportGoal<0 && Known(B->After,B->Target) && B->After[B->Target].Troops>0)
+        {
+            if(Id==0 && Next==1 && B->Kind==EBattleCue::Lure && !B->Before[B->Target].Position.Equals(B->After[B->Target].Position))
+                R.Line=TEXT("雲長、引きつけたぞ！　あとは頼んだ！");
+            if(Id==1 && Next==2 && B->Kind==EBattleCue::Ambush && B->After[B->Target].Troops<B->Before[B->Target].Troops)
+            {
+                const auto& A=B->Before[B->Target];const auto& Z=B->After[B->Target];
+                if(A.NativeTacticLeft>0) R.Line=TEXT("翼徳、敵の備えはまだ効いているぞ！");
+                else if(!A.bDisordered && Z.bDisordered) R.Line=TEXT("翼徳、敵の列が乱れたぞ！　今だ！");
+                else if(B->Before[Id].bConcealed) R.Line=TEXT("軍師の仕込みが決まった。翼徳、今だ！");
+                else R.Line=TEXT("翼徳、隙ができた。行くぞ！");
+            }
+        }
+        if(Handoff && P>.81f)
         {
             const TCHAR* Replies[]={TEXT("この機、受け取った！"),TEXT("うむ、次は私が！"),TEXT("次は俺だ！")};
             R.ReplyActor=Next;R.Reply=U[Next].Name+TEXT("「")+Replies[Next]+TEXT("」");

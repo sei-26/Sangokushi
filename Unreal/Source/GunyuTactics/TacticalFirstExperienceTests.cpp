@@ -2,6 +2,7 @@
 #include "TacticalState.h"
 #include "TacticalOfficerReply.h"
 #include "TacticalTeamProposal.h"
+#include "TacticalChainFinish.h"
 #include "JourneySave.hpp"
 #include "JourneyPreludeOpening.hpp"
 using namespace frontline;
@@ -178,6 +179,64 @@ bool ATacticalField::FirstExperienceSmokeTest()
         if(!Check(State->Journey.mission==YellowTurbanMission && State->Journey.CurrentPledge()==JourneyPledge::Preserve,
             TEXT("the same vow reaches the actual next historical battle"))) return false;
     }
+    for(bool Skip:{false,true})
+    {
+        Issue(ETacticalCommand::Restart);
+        if(!ChooseFirstRoad(0)) return false;
+        Issue(ETacticalCommand::Deploy);State->bNoPlayback=false;
+        const int Initial=State->Journey.world.armies[3].troops;
+        if(!Check(UseBattleChoice(1,Presentation().BattleChoiceVersion) && IsPlaying() &&
+            gunyufinish::SmokeTest(State->Beats),TEXT("chain result, split, regroup and invalid histories"))) return false;
+        if(Skip) Issue(ETacticalCommand::Skip);
+        else
+        {
+            AdvancePresentation(5.1f);
+            const auto Relay=ReadTacticCinema();
+            const auto Call=gunyuresponse::Read(CurrentBeat(),VisualUnits(),BeatProgress(),Relay.NextActor);
+            if(!Check(Relay.NextActor==2 && Relay.Relay==0 && Call.Line.Contains(TEXT("翼徳")) &&
+                Call.Reply.IsEmpty() && !gunyuresponse::Read(CurrentBeat(),VisualUnits(),BeatProgress()).Line.Contains(TEXT("翼徳")),
+                TEXT("Guan Yu calls only a queued Zhang Fei without prematurely showing the reply"))) return false;
+            AdvancePresentation(1.8f);
+            if(!Check(!ReadTacticCinema().Secondary.Contains(TEXT("連鎖合計")),TEXT("no victory before contact"))) return false;
+            AdvancePresentation(1.18f);
+            const auto Hit=ReadTacticCinema();
+            if(!Check(Hit.Secondary.Contains(TEXT("撃破")) && Hit.Secondary.Contains(FString::FromInt(Initial)),
+                TEXT("the third hit counts actual losses only"))) return false;
+            AdvancePresentation(12);
+        }
+        if(!Check(gunyufinish::OpeningVictory(State->Journey) && Presentation().Journey.BattleResponse.Num()==3 &&
+            Presentation().Journey.BattleResponse[1].Text.Contains(TEXT("翼徳")),TEXT("earned opening conversation"))) return false;
+        if(!Check(ExportSession(After) && ImportSession(After) && gunyufinish::OpeningVictory(State->Journey) &&
+            Presentation().Journey.BattleResponse.Num()==3 && Presentation().Journey.BattleResponse[2].Text.Contains(TEXT("伏兵")),
+            TEXT("earned conversation survives reload"))) return false;
+        if(!Skip) Before=After;
+        else if(!Check(Before==After,TEXT("skipping does not alter the victory"))) return false;
+    }
+    Issue(ETacticalCommand::Restart);
+    if(!ChooseFirstRoad(0)) return false;
+    Issue(ETacticalCommand::Deploy);
+    const auto Solo=Presentation().OpeningOrder;
+    if(!UseFirstStrike(Solo.SoloVersion,Solo.SoloTarget)) return false;
+    Issue(ETacticalCommand::Skip);
+    if(!UseBattleChoice(1,Presentation().BattleChoiceVersion)) return false;
+    AdvancePresentation(15);
+    if(!Check(gunyufinish::OpeningVictory(State->Journey) && Presentation().Journey.BattleResponse.Num()==3 &&
+        Presentation().Journey.BattleResponse[1].Text.Contains(TEXT("行くぞ")),TEXT("the two-man finish gets its own exchange"))) return false;
+    Issue(ETacticalCommand::Restart);
+    if(!ChooseFirstRoad(0)) return false;
+    Issue(ETacticalCommand::Deploy);
+    if(State->BattleChoices.size()<2 || State->BattleChoices[1].orders.size()!=3) return false;
+    State->Orders=State->BattleChoices[1].orders;State->Orders.pop_back();Refresh();
+    Issue(ETacticalCommand::Execute);
+    if(RealtimePaused()) Issue(ETacticalCommand::RealtimePause);
+    AdvanceRealtime(.1f);
+    if(!Check(IsPlaying() && State->Beats.Num()==2 && gunyufinish::Read(State->Beats).Kind==gunyufinish::EResult::Disorder,
+        TEXT("the first two hands actually cause disorder"))) return false;
+    AdvancePresentation(15);
+    if(!Check(State->Journey.stage==JourneyStage::Battle && !ReadMissionResponse().Line.IsEmpty() &&
+        !gunyufinish::OpeningVictory(State->Journey) && !State->Journey.chain.spent[2],
+        TEXT("a surviving target leaves Zhang Fei available after the two-hand recap"))) return false;
+    UE_LOG(LogTemp,Display,TEXT("GUNYU_CHAIN_FINISH: PASS (actual damage, timing, split, regroup, two victories, ongoing battle, skip, reload)"));
     bRealtimeCommand=Mode;bGrandHistoricalBattles=Grand;bStartWithCouncil=Council;bLegacyJourney=Legacy;
     State->bNoPlayback=Playback;bPauseOnBattleAlert=Alerts;bStartOnStandardDifficulty=Standard;FirstMission=Mission;EnemyPolicy=Policy;Issue(ETacticalCommand::Restart);
     UE_LOG(LogTemp,Display,TEXT("GUNYU_FIRST_EXPERIENCE: PASS (real road choices, paid deployment, exact solo tactic, reservations, normal playback, actual victory, optional conversation, keyboard safety, saved once-only vow and next chapter)"));

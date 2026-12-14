@@ -4,6 +4,7 @@
 #include "JourneyCampaignSupport.hpp"
 #include "JourneyCouncil.hpp"
 #include "JourneyStrategyLegacy.hpp"
+#include "TacticalChainFinish.h"
 void ATacticalField::BuildEpisodePresentation()
 {
     const auto& J=State->Journey;
@@ -58,6 +59,20 @@ void ATacticalField::BuildEpisodePresentation()
             auto Hero=Response(3,JourneyText(frontline::StrategyLegacyMemory(J,3)));
             Journey.BattleResponse.Add(MoveTemp(Hero));
             Journey.CampaignChange=JourneyText(frontline::StrategyLegacyOutcome(J.battleReview,J.won));return;
+        }
+        if(gunyufinish::OpeningVictory(J))
+        {
+            if(J.lastChain.completed==2)
+            {
+                Journey.BattleResponse.Add(Response(2,TEXT("雲長！　おまえが『今だ』の『い』って言った時にゃ、もう俺は走ってたぜ！")));
+                Journey.BattleResponse.Add(Response(1,TEXT("……私が言ったのは『行くぞ』だ。よく合わせたな、翼徳。")));
+                Journey.BattleResponse.Add(Response(3,TEXT("二人とも、後ろを見てくれ。さっきまで泣いてた子が、手を振ってるぞ。")));
+                return;
+            }
+            Journey.BattleResponse.Add(Response(2,TEXT("軍師、早く旗を振ってくれよ！　馬より先に俺が飛び出すとこだったぜ。")));
+            Journey.BattleResponse.Add(Response(1,TEXT("一息早ければ、森から出てきた兄者に突っ込んでいたぞ、翼徳。")));
+            Journey.BattleResponse.Add(Response(3,TEXT("……俺も、早く振りたかったよ。関羽の伏兵が動くまで、旗を握る手が震えてた。")));
+            return;
         }
         int Preferred=-1;
         if(J.HasCoalitionBattle() && J.won && J.battleReview.grand.coalition.rescuedOn && J.battleReview.grand.coalition.reliefReturned>0)

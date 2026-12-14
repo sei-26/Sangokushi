@@ -4,6 +4,7 @@
 #include "JourneyEpisode.hpp"
 #include "JourneyCouncilStage.hpp"
 #include "TacticalTacticImpact.h"
+#include "TacticalChainFinish.h"
 #include "Components/AudioComponent.h"
 
 using namespace frontline;
@@ -174,6 +175,9 @@ void ATacticalField::BeginPlayback()
 void ATacticalField::FinishPlayback(bool bShowMissionResponse)
 {
     if (CueAudio) CueAudio->Stop();
+    const auto Finish=gunyufinish::Read(State->Beats);
+    if(Finish.Kind!=gunyufinish::EResult::None)
+        State->Report=FString::Printf(TEXT("%d連鎖　%s　／　敵兵 −%d\n"),State->Beats.Num(),*Finish.Caption(),Finish.Loss)+State->Report;
     if(bShowMissionResponse)
     {
         PublishMissionResponse();

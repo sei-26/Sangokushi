@@ -9,6 +9,7 @@
 #include "JourneyLuoyangGate.hpp"
 #include "TacticalCinematicStyle.h"
 #include "TacticalTacticImpact.h"
+#include "TacticalChainFinish.h"
 FMissionProgress ATacticalField::CaptureMissionProgress() const
 {
     const auto& J=State->Journey;FMissionProgress P;
@@ -81,6 +82,8 @@ void ATacticalField::PublishMissionResponse()
         Response=gunyumission::Read(&Beat,ReadRetryDefensePayoff(Beat));
         if(Response.Line.IsEmpty()) Response=gunyumission::ReadDuty(Beat);
     }
+    if(Response.Line.IsEmpty() && State->Journey.stage==frontline::JourneyStage::Battle)
+        Response=gunyufinish::Exchange(State->Beats,gunyufinish::Read(State->Beats));
     if(Response.Line.IsEmpty()) return;
     State->MissionResponse=MoveTemp(Response);State->MissionResponseRemaining=4.5f;
     const auto* Path=gunyuresponse::SoundPath(State->MissionResponse.Sound);

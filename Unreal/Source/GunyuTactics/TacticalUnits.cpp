@@ -1,6 +1,7 @@
 ﻿#include "TacticalInfantry.h"
 #include "TacticalTrial.h"
 #include "TacticalWeaponMotion.h"
+#include "TacticalRankBreak.h"
 #include "TacticalState.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "ProceduralMeshComponent.h"
@@ -63,7 +64,10 @@ void ATacticalField::RenderUnits()
         if (Unit.Id < 0 || (Unit.Troops <= 0 && !IsPlaying())) continue;
         auto& Cloth = Unit.bEnemy ? EnemyParts : AllyParts;
         const int FirstCloth=Cloth.Num();
-        const auto Motion=gunyumotion::Read(Unit,State->Units,Beat,BeatProgress());
+        const float Progress=BeatProgress();
+        const auto Break=gunyubreak::Read(Beat,Unit,Progress);
+        auto Motion=gunyumotion::Read(Unit,State->Units,Beat,Progress);
+        if(Break.bRouted) Motion.March=FMath::SmoothStep(.48f,.64f,Progress);
         const FRotator Heading=Motion.Facing.Rotation();
         if (Unit.bTransport)
         {
@@ -80,21 +84,27 @@ void ATacticalField::RenderUnits()
             continue;
         }
         gunyuinfantry::FBatches Body;
-        const int Count=gunyucompany::RepresentativeCount(Unit);
+        const int Count=gunyucompany::RepresentativeCount(Break.bRouted ? Beat->Before[Unit.Id]:Unit);
         for(int Soldier=0;Soldier<Count;++Soldier)
         {
+            const float Phase=Break.Active() ? Break.Phase(Progress,Soldier):0.f;
+            if(Break.bRouted && Phase>=1.f) continue;
             const auto Equipment=gunyucompany::Equipment(Unit,Soldier,Count);
             const auto Pose=gunyuweapon::Pose(Motion,Equipment,Soldier,Unit.Id,State->VisualTime);
-            FVector Base=Unit.Position+Heading.RotateVector(gunyumotion::FormationOffset(Motion,Soldier,Count));
+            const FVector Local=Heading.RotateVector(gunyumotion::FormationOffset(Motion,Soldier,Count));
+            const FVector Drift=Break.Active() ? Break.Offset(Local,Soldier,Phase):FVector::ZeroVector;
+            FVector Base=Unit.Position+Local+Drift;
             Base.Z=SurfaceHeight(Base);
-            if(Unit.Troops<=0) { Cloth.Add(FTransform(Heading,Base+FVector(0,0,5),FVector(.30,.16,.08)));continue; }
+            if(Unit.Troops<=0 && !Break.bRouted) { Cloth.Add(FTransform(Heading,Base+FVector(0,0,5),FVector(.30,.16,.08)));continue; }
+            const FRotator Facing=Break.bRouted && !Drift.IsNearlyZero() ?
+                FQuat::Slerp(Heading.Quaternion(),Drift.Rotation().Quaternion(),FMath::Min(1.f,Phase*3.f)).Rotator():Heading;
             const float Stature=Motion.Stature;
             if(Unit.bCavalry)
             {
-                Horse(HorseParts,Base,Heading,FMath::Max(Motion.March,Motion.Advance),State->VisualTime*15.f+Soldier*1.8f);
+                Horse(HorseParts,Base,Facing,FMath::Max(Motion.March,Motion.Advance),State->VisualTime*15.f+Soldier*1.8f);
                 Base.Z+=27.f;
             }
-            gunyuinfantry::Soldier(Body,Pose,Base,Heading.Quaternion(),Equipment.VisualScale,Stature,Equipment);
+            gunyuinfantry::Soldier(Body,Pose,Base,Facing.Quaternion(),Equipment.VisualScale,Stature,Equipment);
         }
         Cloth.Append(Body.Cloth);IronParts.Append(Body.Iron);SkinParts.Append(Body.Skin);PoleParts.Append(Body.Poles);
         ArmourParts.Append(Body.Armour);HelmetParts.Append(Body.Helmets);ShieldParts.Append(Body.Shields);
@@ -105,6 +115,7 @@ void ATacticalField::RenderUnits()
         const auto Tint=gunyucompany::Livery(Unit);
         for(int I=0;I<Body.Capes.Num();++I) CapeColors.Append({Tint.R,Tint.G,Tint.B});
         for(int I=FirstCloth;I<Cloth.Num();++I) Colors.Append({Tint.R,Tint.G,Tint.B});
+        if(Unit.Troops<=0) continue;
         const FVector Top=gunyucompany::StandardPoint({0,0});
         FVector StandardBase=Unit.Position+Heading.RotateVector(FVector(Top.X,Top.Y,0));StandardBase.Z=SurfaceHeight(StandardBase);
         PoleParts.Add(FTransform(Heading,StandardBase+FVector(0,0,71),FVector(.023,.023,1.42)));
