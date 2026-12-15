@@ -146,7 +146,9 @@ namespace frontline
                 const auto& e=r.events[i];
                 if(i==3 && (e.tactic!=ChainTactic::Feint || (e.success && e.combo!=4) ||
                    e.enemy!=r.events[2].enemy || e.enemy!=r.events[0].enemy || e.enemy!=r.events[1].enemy ||
-                   r.events[2].tactic!=ChainTactic::Breakthrough || r.events[2].from==r.events[2].to ||
+                   r.events[2].tactic!=ChainTactic::Breakthrough ||
+                   (r.events[2].from==r.events[2].to && (r.events[2].setupPercent!=125 || r.events[2].combo!=3 ||
+                    !Campaign::Valid(r.events[2].from))) ||
                    (e.army!=r.events[0].army && e.army!=r.events[1].army))) return false;
                 if(!Enum(e.tactic,7) || !Range(e.damage,0,100000) || !Range(e.combo,0,4) ||
                    (e.setupPercent!=100 && e.setupPercent!=125)) return false;

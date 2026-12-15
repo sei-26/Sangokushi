@@ -49,6 +49,12 @@ FChainDesk::FPath FChainDesk::Forecast(const StrategistJourney& J,const std::vec
     for(const auto& E:Read.events)
     {
         P.Used|=1<<E.army;P.Cost+=TacticChain::Definition(E.tactic).moraleCost;
+        if(E.tactic==ChainTactic::Breakthrough && E.setupPercent==125 && Campaign::Valid(E.from))
+        {
+            if(E.from==E.to) P.PinActor=E.army;
+            P.Downhill=J.world.tiles[P.Tile[E.army]].terrain==Terrain::Mountain &&
+                J.world.tiles[E.from].terrain!=Terrain::Mountain;
+        }
         for(const auto& C:E.changes)
         {
             if(C.army==Target)
@@ -96,7 +102,9 @@ void FChainDesk::Rebuild(const StrategistJourney& J)
             {
                 Status[A]=TEXT("追撃の好機！");
                 auto Effect=FString::Printf(TEXT("−%d%s"),Plan.Left-After.Left,After.Left ? TEXT(" 隙"):TEXT(" 撃破"));
-                Options.Add({Seq.back(),TEXT("追撃"),Effect,TEXT("押し出した敵にもう一撃。士気10を使い、牽制が火力175％に。"),MoveTemp(After)});
+                Options.Add({Seq.back(),TEXT("追撃"),Effect,Plan.PinActor>=0 ?
+                    TEXT("足止めした敵に追撃。士気10で火力175％。"):
+                    TEXT("押し出した敵にもう一撃。士気10を使い、牽制が火力175％に。"),MoveTemp(After)});
                 continue;
             }
         }
@@ -126,12 +134,16 @@ void FChainDesk::Rebuild(const StrategistJourney& J)
                 {
                     Effect=FString::Printf(TEXT("−%d"),Plan.Left-After.Left);
                     if(!After.Left) Effect+=TEXT(" 撃破");
+                    else if(After.PinActor==A) Effect+=TEXT(" 拘束");
+                    else if(After.Downhill && T==ChainTactic::Breakthrough) Effect+=TEXT(" 下り");
                     else if(After.Enemy!=Plan.Enemy) Effect+=TEXT(" 押出");
                     else if(!Plan.Disorder && After.Disorder) Effect+=TEXT(" 混乱");
                     else if(!Plan.Gap && After.Gap) Effect+=TEXT(" 隙");
                 }
                 FString Note;
-                if(T==ChainTactic::Breakthrough && Seq.size()==3 && After.Enemy!=Plan.Enemy && After.Left>0)
+                if(After.PinActor==A && After.Left) Note=TEXT("川岸・山際で足止め。両隊は動かず、敵に混乱と隙。");
+                else if(T==ChainTactic::Breakthrough && After.Downhill) Note=TEXT("高所からの突破。混乱なしでも敵を押し出せる。");
+                if(T==ChainTactic::Breakthrough && Seq.size()==3 && (After.Enemy!=Plan.Enemy || After.PinActor==A) && After.Left>0)
                 {
                     FString Names;
                     for(int I=0;I<2;++I)
@@ -142,8 +154,10 @@ void FChainDesk::Rebuild(const StrategistJourney& J)
                         if(!Names.IsEmpty()) Names+=TEXT("・");
                         Names+=Officer[Seq[I].army];
                     }
-                    Note=Names.IsEmpty() ? FString(TEXT("押し出した先で追撃できる味方がいない。")):
+                    Note=Names.IsEmpty() ? FString(TEXT("追撃できる味方が隣にいない。")):
                         Names+TEXT("が追撃できる！　四手目は火力175％。");
+                    if(After.PinActor==A) Note=TEXT("足止め成功の見込み。")+Note;
+                    else if(After.Downhill) Note=TEXT("高所から押し出す。")+Note;
                 }
                 if(After.Enemy!=Plan.Enemy && After.Left>0)
                 {
@@ -184,10 +198,15 @@ void FChainDesk::Rebuild(const StrategistJourney& J)
         else if(J.world.MapDistance(Pos,Start)>1) Status[A]=TEXT("ここなら届く！");
         else Status[A]=FString::Printf(TEXT("士気 %d"),J.world.armies[A].morale);
     }
-    Hint=Orders.size()==3 && Options.Num() ? TEXT("追撃の好機！　緑の武将を一人選ぶと、士気10でもう一撃。"):
+    const int Break=Find(2,ChainTactic::Breakthrough);
+    Hint=Orders.size()==3 && Options.Num() && Plan.PinActor>=0 ? TEXT("足止めから追撃へ。隣の武将を一人選ぶと士気10でもう一撃。"):
+        Orders.size()==3 && Options.Num() ? TEXT("追撃の好機！　緑の武将を一人選ぶと、士気10でもう一撃。"):
+        Orders.size()==4 && Plan.PinActor>=0 ? TEXT("四連鎖！　足止めした敵に追撃する。"):
         Orders.size()==4 ? TEXT("四連鎖！　押し出した敵を迎え撃つ。"):
         Plan.Left==0 ? TEXT("撃破の見込み。発動すれば、この順で武将たちが動く。"):
         Options.IsEmpty() ? TEXT("ここまでの策で発動するか、一手戻って組み直そう。"):
+        Break>=0 && Options[Break].After.PinActor==2 ? TEXT("川岸・山際で突破すると、敵をその場で足止めできる。"):
+        Break>=0 && Options[Break].After.Downhill ? TEXT("張飛が高所にいる。敵の混乱を待たずに突破できる。"):
         Plan.Lines.IsEmpty() ? TEXT("戦法に触れて結果を予測。クリックで一手ずつ追加。"):
         Plan.Disorder && Find(2,ChainTactic::Breakthrough)>=0 ? TEXT("敵が混乱。張飛の突破で押し出せる。"):
         Find(1,ChainTactic::Ambush)>=0 && J.chain.concealed[1] ? TEXT("関羽の伏兵が届く。森から敵の列を崩せる。"):

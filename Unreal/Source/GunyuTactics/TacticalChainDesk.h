@@ -16,6 +16,8 @@ struct FChainDesk
         FString Results[3];
         int Enemy=-1,Left=0,Loss=0,Cost=0,Used=0;
         bool Disorder=false,Gap=false;
+        int PinActor=-1;
+        bool Downhill=false;
         TArray<int> Route;
         TArray<FString> Lines;
     };

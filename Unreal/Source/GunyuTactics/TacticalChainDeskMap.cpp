@@ -142,6 +142,15 @@ int32 SChainDeskMap::OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRe
         Line({Tip-Dir*12+Side*7,Tip,Tip-Dir*12-Side*7},Tint,5,6);
     };
     for(int K=1;K<P.Route.Num();++K) Arrow(P.Route[K-1],P.Route[K],Gold);
+    if(P.PinActor>=0)
+    {
+        const auto Dir=(Point(P.Enemy)-Point(P.Tile[P.PinActor])).GetSafeNormal();
+        const FVector2f Side(-Dir.Y,Dir.X);
+        const auto Wall=Point(P.Enemy)+Dir*49;
+        Line({Wall-Side*28,Wall+Side*28},Black,11,5);
+        Line({Wall-Side*28,Wall+Side*28},Gold,5,6);
+        Line({Wall-Side*24+Dir*10,Wall+Side*24+Dir*10},Gold,3,6);
+    }
     if(P.Route.Num()>1 && P.Enemy!=D->Start) Text(TEXT("起点"),Point(D->Start),Gold,13,7);
     for(const auto& O:D->Others) Text(O.Name.Left(4),Point(O.Tile),Vermilion,14,8);
     for(int A=0;A<3;++A) if(P.Tile[A]>=0)
@@ -177,7 +186,7 @@ int32 SChainDeskMap::OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRe
         }
     }
     Box(Target,FVector2f(57,52),Black,10);
-    Text(!P.Left ? TEXT("撃破"):P.Disorder ? TEXT("混乱"):P.Gap ? TEXT("隙"):TEXT("敵"),Target-FVector2f(0,11),Vermilion,15,11);
+    Text(!P.Left ? TEXT("撃破"):P.PinActor>=0 ? TEXT("拘束"):P.Disorder ? TEXT("混乱"):P.Gap ? TEXT("隙"):TEXT("敵"),Target-FVector2f(0,11),Vermilion,15,11);
     Text(FString::FromInt(P.Left),Target+FVector2f(7,12),FLinearColor::White,14,11);
     // The preview never announces a hit. Only the selected combo multiplier
     // and predicted losses appear on the planning board.

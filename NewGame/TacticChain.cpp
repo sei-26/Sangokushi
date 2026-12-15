@@ -154,12 +154,14 @@ namespace frontline
 			if (pursuit)
 			{
 				const auto& push=result.events.back();
-				if (push.from==push.to || !Living(world,order.enemy) ||
+				// A prepared breakthrough with no displacement pinned its victim.
+				if ((push.from==push.to && push.setupPercent!=125) || !Living(world,order.enemy) ||
 				    world.MapDistance(world.armies[order.army].tile,push.to)!=1)
 					break;
 			}
 			auto event = Apply(world, order, result.completed + 1, battlefield);
-			if (pursuit && event.success) event.reason=U"挟撃追撃！　押し出された敵を迎え撃った。"+event.reason;
+			if (pursuit && event.success) event.reason=(result.events.back().from==result.events.back().to ?
+			    U"挟撃追撃！　足止めした敵に畳みかけた。" : U"挟撃追撃！　押し出された敵を迎え撃った。")+event.reason;
 			result.events.push_back(event);
 			if (!event.success)
 				break; // Unspent followers remain available for a new plan.

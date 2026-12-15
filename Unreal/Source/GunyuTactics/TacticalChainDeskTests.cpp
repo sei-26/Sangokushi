@@ -15,6 +15,12 @@ bool ATacticalController::ChainDeskQA(int Steps,bool Run)
     if(Run && (!ChainDesk->Test(*Field,Steps,true) || !PrepareFirstExperiencePreview(2,0))) return false;
     ChainDesk=MakeShared<FChainDesk>();
     const bool OK=ChainDesk->Test(*Field,Run ? 4:Steps,Run);
+    if(Run && OK)
+    {
+        if(!PrepareFirstExperiencePreview(2,0)) return false;
+        ChainDesk=MakeShared<FChainDesk>();
+        return ChainDesk->Test(*Field,7,true);
+    }
     if(Steps==6) ChainDesk.Reset();
     return OK;
 }
@@ -34,8 +40,31 @@ bool FChainDesk::Test(ATacticalField& Field,int Steps,bool Run)
         for(int A=0;A<4;++A) J.world.armies[A].tile=J.world.armies[A].target=Formation[A];
         J.world.armies[3].troops=3900;J.world.armies[3].morale=95;
         J.chain.concealed[1]=false;J.RefreshIntelligence();S.Target=3;Field.Refresh();
+        const bool Pin=Steps==7;
+        if(Pin)
+        {
+            const std::vector<ChainOrder> Solo={{2,3,T::Breakthrough,-1}};
+            const auto Flat=J.Preview(Solo);
+            J.world.tiles[Formation[2]].terrain=Terrain::Mountain;
+            const auto Hill=J.Preview(Solo);
+            J.world.tiles[Formation[4]].terrain=Terrain::Mountain;
+            const auto Slope=J.Preview(Solo);
+            J.world.tiles[Formation[4]].terrain=Terrain::Bridge;
+            const auto Bridge=J.Preview(Solo);
+            if(!Check(Flat.completed==1 && Flat.events[0].to==Formation[3] &&
+                Hill.completed==1 && Hill.events[0].to==Formation[4] &&
+                Slope.completed==1 && Slope.events[0].to==Formation[3] && Slope.events[0].setupPercent==125 &&
+                Bridge.completed==1 && Bridge.events[0].to==Formation[4] && J.world.armies[3].morale==95 &&
+                !J.chain.disordered[3],TEXT("downhill, slope, bridge and immutable forecast"))) return false;
+            J.world.tiles[Formation[2]].terrain=Terrain::Plain;
+            J.world.tiles[Formation[4]].terrain=Terrain::River;
+            J.RefreshIntelligence();Field.Refresh();
+        }
         if(!Check(Begin(Field) && Add(0,T::Feint) && Add(1,T::Disrupt) && Add(2,T::Breakthrough) &&
-            Plan.Enemy==Formation[4] && Options.Num()==2,TEXT("both flankers can reach landing"))) return false;
+            Plan.Enemy==Formation[Pin ? 3:4] && Options.Num()==2 &&
+            (!Pin || (Plan.PinActor==2 && Plan.Tile[2]==Formation[2] && Plan.Gap && Plan.Disorder && Plan.Route.Num()==1)),
+            TEXT("both flankers can reach displaced or pinned enemy"))) return false;
+        if(Pin && !Run) return true;
         if(!Run && Steps==5) return true;
         const int Left=Plan.Left;
         auto Blocked=Orders;
@@ -68,6 +97,11 @@ bool FChainDesk::Test(ATacticalField& Field,int Steps,bool Run)
         Field.Issue(ETacticalCommand::Skip);
         if(!Check(Field.ExportSession(Before) && Field.ImportSession(Before) && Field.ReadChainReview().Completed==4 &&
             Field.ReadChainReview().Damage==Strength-Plan.Left,TEXT("four hands survive reload"))) return false;
+        const auto& Restored=Field.State->Journey.world.armies;
+        const auto Review=Field.ReadChainReview();
+        if(Pin && !Check(Restored.size()>3 && Restored[3].tile==Formation[3] && Restored[2].tile==Formation[2] &&
+            Review.Rows.IsValidIndex(3) && Review.Rows[3].Link.Contains(TEXT("足止め")),TEXT("bank pursuit survives reload in place"))) return false;
+        if(Pin) UE_LOG(LogTemp,Display,TEXT("GUNYU_TERRAIN_PIN: PASS"));
         UE_LOG(LogTemp,Display,TEXT("GUNYU_PURSUIT: PASS"));
         return true;
     }

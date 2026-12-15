@@ -71,18 +71,37 @@ namespace frontline
 				}
 				break;
 			case ChainTactic::Breakthrough:
-				if (victim.arm != Arm::Transport && (disordered[order.enemy] || victim.morale <= 60))
+			{
+				const bool downhill = battlefield && world.tiles[actor.tile].terrain == Terrain::Mountain &&
+				    world.tiles[victim.tile].terrain != Terrain::Mountain;
+				if (victim.arm != Arm::Transport && (downhill || disordered[order.enemy] || victim.morale <= 60))
 				{
 					event.setupPercent = 125;
 					const int push = PushTile(world, order.army, order.enemy);
+					if (battlefield && Campaign::Valid(push))
+					{
+						const auto back = world.tiles[push].terrain;
+						if (back == Terrain::River || (back == Terrain::Mountain && world.tiles[victim.tile].terrain != Terrain::Mountain))
+						{
+							// A public terrain stop never queries a hidden occupant.
+							disordered[order.enemy] = true;
+							pressured[order.enemy] = true;
+							damage = actor.troops / 6 + leadership * 2;
+							moraleLoss = 20;
+							event.reason = back == Terrain::River ? U"川岸で足止め。" : U"山際で足止め。";
+							event.reason += U"両隊はその場に残り、敵に混乱と隙。士気20低下。";
+							break;
+						}
+					}
 					if (!Free(world, push)) return fail(U"押し出す先が塞がれている。後続の戦法は保留した。");
 					actor.tile = actor.target = victim.tile; victim.tile = victim.target = push; moved[order.army] = true;
 				}
 				damage = actor.troops / 6 + leadership * 2; moraleLoss = 15;
-				event.reason = event.setupPercent > 100
+				event.reason = downhill && event.setupPercent > 100 ? U"高所から駆け下り、威力25％増。敵を１マス押し出した。" : event.setupPercent > 100
 				    ? U"崩れた隊列を突破。仕込みで威力25％増。敵を１マス押し出し、空いた場所へ進んだ。"
 				    : U"単独で正面へ突撃。士気15低下。混乱中か士気60以下なら威力25％増と押し出し。";
 				break;
+			}
 			case ChainTactic::Feint:
 				damage = actor.troops / 16 + leadership / 2; moraleLoss = 12; pressured[order.enemy] = true;
 				event.reason = U"牽制で敵の隙を作った。士気12低下。この指揮の間、崩し・青龍偃月をつなげられる。";

@@ -83,7 +83,14 @@ namespace gunyureview
                         if(Inspired && Consumed) { Row.Link+=FString::Printf(TEXT(" 第%d手の鼓舞も攻撃に活用した。"),P+1);break; }
                     }
             }
-            if(I==3 && E.success) {Row.Tactic=TEXT("追撃");Row.Link=TEXT("突破で押し出した敵が隣に来たので、もう一度だけ牽制を放った。");}
+            if(E.success && E.tactic==T::Breakthrough && E.setupPercent==125 && E.from==E.to)
+                Row.Link=TEXT("川岸・山際で足止め。両隊はその場に残り、敵に混乱と隙を与えた。");
+            if(I==3 && E.success)
+            {
+                Row.Tactic=TEXT("追撃");
+                Row.Link=Result.events[2].from==Result.events[2].to ? TEXT("足止めした敵の隣から、再び牽制を放った。"):
+                    TEXT("突破で押し出した敵が隣に来たので、もう一度だけ牽制を放った。");
+            }
             R.Rows.Add(MoveTemp(Row));if(!E.success) break;
         }
         R.bAvailable=!R.Rows.IsEmpty();
