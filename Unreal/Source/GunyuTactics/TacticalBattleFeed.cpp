@@ -6,6 +6,7 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Notifications/SProgressBar.h"
 using namespace gunyuui;
 void ATacticalController::BuildBattleFeed(TSharedRef<SCanvas> Canvas)
 {
@@ -92,5 +93,50 @@ void ATacticalController::BuildBattleFeed(TSharedRef<SCanvas> Canvas)
               [Label([this] { return Field->Presentation().Report; },15)]]]
         + SVerticalBox::Slot().AutoHeight().Padding(0,2,0,0)[Tools];
     // Leave three full result lines next to the reply at the 720p layout.
-    AddBattlePanel(Canvas,FVector2D(16,gunyucommandlayout::FeedTop),FVector2D(gunyucommandlayout::FeedWidth,gunyucommandlayout::FeedHeight),Feed,4);
+    auto Cinema=[this] { return Field->ReadTacticCinema(); };
+    auto Compact=[this,Cinema] { return !bDetailedBattle && bTacticCinema && Cinema().bVisible; };
+    auto Report=SNew(STacticalChrome).Padding(4)
+        .Visibility_Lambda([this,Compact] { return Field->Presentation().Journey.bVisible || Compact() ?
+            EVisibility::Collapsed:EVisibility::Visible; })[Feed];
+    InputPanels.Add(Report);
+    Canvas->AddSlot().Position(FVector2D(16,gunyucommandlayout::FeedTop))
+        .Size(FVector2D(gunyucommandlayout::FeedWidth,gunyucommandlayout::FeedHeight))[Report];
+
+    // Use only the same observed handoff as the spoken response. No future
+    // outcome, combo bonus or target is revealed by the playback controls.
+    auto Strip=SNew(SHorizontalBox)
+        .Visibility_Lambda([this,Compact] { return !Field->Presentation().Journey.bVisible && Compact() ?
+            EVisibility::Visible:EVisibility::Collapsed; })
+        + SHorizontalBox::Slot().FillWidth(1).HAlign(HAlign_Left)
+          [SNew(STacticalChrome).Padding(FMargin(10,6)).Accent(Gold)
+           [SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+              [PortraitWidget([Cinema] { return Cinema().Actor; },46,60)]
+            + SHorizontalBox::Slot().AutoWidth().Padding(12,0).VAlign(VAlign_Center)
+              [SNew(SBox).WidthOverride(296)
+               [SNew(SVerticalBox)
+                + SVerticalBox::Slot().AutoHeight()
+                  [Label([Cinema] { const auto C=Cinema();return C.Officer+TEXT("　")+C.Tactic; },19)]
+                + SVerticalBox::Slot().AutoHeight()
+                  [Label([Cinema] { return Cinema().Chain; },14,Gold)]
+                + SVerticalBox::Slot().AutoHeight().Padding(0,5,0,0)
+                  [SNew(SBox).HeightOverride(4)
+                   [SNew(SProgressBar).Style(&ProgressStyle()).Percent_Lambda([this] { return Field->BeatProgress(); })
+                    .FillColorAndOpacity_Lambda([Cinema] { return FSlateColor(Cinema().Accent); })]]]]
+            + SHorizontalBox::Slot().AutoWidth()
+              [SNew(SHorizontalBox)
+               .Visibility_Lambda([Cinema] { return Cinema().NextActor>=0 ? EVisibility::HitTestInvisible:EVisibility::Collapsed; })
+               + SHorizontalBox::Slot().AutoWidth().Padding(4,0,10,0).VAlign(VAlign_Center)
+                 [Label([] {return FString(TEXT("次の手"));},14,Gold)]
+               + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                 [PortraitWidget([Cinema] {return Cinema().NextActor;},38,50)]
+               + SHorizontalBox::Slot().AutoWidth().Padding(8,0).VAlign(VAlign_Center)
+                 [Label([Cinema] {return Cinema().NextOfficer;},18)]]]]
+        + SHorizontalBox::Slot().AutoWidth().Padding(12,0,0,0).VAlign(VAlign_Center)
+          [SNew(SBox).WidthOverride(170).HeightOverride(46)
+           .Visibility_Lambda([this] {return Field->bRealtimeCommand ? EVisibility::Visible:EVisibility::Collapsed;})
+           [Button([] {return TEXT("演出をスキップ");},[this] {Field->Issue(ETacticalCommand::Skip);},
+             [this] {return Field->CanIssue(ETacticalCommand::Skip);},true,15)]];
+    Canvas->AddSlot().Position(FVector2D(16,808)).Size(FVector2D(780,76))[Strip];
+    InputPanels.Add(Strip);
 }

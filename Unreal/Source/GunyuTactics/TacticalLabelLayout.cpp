@@ -64,7 +64,8 @@ void ATacticalController::LayoutMapLabels()
         if(bEnemyDetailsOpen)
         { const float Top=gunyucommandlayout::EnemyDetailTop(bDetailedBattle);Occupied.Add(FSlateRect(16,Top,716,Top+gunyucommandlayout::EnemyDetailHeight)); }
     }
-    Occupied.Add(FSlateRect(16,gunyucommandlayout::FeedTop,16+gunyucommandlayout::FeedWidth,gunyucommandlayout::FeedTop+gunyucommandlayout::FeedHeight));
+    if(!WideShot || bDetailedBattle)
+        Occupied.Add(FSlateRect(16,gunyucommandlayout::FeedTop,16+gunyucommandlayout::FeedWidth,gunyucommandlayout::FeedTop+gunyucommandlayout::FeedHeight));
     const bool MarchVisible=gunyumarch::Selected(H) && !Field->IsPlaying() && !bBattleLogOpen && !bMarchPlanOpen;
     if(MarchVisible)
         for(const auto& Point:H.MarchPoints)

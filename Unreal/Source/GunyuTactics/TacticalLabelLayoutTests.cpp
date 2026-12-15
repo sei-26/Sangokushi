@@ -32,7 +32,8 @@ bool ATacticalController::LabelLayoutSmokeTest(bool bExerciseInput)
         if(!Check(P.X>=16 && P.Y>=174 && R.Right<=1256.5 && R.Bottom<=712.5,TEXT("labels stay inside the playable view and clear of the command panel"))) return false;
         if(!bDetailedBattle && !bTacticPickerOpen &&
             !Check(!gunyumaplabel::Intersects(R,FSlateRect(16,gunyucommandlayout::EnemyTop,16+gunyucommandlayout::EnemyWidth,gunyucommandlayout::EnemyTop+gunyucommandlayout::EnemyHeight)),TEXT("nameplates remain clear of the normal observed-enemy read"))) return false;
-        if(!Check(!gunyumaplabel::Intersects(R,FSlateRect(16,gunyucommandlayout::FeedTop,16+gunyucommandlayout::FeedWidth,gunyucommandlayout::FeedTop+gunyucommandlayout::FeedHeight)),TEXT("nameplates remain clear of the report and command guide"))) return false;
+        if((bDetailedBattle || !bTacticCinema || !Field->ReadTacticCinema().bVisible) &&
+            !Check(!gunyumaplabel::Intersects(R,FSlateRect(16,gunyucommandlayout::FeedTop,16+gunyucommandlayout::FeedWidth,gunyucommandlayout::FeedTop+gunyucommandlayout::FeedHeight)),TEXT("nameplates remain clear of the report and command guide"))) return false;
         if(bEnemyDetailsOpen && !Field->Presentation().Position.bVisible && (!bTacticCinema || Field->ReadMissionResponse().Weight<=.001f))
         {
             const float Top=gunyucommandlayout::EnemyDetailTop(bDetailedBattle);
