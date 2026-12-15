@@ -48,6 +48,8 @@ namespace gunyuactivity
             if(PartnerVisible && (Attack(B->Kind) || B->Kind==EBattleCue::Lure)) R.Partner=B->Target;
             if(B->Kind==EBattleCue::March) R.Caption=P<.18f ? TEXT("進軍準備"):V.Motion>.01f ? TEXT("進軍中"):TEXT("到着・整列");
             else if(B->Kind==EBattleCue::Lure) R.Caption=P<.82f ? TEXT("誘導・後退"):TEXT("誘導・整列");
+            else if(B->Combo==4 && B->Kind==EBattleCue::Feint)
+            { R.Caption=P<.48f ? TEXT("追撃・構え"):P<.82f ? TEXT("挟撃追撃"):TEXT("追撃・帰陣"); R.Color=FLinearColor(1,.52f,.92f); }
             else R.Caption=Name(B->Kind)+(P<.32f ? TEXT("・構え"):P<.48f ? TEXT("・発動"):P<.82f ? TEXT("・実行"):TEXT("・復帰"));
         }
         else if(Target && B->Kind==EBattleCue::Lure) { R.Caption=P<.38f ? TEXT("追撃準備"):P<.86f ? TEXT("追撃中"):TEXT("追撃・整列");R.Partner=B->Actor; }

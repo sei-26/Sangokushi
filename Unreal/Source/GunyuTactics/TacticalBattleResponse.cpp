@@ -43,6 +43,11 @@ namespace gunyuresponse
                 R.Caption=A.Name+TEXT("を撃破");
                 Say(TEXT("やったぞ！　皆の力だ。"),TEXT("軍師殿、狙いどおりだ。"),TEXT("見たか軍師！　仕留めたぜ！"));
             }
+            else if(B->Combo==4 && B->Kind==EBattleCue::Feint && Loss>0)
+            {
+                R.Caption=TEXT("挟撃追撃");
+                Say(TEXT("ここへ来ると、君には読めていたんだな！"),TEXT("軍師殿、見事に我らの間へ誘い込んだな。"),TEXT("おっと、こっちにも俺がいるぜ！"));
+            }
             else if(!Impact.Line.IsEmpty())
             { R.Caption=Impact.Caption;R.Line=Impact.Line; }
             else if(!Meaningful)

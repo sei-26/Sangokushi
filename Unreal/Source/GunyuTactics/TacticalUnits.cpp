@@ -87,11 +87,13 @@ void ATacticalField::RenderUnits()
         const int Count=gunyucompany::RepresentativeCount(Break.bRouted ? Beat->Before[Unit.Id]:Unit);
         for(int Soldier=0;Soldier<Count;++Soldier)
         {
-            const float Phase=Break.Active() ? Break.Phase(Progress,Soldier):0.f;
-            if(Break.bRouted && Phase>=1.f) continue;
             const auto Equipment=gunyucompany::Equipment(Unit,Soldier,Count);
             const auto Pose=gunyuweapon::Pose(Motion,Equipment,Soldier,Unit.Id,State->VisualTime);
             const FVector Local=Heading.RotateVector(gunyumotion::FormationOffset(Motion,Soldier,Count));
+            // Sweep through the ranks from the contact side, then settle before playback ends.
+            const float Front=FMath::Clamp(float(Local.Dot(Break.Away))/160.f+.5f,0.f,1.f);
+            const float Phase=Break.Active() ? Break.Phase(Progress-.05f*Front,Soldier):0.f;
+            if(Break.bRouted && Phase>=1.f) continue;
             const FVector Drift=Break.Active() ? Break.Offset(Local,Soldier,Phase):FVector::ZeroVector;
             FVector Base=Unit.Position+Local+Drift;
             Base.Z=SurfaceHeight(Base);

@@ -212,7 +212,8 @@ void ATacticalField::RenderEffects()
             {
                 const float Age=(Progress-.48f)/.37f;
                 const bool Final=Beat->Combo>=3;
-                for(int K=0;K<(Final ? 40:22);++K)
+                const bool Pursuit=Beat->Combo==4 && Beat->Kind==EBattleCue::Feint;
+                for(int K=0;K<(Pursuit ? 26:Final ? 40:22);++K)
                 {
                     const float A=K*2.39996f;
                     const FVector Dir(FMath::Cos(A),FMath::Sin(A),0);
@@ -225,9 +226,10 @@ void ATacticalField::RenderEffects()
                         const float Height=28+U*(160+27*(K%7))-U*U*212;
                         return Center+Dir*R+FVector(0,0,Height);
                     };
-                    const auto Head=At(T),Tail=At(FMath::Max(0.f,T-.13f));
-                    const auto W=(Side+FVector(0,0,.54f))*(Final ? 3.3f:2.4f)*(1-T);
-                    const auto Tint=Final ? FLinearColor(1,.49f+.06f*(K%6),.09f,1-T):FLinearColor(.24f,1,.79f,1-T);
+                    const auto Head=At(T),Tail=At(FMath::Max(0.f,T-.045f-.019f*(K%4)));
+                    const auto W=(Side+FVector(0,0,.54f))*(Final ? 2.3f:1.7f)*(1-T);
+                    const auto Tint=Pursuit && K%2 ? FLinearColor(1,.22f,.74f,1-T):
+                        Final ? FLinearColor(1,.49f+.06f*(K%6),.09f,1-T):FLinearColor(.24f,1,.79f,1-T);
                     Quad(Tail-W*.2,Tail+W*.2,Head+W,Head-W,Tint);
                 }
             }

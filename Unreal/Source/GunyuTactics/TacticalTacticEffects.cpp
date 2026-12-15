@@ -41,6 +41,35 @@ void gunyufx::Tactic(const FBattleBeat& B,const TArray<FVisualUnit>& U,float P,F
     const FVector Forward=(Target-Actor).GetSafeNormal2D(),Across(-Forward.Y,Forward.X,0);
     if(B.Kind==EBattleCue::AzureDragon || B.Kind==EBattleCue::SerpentRoar)
         gunyufx::Signature(B,U,P,Quad);
+    else if(B.Kind==EBattleCue::Feint && B.Combo==4 && U[B.Target].Loss>0)
+    {
+        // Two staggered, tapering crescents cross over the actual point of contact.
+        for(int Pass=0;Pass<2;++Pass)
+        {
+            const float Age=T-Pass*.09f;
+            if(Age<=0 || Age>=.86f) continue;
+            const float Head=FMath::Min(1.f,Age*2.35f);
+            const float Tail=FMath::Max(0.f,(Age-.23f)/.63f);
+            const float Fade=1-FMath::SmoothStep(.38f,.86f,Age);
+            auto Point=[&](float Uv)
+            {
+                const float V=2*FMath::Lerp(Tail,Head,Uv)-1;
+                return Target+Forward*(V*145)+Across*((Pass ? 1:-1)*V*88)+FVector(0,0,55-65*V*V);
+            };
+            const FVector Normal=(FVector::UpVector+Across*(Pass ? -.6:.6)).GetSafeNormal();
+            for(int Layer=0;Layer<2;++Layer)
+            {
+                const auto Tint=Layer ? FLinearColor(1,.96f,.76f,Fade):
+                    (Pass ? FLinearColor(1,.52f,.05f,.85f*Fade):FLinearColor(.93f,.08f,.58f,.85f*Fade));
+                auto Width=[&](float V){return Normal*((Layer ? 3.f:10.f)*Fade*FMath::Sin(PI*V));};
+                for(int I=0;I<24;++I)
+                {
+                    const float A=I/24.f,Z=(I+1)/24.f;
+                    Quad(Point(A)-Width(A),Point(A)+Width(A),Point(Z)+Width(Z),Point(Z)-Width(Z),Tint);
+                }
+            }
+        }
+    }
     else if(B.Kind==EBattleCue::Lure || B.Kind==EBattleCue::Feint)
     {
         // Retreat/feint leaves blue wakes on the acting unit, not sword blows on the enemy.

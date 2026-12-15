@@ -63,5 +63,5 @@ void ATacticalField::SetActionView(FVector Camera)
     if(Camera.ContainsNaN()) return;
     const bool Changed=!State->bHasActionCamera || !Camera.Equals(State->ActionCamera,.05);
     State->ActionCamera=Camera;State->bHasActionCamera=true;
-    if(Changed) RenderStandards();
+    if(Changed) { UpdateFoliageReadability();RenderStandards(); }
 }

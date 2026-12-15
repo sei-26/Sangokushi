@@ -2,6 +2,8 @@
 #include "TacticalState.h"
 #include "TacticalChainReview.h"
 #include "TacticalChainFinish.h"
+#include "TacticalBattleResponse.h"
+#include "TacticalRankBreak.h"
 
 bool ATacticalController::ChainDeskQA(int Steps,bool Run)
 {
@@ -49,6 +51,14 @@ bool FChainDesk::Test(ATacticalField& Field,int Steps,bool Run)
         if(!Check(Commit(Field) && S.Beats.Num()==4 && J.lastChain.completed==4 && J.lastChain.events.back().comboPercent==175 &&
             J.chain.spent[0] && J.world.armies[0].morale==Morale-20 && J.world.armies[3].troops==Plan.Left &&
             gunyufinish::Read(S.Beats).Loss==Strength-Plan.Left,TEXT("paid follow-up matches public preview"))) return false;
+        const auto& Last=S.Beats.Last();
+        auto Victim=Last.After[Last.Target];
+        Victim.Loss=Last.Before[Last.Target].Troops-Victim.Troops;
+        if(!Check(gunyubreak::Read(&Last,Victim,.62f).Active() &&
+            gunyuresponse::Read(&Last,Last.After,.62f).Caption.Contains(TEXT("挟撃追撃")),
+            TEXT("fourth strike breaks ranks and acknowledges pursuit"))) return false;
+        Victim.Loss=0;
+        if(!Check(!gunyubreak::Read(&Last,Victim,.62f).Active(),TEXT("no recoil without loss"))) return false;
         if(!Run)
         {
             float Time=0;for(int I=0;I<3;++I) Time+=S.Beats[I].Duration;

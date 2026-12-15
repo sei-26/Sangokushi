@@ -31,7 +31,8 @@ namespace gunyubreak
             !B->Before.IsValidIndex(Unit.Id) || !B->After.IsValidIndex(Unit.Id)) return {};
         const auto& A=B->Before[Unit.Id];const auto& Z=B->After[Unit.Id];
         if(A.Id!=Unit.Id || Z.Id!=Unit.Id || !A.bEnemy || !Z.bEnemy || A.Troops<=Z.Troops ||
-            (Z.Troops>0 && (A.bDisordered || !Z.bDisordered))) return {};
+            (Z.Troops>0 && (A.bDisordered || !Z.bDisordered) &&
+             !(B->Combo==4 && B->Kind==EBattleCue::Feint))) return {};
         return {(A.Position-B->Before[B->Actor].Position).GetSafeNormal2D(),Z.Troops==0};
     }
 }
