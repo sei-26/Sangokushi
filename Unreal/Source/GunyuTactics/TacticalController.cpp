@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "Camera/CameraActor.h"
+#include "TacticalChainDesk.h"
 #include "TacticalOpeningSequence.h"
 #include "TacticalMusic.h"
 #include "TacticalMissionResponse.h"
@@ -192,7 +193,9 @@ void ATacticalController::PlayerTick(float Delta)
     if(!bModalInputBlocked && !bMarchPlanOpen && !bBattleLogOpen && WasInputKeyJustPressed(EKeys::F2)) ToggleTacticPicker();
     int FinishView=0;
     const bool bFinishCapture=bCapture && FParse::Value(FCommandLine::Get(),TEXT("ChainFinish="),FinishView);
-    if (!bFinishCapture && !bTacticImpactCapture && !bCinemaCapture && !bDecisionCapture && !bPortHandoffCapture && !bAutoDecisionCapture && !bSupportActionCapture && !bSupportComboCapture && !bDefenseCapture && !bRetryPayoffCapture && !bDutyResponseCapture && !bGrandMomentCapture && !bStrategicCapture && !bDecisionBriefCapture && !bCampaignArcCapture && !bCommandFocusCapture && !bPacingDecisionCapture && !bWarCampaignCapture && !bStrategyExperienceCapture && !bXuzhouCapture)
+    const bool Reel=bCapture && FParse::Param(FCommandLine::Get(),TEXT("GunyuChainReel"));
+    if(Reel && Frames>=180) Field->AdvancePresentation(1.f/24.f);
+    if (!Reel && !bFinishCapture && !bTacticImpactCapture && !bCinemaCapture && !bDecisionCapture && !bPortHandoffCapture && !bAutoDecisionCapture && !bSupportActionCapture && !bSupportComboCapture && !bDefenseCapture && !bRetryPayoffCapture && !bDutyResponseCapture && !bGrandMomentCapture && !bStrategicCapture && !bDecisionBriefCapture && !bCampaignArcCapture && !bCommandFocusCapture && !bPacingDecisionCapture && !bWarCampaignCapture && !bStrategyExperienceCapture && !bXuzhouCapture)
     {
         if (Field->bRealtimeCommand && !bCapture && !bSmoke && !FApp::HasFocus() && !Field->RealtimePaused())
             Field->Issue(ETacticalCommand::RealtimePause);
@@ -833,7 +836,7 @@ void ATacticalController::PlayerTick(float Delta)
         FParse::Value(FCommandLine::Get(),TEXT("CompanyOfficer="),Id);
         if(Units.IsValidIndex(Id) && Units[Id].Id>=0) { Focus=Units[Id].Position;Distance=ViewDistance=850;CameraYaw=125;CameraElevation=36;CameraPreset=-1;bTacticCinema=false; }
     }
-    if (bCapture && Frames == 130)
+    if (bCapture && !Reel && Frames == 130)
         FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("trial.png")), true, false);
     if(bCapture && Frames==7 && FParse::Param(FCommandLine::Get(),TEXT("GunyuEpisode")))
     {
@@ -1285,7 +1288,29 @@ void ATacticalController::PlayerTick(float Delta)
         UE_LOG(LogTemp,Display,TEXT("GUNYU_TACTIC_IMPACT_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
         if(!Valid){FPlatformMisc::RequestExitWithStatus(false,1);return;}
     }
-    if (bCapture && Frames == 150) FPlatformMisc::RequestExit(false);
+    if(Reel)
+    {
+        bool Ok=true;
+        if(Frames==8) Ok=ChainDeskQA(0,false);
+        if(Frames==90 || Frames==120 || Frames==150)
+        {
+            using T=frontline::ChainTactic;
+            const T Orders[]={T::Lure,T::Ambush,T::Breakthrough};
+            const int Step=(Frames-90)/30;
+            const int Choice=ChainDesk ? ChainDesk->Find(Step,Orders[Step]):-1;
+            Ok=Choice>=0 && ChainDesk->Edit(*Field,Choice);
+        }
+        if(Frames==180)
+        {
+            Ok=ChainDesk && ChainDesk->Commit(*Field);
+            ChainDesk.Reset();
+        }
+        if(!Ok) {FPlatformMisc::RequestExitWithStatus(false,1);return;}
+        if(Frames>=60 && Frames<444)
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/FString::Printf(TEXT("Reel/f%04d.png"),Frames-60)),true,false);
+        if(Frames==450) FPlatformMisc::RequestExit(false);
+    }
+    else if (bCapture && Frames == 150) FPlatformMisc::RequestExit(false);
 }
 
 void ATacticalController::EndPlay(const EEndPlayReason::Type Reason)
