@@ -38,6 +38,7 @@ struct FOpeningOrderPresentation
 };
 struct FOrderPresentation
 {
+    int EnemyFrom=-1,EnemyTo=-1;
     FString Title, Detail, ActorName, TacticName, Combo;
     int Actor = -1, Target = -1;
     bool bSuccess = false, bEvaluated = false;
@@ -258,6 +259,8 @@ struct FTacticalPresentation
         int Actor=-1,Target=-1,MomentumTargets=0;
         // Only direct attacks have a common target and comparable forecasts.
         TArray<int> Attackers;
+        TArray<FIntPoint> EnemySteps;
+        bool bCanDraft=false;
         FString Officers,Techniques,Damage,Effect,Remaining,Payment;
     };
     TArray<FBattleChoice> BattleChoices;

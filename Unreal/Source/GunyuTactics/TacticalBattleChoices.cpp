@@ -98,6 +98,10 @@ void ATacticalField::BuildBattleChoices()
         FString Payments;bool Signature=false;
         FString DisplayTactics;
         bool PreparedAmbush=false;
+        Choice.bCanDraft=State->Input==ETacticalInput::Select && !State->bConfirmWithdrawal && !State->bConfirmEndTurn;
+        const auto Preview=J.Preview(Plan.orders);
+        for(const auto& Event:Preview.events)
+            if(Event.success && Event.enemy==Plan.target) Choice.EnemySteps.Emplace(Event.from,Event.to);
         for(const auto& Order:Plan.orders)
         {
             if(!Tactics.IsEmpty()) { Tactics+=TEXT(" → ");DisplayTactics+=TEXT("→"); }
@@ -107,7 +111,6 @@ void ATacticalField::BuildBattleChoices()
             {
                 // Compare the actual step in the public preview, including the
                 // preceding lure. Setup and consecutive-hit bonuses are distinct.
-                const auto Preview=J.Preview(Plan.orders);
                 const int Step=Choice.Attackers.Num();
                 if(Step<int(Preview.events.size()) && Preview.events[Step].success)
                 {

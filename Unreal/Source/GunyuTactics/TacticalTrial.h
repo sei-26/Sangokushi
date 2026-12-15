@@ -17,6 +17,7 @@ class ACameraActor;
 struct FJourneyState;
 namespace gunyuinfantry { struct FBatches; }
 struct FChainReview;
+struct FChainDesk;
 namespace frontline { class StrategistJourney; struct JourneyWatchSnapshot; }
 namespace gunyuresponse { struct FRead; }
 namespace gunyumission { struct FSignals; }
@@ -301,6 +302,7 @@ public:
     bool bPauseOnBattleAlert = true;
 private:
     TUniquePtr<FJourneyState, FJourneyDeleter> State;
+    friend struct FChainDesk;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Ground;
     UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Soldiers;
     UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Enemies;
@@ -514,6 +516,10 @@ private:
     FVector2D TacticResultPosition() const;
     void ApplyTacticCamera(FVector& ViewFocus,float& ViewRadius,float& ViewTilt) const;
     int HoveredBattleChoice=-1,HoveredBattleChoiceVersion=-1;
+    TSharedPtr<FChainDesk> ChainDesk;
+    void BuildChainDesk(TSharedRef<class SCanvas> Canvas);
+    void OpenChainDesk();
+    bool ChainDeskQA(int Steps,bool Test);
     bool bTacticCinema=true;
     TSharedPtr<class SWidget> CinematicIntro,CinematicResult,CinematicRelay;
     TSharedPtr<class SWidget> MissionMomentPanel;

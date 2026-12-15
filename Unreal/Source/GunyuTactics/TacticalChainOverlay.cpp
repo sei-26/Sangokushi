@@ -45,13 +45,23 @@ TSharedRef<SWidget> ATacticalController::ChainPlanOverlay()
             TArray<FPlanLink> Result;const auto& H=Field->Presentation();const auto& U=Field->VisualUnits();
             if(bCapture && Frames==120) UE_LOG(LogTemp,Display,TEXT("GUNYU_MOMENTUM_OVERLAY: hover=%d version=%d/%d cards=%d units=%d blocked=%d/%d/%d"),HoveredBattleChoice,HoveredBattleChoiceVersion,H.BattleChoiceVersion,H.BattleChoices.Num(),U.Num(),!H.bBattle,H.Journey.bVisible,bEpisodeOpen);
             if(!H.bBattle || H.Journey.bVisible || Field->IsPlaying() || bSaveMenuOpen || bBattleLogOpen || bMarchPlanOpen || bTacticPickerOpen || bCampaignChronicleOpen || bEpisodeOpen) return Result;
+            auto Landing=[&](int Tile)
+            {return MapLabelPosition(Field->SurfaceLocation(Tile)+FVector(0,0,55),FVector2D::ZeroVector);};
+            auto Movement=[&](int Start,int End)
+            {
+                if(Start<0 || End<0 || Start==End) return;
+                const auto A=Landing(Start),B=Landing(End);
+                if(A.X>-1000 && B.X>-1000) Result.Add({FVector2f(A-gunyulayout::MapOrigin),FVector2f(B-gunyulayout::MapOrigin),FLinearColor(1,.68f,.15f),true});
+            };
             for(const auto& O:H.Orders)
             {
+                if(!O.bEvaluated) continue;
                 if(!U.IsValidIndex(O.Actor) || !U.IsValidIndex(O.Target)) continue;
                 const auto& A=U[O.Actor];const auto& T=U[O.Target];
                 if(A.Id<0 || T.Id<0 || A.Troops<=0 || T.Troops<=0) continue;
                 const auto From=MapLabelPosition(A.Position+FVector(0,0,55),FVector2D::ZeroVector);
-                const auto To=MapLabelPosition(T.Position+FVector(0,0,55),FVector2D::ZeroVector);
+                const auto To=O.EnemyFrom>=0 ? Landing(O.EnemyFrom):MapLabelPosition(T.Position+FVector(0,0,55),FVector2D::ZeroVector);
+                Movement(O.EnemyFrom,O.EnemyTo);
                 if(From.X<-1000 || To.X<-1000) continue;
                 const bool Selected=O.Actor==H.Selected;auto Color=gunyuchainui::Color(O);Color.A=Selected ? .95f:.4f;
                 Result.Add({FVector2f(From-gunyulayout::MapOrigin),FVector2f(To-gunyulayout::MapOrigin),Color,Selected});
@@ -61,9 +71,13 @@ TSharedRef<SWidget> ATacticalController::ChainPlanOverlay()
                 const auto& Choice=H.BattleChoices[HoveredBattleChoice];
                 if(U.IsValidIndex(Choice.Target) && U[Choice.Target].Id==Choice.Target && U[Choice.Target].bEnemy && U[Choice.Target].Troops>0)
                 {
-                    const auto To=MapLabelPosition(U[Choice.Target].Position+FVector(0,0,55),FVector2D::ZeroVector);
-                    for(const int Actor:Choice.Attackers)
+                    for(int Step=0;Step<Choice.Attackers.Num();++Step)
                     {
+                        const int Actor=Choice.Attackers[Step];
+                        if(!Choice.EnemySteps.IsValidIndex(Step)) continue;
+                        const auto Path=Choice.EnemySteps[Step];
+                        const auto To=Landing(Path.X);
+                        Movement(Path.X,Path.Y);
                         if(!U.IsValidIndex(Actor) || U[Actor].Id!=Actor || U[Actor].bEnemy || U[Actor].Troops<=0) continue;
                         const auto From=MapLabelPosition(U[Actor].Position+FVector(0,0,55),FVector2D::ZeroVector);
                         if(From.X>-1000 && To.X>-1000)

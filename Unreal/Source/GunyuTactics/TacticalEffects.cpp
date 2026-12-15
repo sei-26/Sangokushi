@@ -206,6 +206,31 @@ void ATacticalField::RenderEffects()
         if (State->Units.IsValidIndex(FocusId) && State->Units[FocusId].Id >= 0)
         {
             const FVector Center = State->Units[FocusId].Position + FVector(0, 0, 12);
+            // A short spray in world space, tied to actual troop loss.
+            if(Beat->Combo>=2 && Beat->Kind!=EBattleCue::Stop && Beat->Target==FocusId &&
+                State->Units[FocusId].bEnemy && State->Units[FocusId].Loss>0 && Progress>=.48f && Progress<.85f)
+            {
+                const float Age=(Progress-.48f)/.37f;
+                const bool Final=Beat->Combo>=3;
+                for(int K=0;K<(Final ? 40:22);++K)
+                {
+                    const float A=K*2.39996f;
+                    const FVector Dir(FMath::Cos(A),FMath::Sin(A),0);
+                    const FVector Side(-Dir.Y,Dir.X,0);
+                    const float T=Age*1.17f-.04f*(K%5);
+                    if(T<=0 || T>=1) continue;
+                    auto At=[&](float U)
+                    {
+                        const float R=22+U*(Final ? 200:138)*(.68f+.05f*(K%9));
+                        const float Height=28+U*(160+27*(K%7))-U*U*212;
+                        return Center+Dir*R+FVector(0,0,Height);
+                    };
+                    const auto Head=At(T),Tail=At(FMath::Max(0.f,T-.13f));
+                    const auto W=(Side+FVector(0,0,.54f))*(Final ? 3.3f:2.4f)*(1-T);
+                    const auto Tint=Final ? FLinearColor(1,.49f+.06f*(K%6),.09f,1-T):FLinearColor(.24f,1,.79f,1-T);
+                    Quad(Tail-W*.2,Tail+W*.2,Head+W,Head-W,Tint);
+                }
+            }
             const bool bHit = Beat->Kind == EBattleCue::Strike || Beat->Kind == EBattleCue::Disrupt;
             const float Start=bHit || bWeaponSwing ? .48f:.40f;
             const float Pulse = FMath::Clamp((Progress - Start) / (.90f-Start), 0.f, 1.f);

@@ -1,5 +1,6 @@
 ﻿#include "TacticalTrial.h"
 #include "TacticalInkStroke.h"
+#include "TacticalChainStamp.h"
 #include "TacticalCinematicStyle.h"
 #include "TacticalWidgets.h"
 #include "Widgets/SCanvas.h"
@@ -36,7 +37,18 @@ void ATacticalController::BuildTacticCinema(TSharedRef<SCanvas> Canvas)
             + SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",36))
                 .ColorAndOpacity_Lambda([Read] { return FSlateColor(Read().Accent); }).ShadowOffset(FVector2D(2,3)).ShadowColorAndOpacity(FLinearColor::Black)
                 .Text_Lambda([Read] { return FText::FromString(Read().Primary); })]
-            + SVerticalBox::Slot().AutoHeight().Padding(0,3)[Label([Read] { return Read().Secondary; },12)]];
+            + SVerticalBox::Slot().AutoHeight().Padding(0,3)[SNew(STextBlock).Text_Lambda([Read]{return FText::FromString(Read().Secondary);})
+                .Font(gunyustyle::Font(12)).ColorAndOpacity(Ink).WrapTextAt_Lambda([this]{const auto* B=Field->CurrentBeat();return B && B->Combo>=2 ? 212.f:340.f;})]];
+    Result->AddSlot()[SNew(SChainStamp).Read([this]
+    {
+        const auto* B=Field->CurrentBeat();
+        const float P=Field->BeatProgress();
+        if(!B || B->Combo<2 || B->Kind==EBattleCue::Stop || P<.48f || !B->Before.IsValidIndex(B->Target) ||
+            !B->After.IsValidIndex(B->Target)) return FChainStampRead{};
+        const auto& A=B->Before[B->Target];const auto& Z=B->After[B->Target];
+        if(!A.bEnemy || A.Id!=B->Target || Z.Id!=A.Id || A.Troops<=Z.Troops) return FChainStampRead{};
+        return FChainStampRead{B->Combo,P};
+    })];
     Result->ForceVolatile(true);Result->SetRenderOpacity(0);CinematicResult=Result;
     Canvas->AddSlot().Position_Lambda([this] { return TacticResultPosition(); }).Size(FVector2D(380,142))[Result];
 }

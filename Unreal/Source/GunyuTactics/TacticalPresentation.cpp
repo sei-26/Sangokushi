@@ -202,6 +202,7 @@ void ATacticalField::BuildPresentation()
             const auto& Event = Preview.events[Index];
             Card.bEvaluated=true;
             Card.bSuccess = Event.success;
+            if(Event.success && Card.Target>=0) { Card.EnemyFrom=Event.from;Card.EnemyTo=Event.to; }
             if(Event.success) Card.Combo=FString::Printf(TEXT("%dコンボ / %d％"),Event.combo,Event.comboPercent);
             const TCHAR* Effect = Order.tactic == ChainTactic::Feint ? TEXT("士気-12・隙")
                 : Order.tactic == ChainTactic::Breakthrough ? (Event.from!=Event.to ? TEXT("押し返す"):TEXT("正面突撃"))

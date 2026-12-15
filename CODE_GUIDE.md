@@ -1,5 +1,7 @@
 # コードを読むための地図
 
+2026-12-15・作戦図の下書きは `TacticalChainDesk.cpp` で管理。通常の手動指揮から `StrategistJourney::Preview` で見える情報だけを使い、確定時に戦況と実行可能性を照合して `DispatchQueuedChain` に渡す。`TacticalChainDeskInterface.cpp` は選択と確認、`TacticalChainDeskMap.cpp` は六角マス・移動先・地形の描画。`TacticalChainOverlay.cpp` は通常画面の戦法ごとの予測位置を結ぶ。検証は `-GunyuSmoke -GunyuChainDeskOnly`、撮影は `-GunyuCapture -GunyuSimple -FirstExperience=2 -ChainDesk=1`（0は誘導の試算、1は誘導後、2は突破の試算、3は三手を決定）。
+
 2026-12-14・`TacticalChainFinish.cpp` は同じ敵に続けて決まった二手・三手の公開兵数から実損を集計する。`TacticalCinematicRead.cpp` は最後の命中後、`TacticalPlayback.cpp` は再生終了時に参照する。`TacticalRankBreak.h` で兵と土煙の動きを同期する。初陣の戦後会話は `TacticalEpisodePresentation.cpp` で保存済みの戦法順と勝敗から復元する。`-GunyuSmoke -GunyuFirstExperienceOnly` で分岐を検査し、`-GunyuCapture -GunyuSimple -FirstExperience=2 -FirstRoad=0 -ChainFinish=0` の末尾を 0〜3 にすると、伏兵・突破・三連鎖の戦後・二連鎖の戦後を撮影できる。
 
 2026-12-14・`TacticalTeamProposal.h` が発動順と戦法から武将の台詞を決める。`TacticalBattleChoices.cpp` は戦闘予測と同じ命令列から `TeamProposal` を作る。`TacticalFirstExperience.cpp` で初陣の出陣報告に限り自動表示し、通常は `TacticalBattleFeed.cpp` が「連鎖」に触れた間だけ表示する。発見直後のひと言は `TacticalCommandGuide.cpp` が今の指揮で捕捉した対象に限って出す。テストは `-GunyuSmoke -GunyuFirstExperienceOnly` と `-GunyuSmoke -GunyuChoicesOnly`。二人の提案は `-GunyuCapture -GunyuSimple -FirstExperience=3 -FirstRoad=0 -HoverChoice=1` で撮影。

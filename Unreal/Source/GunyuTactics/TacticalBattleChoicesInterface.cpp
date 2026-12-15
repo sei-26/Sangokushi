@@ -36,8 +36,9 @@ TSharedRef<SWidget> ATacticalController::BuildBattleChoicesInterface()
       + SHorizontalBox::Slot().FillWidth(1)[Label([this]
         { const auto& H=Field->Presentation();return !H.BattleChoicePrompt.IsEmpty() ? H.BattleChoicePrompt:H.BattleChoiceTarget.IsEmpty() ? TEXT("次の一手"):H.BattleChoiceTarget; },16,Gold)]
       + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox)
-        .Visibility_Lambda([this] { const auto& H=Field->Presentation();return !H.BattleChoices.IsEmpty() && !H.BattleChoices[0].Attackers.IsEmpty() ? EVisibility::Visible:EVisibility::Collapsed; })
-        [Label([] { return TEXT("予測 ／ 押すと発動"); },13)]]];
+        .Visibility_Lambda([this] { const auto& H=Field->Presentation();return !H.BattleChoices.IsEmpty() && H.BattleChoices[0].bCanDraft ? EVisibility::Visible:EVisibility::Collapsed; })
+        [Button([] { return TEXT("連鎖を組む"); },[this] { OpenChainDesk(); },[this]
+            { return !Field->IsPlaying() && !Field->IsAutoBattle(); },true,15)]]];
     for(int Index=0;Index<2;++Index)
     {
         auto Read=[this,Index]() -> const FCard& { static const FCard Empty;const auto& H=Field->Presentation();return H.BattleChoices.IsValidIndex(Index) ? H.BattleChoices[Index]:Empty; };

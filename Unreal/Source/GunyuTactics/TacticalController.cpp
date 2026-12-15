@@ -125,6 +125,12 @@ void ATacticalController::PlayerTick(float Delta)
     if(bSmoke && Frames==0 && FParse::Param(FCommandLine::Get(),TEXT("GunyuOpeningOnly")))
     { const bool Passed=OpeningSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return; }
     if(TickOpening(Delta))return;
+    if(ChainDesk && !bCapture && !bSmoke)
+    {
+        if(WasInputKeyJustPressed(EKeys::Escape) || WasInputKeyJustPressed(EKeys::RightMouseButton))
+            ChainDesk.Reset();
+        return;
+    }
     if(!bSmoke && !bCapture && FApp::HasFocus())
     {
         if(WasInputKeyJustPressed(EKeys::F8)) Field->TogglePlaytest();
@@ -697,6 +703,12 @@ void ATacticalController::PlayerTick(float Delta)
         UE_LOG(LogTemp,Display,TEXT("GUNYU_OPENING_UPGRADE: %s"),Passed ? TEXT("PASS"):TEXT("FAIL"));
         FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return;
     }
+    if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuChainDeskOnly")))
+    {
+        const bool OK=ChainDeskQA(3,true);
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_CHAIN_DESK: %s"),OK ? TEXT("PASS"):TEXT("FAIL"));
+        FPlatformMisc::RequestExitWithStatus(false,OK ? 0:1);return;
+    }
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuFirstExperienceOnly")))
     { const bool Passed=Field->FirstExperienceSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return; }
     if(bSmoke && Frames==2 && FParse::Param(FCommandLine::Get(),TEXT("GunyuTargetOnly")))
@@ -1012,7 +1024,9 @@ void ATacticalController::PlayerTick(float Delta)
     if(bCapture && Frames==8 && FParse::Value(FCommandLine::Get(),TEXT("FirstExperience="),FirstExperience))
     {
         int Road=0;FParse::Value(FCommandLine::Get(),TEXT("FirstRoad="),Road);
-        const bool Valid=PrepareFirstExperiencePreview(FirstExperience,Road);
+        int Sketch=0;
+        const bool Valid=FParse::Value(FCommandLine::Get(),TEXT("ChainDesk="),Sketch) ?
+            ChainDeskQA(Sketch,false):PrepareFirstExperiencePreview(FirstExperience,Road);
         UE_LOG(LogTemp,Display,TEXT("GUNYU_FIRST_EXPERIENCE_CAPTURE: %s"),Valid ? TEXT("PASS"):TEXT("FAIL"));
         if(!Valid) { FPlatformMisc::RequestExitWithStatus(false,1);return; }
     }
