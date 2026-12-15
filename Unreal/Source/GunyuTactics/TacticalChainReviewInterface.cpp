@@ -15,7 +15,7 @@ void ATacticalController::BuildChainReviewInterface(TSharedRef<SCanvas> Canvas)
     Content->AddSlot().AutoHeight().Padding(0,12,0,4)[Label([this] { return ChainReviewSnapshot.IsValid() ? ChainReviewSnapshot->Summary:FString(); },23)];
     Content->AddSlot().AutoHeight().Padding(0,0,0,12)[Label([] { return TEXT("実行した手の役割・成果・つながり。閲覧中は停止し、閉じた後も停止を保つ。"); },13)];
     auto Rows=SNew(SVerticalBox);
-    for(int I=0;I<3;++I) Rows->AddSlot().AutoHeight().Padding(0,0,0,8)[ChainReviewRow(I)];
+    for(int I=0;I<4;++I) Rows->AddSlot().AutoHeight().Padding(0,0,0,8)[ChainReviewRow(I)];
     Content->AddSlot().FillHeight(1)[SNew(SScrollBox)+SScrollBox::Slot()[Rows]];
     Content->AddSlot().AutoHeight().Padding(0,12,0,4)[Label([this] { return ChainReviewSnapshot.IsValid() ? ChainReviewSnapshot->Lesson:FString(); },16,Gold)];
     auto Visibility=[this] { return bChainReviewOpen && ChainReviewSnapshot.IsValid() ? EVisibility::Visible:EVisibility::Collapsed; };

@@ -92,14 +92,14 @@ void ATacticalController::BuildChainDesk(TSharedRef<SCanvas> Canvas)
         .Visibility_Lambda([Read]{return Read().Retreats.Num()>1 ? EVisibility::Visible:EVisibility::Collapsed;})
         [Button([Read]{return FString::Printf(TEXT("誘導の退き先を変える　%d / %d"),Read().Retreat+1,Read().Retreats.Num());},
           [Edit]{Edit(FChainDesk::ChangeRetreat);})]);
-    for(int K=0;K<3;++K)
+    for(int K=0;K<4;++K)
     {
-        Put(54+300*K,746,290,54,SNew(STacticalChrome).Padding(FMargin(10,9))
+        Put(54+225*K,746,218,54,SNew(STacticalChrome).Padding(FMargin(8,10))
           [Label([Read,K]{
               const auto& D=Read();const auto& Lines=D.Display().Lines;
               return FString::Printf(TEXT("%d　%s%s"),K+1,Lines.IsValidIndex(K) ? *Lines[K]:TEXT("―"),
-                  Lines.IsValidIndex(K) && !D.Plan.Lines.IsValidIndex(K) ? TEXT("（仮）"):TEXT(""));
-          },18,Gold)]);
+                  Lines.IsValidIndex(K) && !D.Plan.Lines.IsValidIndex(K) ? TEXT(" 仮"):TEXT(""));
+          },15,Gold)]);
     }
     Put(56,820,930,58,Label([Read]{
         const auto& D=Read();const auto& P=D.Display();
@@ -110,7 +110,7 @@ void ATacticalController::BuildChainDesk(TSharedRef<SCanvas> Canvas)
     Put(985,757,184,84,Button([]{return TEXT("一手戻す");},[Edit]{Edit(FChainDesk::Undo);},HasOrder,false,18));
     Put(1184,757,362,84,SNew(SButton).ButtonStyle(&CommandStyle()).IsFocusable(false)
         .HAlign(HAlign_Center).VAlign(VAlign_Center).IsEnabled_Lambda(HasOrder)
-        .ButtonColorAndOpacity_Lambda([Read]{return FSlateColor(Read().Plan.Lines.Num()==3 ?
+        .ButtonColorAndOpacity_Lambda([Read]{return FSlateColor(Read().Plan.Lines.Num()>=3 ?
             FLinearColor(4.8f,1.9f,.72f):FLinearColor(2.6f,1.8f,1.45f));})
         .OnClicked_Lambda([this]{
             if(ChainDesk) {ChainDesk->Commit(*Field);ChainDesk.Reset();}

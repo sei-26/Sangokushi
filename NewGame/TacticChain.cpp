@@ -6,7 +6,7 @@ namespace frontline
 {
 	int TacticChain::ComboPercent(int combo)
 	{
-		return 100 + 25 * (std::clamp(combo, 1, 3) - 1);
+		return 100 + 25 * (std::clamp(combo, 1, 4) - 1);
 	}
 	bool TacticChain::Living(const Campaign& world, int army)
 	{
@@ -134,13 +134,32 @@ namespace frontline
 	ChainResult TacticChain::Resolve(Campaign& world, const std::vector<ChainOrder>& orders, bool battlefield)
 	{
 		ChainResult result;
-		if (orders.empty() || orders.size() > 3)
+		if (orders.empty() || orders.size() > 4)
 			return result;
+		if (orders.size()==4)
+		{
+			const auto& follow=orders[3];
+			if (!battlefield || follow.tactic!=ChainTactic::Feint || follow.destination!=-1 ||
+			    orders[2].tactic!=ChainTactic::Breakthrough || follow.enemy<3 ||
+			    (follow.army!=orders[0].army && follow.army!=orders[1].army)) return result;
+			for (int i=0;i<3;++i)
+				if (orders[i].enemy!=follow.enemy || orders[i].army<0 || orders[i].army>2 ||
+				    !Definition(orders[i].tactic).targetsEnemy) return result;
+		}
 		const auto count = world.armies.size();
 		for (auto* flags : {&concealed, &moved, &spent, &disordered, &pressured, &inspired, &signatureUsed}) flags->resize(count, false);
 		for (const auto& order : orders)
 		{
+			const bool pursuit=result.completed==3;
+			if (pursuit)
+			{
+				const auto& push=result.events.back();
+				if (push.from==push.to || !Living(world,order.enemy) ||
+				    world.MapDistance(world.armies[order.army].tile,push.to)!=1)
+					break;
+			}
 			auto event = Apply(world, order, result.completed + 1, battlefield);
+			if (pursuit && event.success) event.reason=U"挟撃追撃！　押し出された敵を迎え撃った。"+event.reason;
 			result.events.push_back(event);
 			if (!event.success)
 				break; // Unspent followers remain available for a new plan.

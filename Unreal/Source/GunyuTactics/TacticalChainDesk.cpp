@@ -70,7 +70,7 @@ FChainDesk::FPath FChainDesk::Forecast(const StrategistJourney& J,const std::vec
             }
         }
         P.Number[E.army]=P.Lines.Num()+1;
-        P.Lines.Add(Officer[E.army]+TEXT("　")+JourneyText(TacticChain::Name(E.tactic)));
+        P.Lines.Add(Officer[E.army]+TEXT("　")+(E.combo==4 ? FString(TEXT("追撃")):JourneyText(TacticChain::Name(E.tactic))));
         P.Results[E.army]=E.tactic==ChainTactic::Oath ? FString(TEXT("鼓舞　次撃＋20％")):
             E.tactic==ChainTactic::Lure ? FString(TEXT("敵を引き込む")):
             FString::Printf(TEXT("敵兵 −%d%s"),E.damage,E.setupPercent>100 ? TEXT("　仕込み＋25％"):TEXT(""));
@@ -88,6 +88,18 @@ void FChainDesk::Rebuild(const StrategistJourney& J)
     {
         const int Pos=Plan.Tile[A];
         if(Pos<0) {Status[A]=TEXT("退却済み");continue;}
+        if(Orders.size()==3 && Plan.Left>0 && Orders.back().tactic==ChainTactic::Breakthrough && Orders.back().army!=A)
+        {
+            auto Seq=Orders;Seq.push_back({A,Target,ChainTactic::Feint,-1});
+            auto After=Forecast(J,Seq);
+            if(After.Enemy>=0)
+            {
+                Status[A]=TEXT("追撃の好機！");
+                auto Effect=FString::Printf(TEXT("−%d%s"),Plan.Left-After.Left,After.Left ? TEXT(" 隙"):TEXT(" 撃破"));
+                Options.Add({Seq.back(),TEXT("追撃"),Effect,TEXT("押し出した敵にもう一撃。士気10を使い、牽制が火力175％に。"),MoveTemp(After)});
+                continue;
+            }
+        }
         if(Plan.Used&(1<<A)) {Status[A]=FString::Printf(TEXT("第%d手"),Plan.Number[A]);continue;}
         if(J.chain.spent[A]) {Status[A]=TEXT("行動済み");continue;}
         if(!Plan.Left) {Status[A]=TEXT("温存");continue;}
@@ -119,6 +131,20 @@ void FChainDesk::Rebuild(const StrategistJourney& J)
                     else if(!Plan.Gap && After.Gap) Effect+=TEXT(" 隙");
                 }
                 FString Note;
+                if(T==ChainTactic::Breakthrough && Seq.size()==3 && After.Enemy!=Plan.Enemy && After.Left>0)
+                {
+                    FString Names;
+                    for(int I=0;I<2;++I)
+                    {
+                        auto Extra=Seq;
+                        Extra.push_back({Seq[I].army,Target,ChainTactic::Feint,-1});
+                        if(Forecast(J,Extra).Enemy<0) continue;
+                        if(!Names.IsEmpty()) Names+=TEXT("・");
+                        Names+=Officer[Seq[I].army];
+                    }
+                    Note=Names.IsEmpty() ? FString(TEXT("押し出した先で追撃できる味方がいない。")):
+                        Names+TEXT("が追撃できる！　四手目は火力175％。");
+                }
                 if(After.Enemy!=Plan.Enemy && After.Left>0)
                 {
                     FString Reach;
@@ -158,7 +184,9 @@ void FChainDesk::Rebuild(const StrategistJourney& J)
         else if(J.world.MapDistance(Pos,Start)>1) Status[A]=TEXT("ここなら届く！");
         else Status[A]=FString::Printf(TEXT("士気 %d"),J.world.armies[A].morale);
     }
-    Hint=Plan.Left==0 ? TEXT("撃破の見込み。発動すれば、この順で武将たちが動く。"):
+    Hint=Orders.size()==3 && Options.Num() ? TEXT("追撃の好機！　緑の武将を一人選ぶと、士気10でもう一撃。"):
+        Orders.size()==4 ? TEXT("四連鎖！　押し出した敵を迎え撃つ。"):
+        Plan.Left==0 ? TEXT("撃破の見込み。発動すれば、この順で武将たちが動く。"):
         Options.IsEmpty() ? TEXT("ここまでの策で発動するか、一手戻って組み直そう。"):
         Plan.Lines.IsEmpty() ? TEXT("戦法に触れて結果を予測。クリックで一手ずつ追加。"):
         Plan.Disorder && Find(2,ChainTactic::Breakthrough)>=0 ? TEXT("敵が混乱。張飛の突破で押し出せる。"):
@@ -184,7 +212,7 @@ bool FChainDesk::Edit(const ATacticalField& Field,int Index)
 }
 bool FChainDesk::Commit(ATacticalField& Field) const
 {
-    if(!Current(Field) || Orders.empty() || Orders.size()>3) return false;
+    if(!Current(Field) || Orders.empty() || Orders.size()>4) return false;
     auto& S=*Field.State;
     if(Forecast(S.Journey,Orders).Enemy<0) return false;
     S.Selected=Orders.front().army;S.Orders=Orders;

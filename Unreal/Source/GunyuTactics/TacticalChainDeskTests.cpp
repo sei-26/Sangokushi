@@ -1,5 +1,7 @@
 #include "TacticalChainDesk.h"
 #include "TacticalState.h"
+#include "TacticalChainReview.h"
+#include "TacticalChainFinish.h"
 
 bool ATacticalController::ChainDeskQA(int Steps,bool Run)
 {
@@ -7,7 +9,12 @@ bool ATacticalController::ChainDeskQA(int Steps,bool Run)
     if(!PrepareFirstExperiencePreview(2,0)) return false;
     OpenChainDesk();
     if(!ChainDesk) {UE_LOG(LogTemp,Error,TEXT("GUNYU_DESK failed to open"));return false;}
-    return ChainDesk->Test(*Field,Steps,Run);
+    if(!Run && Steps<4) return ChainDesk->Test(*Field,Steps,false);
+    if(Run && (!ChainDesk->Test(*Field,Steps,true) || !PrepareFirstExperiencePreview(2,0))) return false;
+    ChainDesk=MakeShared<FChainDesk>();
+    const bool OK=ChainDesk->Test(*Field,Run ? 4:Steps,Run);
+    if(Steps==6) ChainDesk.Reset();
+    return OK;
 }
 bool FChainDesk::Test(ATacticalField& Field,int Steps,bool Run)
 {
@@ -16,6 +23,44 @@ bool FChainDesk::Test(ATacticalField& Field,int Steps,bool Run)
     auto Check=[](bool OK,const TCHAR* Why){if(!OK) UE_LOG(LogTemp,Error,TEXT("GUNYU_DESK: FAIL %s"),Why);return OK;};
     auto Add=[&](int A,T Kind){const int I=Find(A,Kind);return I>=0 && Edit(Field,I);};
     std::vector<std::uint8_t> Before,After;
+    if(Steps>=4)
+    {
+        using namespace frontline;
+        auto& J=S.Journey;
+        const int Formation[]={Campaign::At(10,7),Campaign::At(10,9),Campaign::At(9,8),Campaign::At(10,8),Campaign::At(11,8)};
+        for(int Cell:Formation) J.world.tiles[Cell].terrain=Terrain::Plain;
+        for(int A=0;A<4;++A) J.world.armies[A].tile=J.world.armies[A].target=Formation[A];
+        J.world.armies[3].troops=3900;J.world.armies[3].morale=95;
+        J.chain.concealed[1]=false;J.RefreshIntelligence();S.Target=3;Field.Refresh();
+        if(!Check(Begin(Field) && Add(0,T::Feint) && Add(1,T::Disrupt) && Add(2,T::Breakthrough) &&
+            Plan.Enemy==Formation[4] && Options.Num()==2,TEXT("both flankers can reach landing"))) return false;
+        if(!Run && Steps==5) return true;
+        const int Left=Plan.Left;
+        auto Blocked=Orders;
+        Blocked[2].tactic=T::Feint;
+        Blocked.push_back({0,3,T::Feint,-1});
+        if(!Check(J.Preview(Blocked).completed==0,TEXT("three hits without a push never unlock pursuit"))) return false;
+        auto Invalid=Orders;Invalid.push_back({2,3,T::Feint,-1});
+        if(!Check(J.Preview(Invalid).completed==0 && Add(1,T::Feint) && Plan.Left<Left && Options.IsEmpty() &&
+            Edit(Field,Undo) && Plan.Left==Left && Add(0,T::Feint),TEXT("pusher excluded, choose one flank"))) return false;
+        if(!Run && Steps!=6) return true;
+        const int Morale=J.world.armies[0].morale;
+        S.bNoPlayback=false;
+        if(!Check(Commit(Field) && S.Beats.Num()==4 && J.lastChain.completed==4 && J.lastChain.events.back().comboPercent==175 &&
+            J.chain.spent[0] && J.world.armies[0].morale==Morale-20 && J.world.armies[3].troops==Plan.Left &&
+            gunyufinish::Read(S.Beats).Loss==Strength-Plan.Left,TEXT("paid follow-up matches public preview"))) return false;
+        if(!Run)
+        {
+            float Time=0;for(int I=0;I<3;++I) Time+=S.Beats[I].Duration;
+            Field.AdvancePresentation(Time+S.Beats[3].Duration*.62f);
+            return Field.IsPlaying();
+        }
+        Field.Issue(ETacticalCommand::Skip);
+        if(!Check(Field.ExportSession(Before) && Field.ImportSession(Before) && Field.ReadChainReview().Completed==4 &&
+            Field.ReadChainReview().Damage==Strength-Plan.Left,TEXT("four hands survive reload"))) return false;
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_PURSUIT: PASS"));
+        return true;
+    }
     const int Lure=Find(0,T::Lure);
     const auto& Cards=Field.Presentation().BattleChoices;
     if(!Check(Cards.Num()==2 && Cards[1].bCanDraft && Cards[1].EnemySteps.Num()==3 &&

@@ -39,7 +39,7 @@ namespace gunyureview
     {
         FChainReview R;if(Result.prediction || Result.events.empty()) return R;
         using T=frontline::ChainTactic;
-        for(int I=0;I<FMath::Min(3,int(Result.events.size()));++I)
+        for(int I=0;I<FMath::Min(4,int(Result.events.size()));++I)
         {
             const auto& E=Result.events[I];FChainReviewRow Row;
             Row.Actor=E.army;Row.bSuccess=E.success;Row.Damage=E.success ? FMath::Max(0,E.damage):0;
@@ -83,6 +83,7 @@ namespace gunyureview
                         if(Inspired && Consumed) { Row.Link+=FString::Printf(TEXT(" 第%d手の鼓舞も攻撃に活用した。"),P+1);break; }
                     }
             }
+            if(I==3 && E.success) {Row.Tactic=TEXT("追撃");Row.Link=TEXT("突破で押し出した敵が隣に来たので、もう一度だけ牽制を放った。");}
             R.Rows.Add(MoveTemp(Row));if(!E.success) break;
         }
         R.bAvailable=!R.Rows.IsEmpty();

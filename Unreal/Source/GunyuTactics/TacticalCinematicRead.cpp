@@ -13,6 +13,8 @@ FTacticCinematicRead ATacticalField::ReadTacticCinema() const
     R.Intro=FMath::SmoothStep(0.f,.07f,P)*(1-FMath::SmoothStep(.28f,.43f,P));
     R.CameraWeight=FMath::SmoothStep(.06f,.28f,P)*(1-FMath::SmoothStep(.82f,.99f,P));
     R.bResolved=P>=.48f;R.bHit=R.bResolved && B->Kind!=EBattleCue::Stop;
+    if(B->Combo==4 && B->Kind==EBattleCue::Feint)
+    {R.Tactic=TEXT("追撃");R.Voice=TEXT("ここで迎え撃つ！");}
     R.Impact=R.bResolved ? FMath::SmoothStep(.48f,.53f,P)*(1-FMath::SmoothStep(.81f,.98f,P)) : 0;
     // The next officer is already part of the player's queued plan. Never read
     // the next kind, success, reason or After snapshot for this handoff.

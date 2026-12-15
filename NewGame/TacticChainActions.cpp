@@ -12,7 +12,8 @@ namespace frontline
 			return fail(U"担当部隊が戦場にいない。後続の戦法は保留した。");
 		if (!CanUse(world, order.army, order.tactic)) return fail(U"この武将は、その戦法を担当できない。");
 		const auto& definition = Definition(order.tactic);
-		if (spent[order.army]) return fail(U"担当部隊はこの指揮で戦法・攻撃を使用済み。");
+		// Resolve permits a fourth hand only for a paid flank pursuit.
+		if (spent[order.army] && combo!=4) return fail(U"担当部隊はこの指揮で戦法・攻撃を使用済み。");
 		if (definition.unique && signatureUsed[order.army]) return fail(U"固有戦法はこの戦闘ですでに使用済み。次の指揮でも回復しない。");
 		auto& actor = world.armies[order.army];
 		if (actor.troops < 150 || actor.morale < std::max(15, definition.moraleCost))

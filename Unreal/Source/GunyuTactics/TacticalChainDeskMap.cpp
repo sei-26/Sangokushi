@@ -69,7 +69,7 @@ int32 SChainDeskMap::OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRe
         const auto C=Point(Cell.Tile);const auto T=Cell.Ground;
         const bool Enemy=Cell.Tile==P.Enemy;
         const bool Ready=D->Options.ContainsByPredicate([&](const FChainDesk::FOption& O)
-            {return P.Tile[O.Order.army]==Cell.Tile && !(P.Used&(1<<O.Order.army)) && !frontline::TacticChain::Definition(O.Order.tactic).unique;});
+            {return P.Tile[O.Order.army]==Cell.Tile && (!(P.Used&(1<<O.Order.army)) || (D->Orders.size()==3 && D->Hover<0)) && !frontline::TacticChain::Definition(O.Order.tactic).unique;});
         FRandomStream Rand(1400+Cell.Tile);
         FLinearColor Base(.077f,.112f,.086f);
         if(T==Terrain::Forest) Base=FLinearColor(.022f,.088f,.072f);
@@ -162,7 +162,7 @@ int32 SChainDeskMap::OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRe
         {
             const auto StepPos=C-FVector2f(0,32);
             Box(StepPos,FVector2f(54,20),Black,9);
-            Text(Used ? FString::Printf(TEXT("第%d手"),P.Number[A]):Option->Name,StepPos,Color,12,10);
+            Text(Option && D->Hover<0 ? Option->Name:FString::Printf(TEXT("第%d手"),P.Number[A]),StepPos,Color,12,10);
         }
     }
     const auto Target=Point(P.Enemy);
@@ -194,9 +194,9 @@ int32 SChainDeskMap::OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRe
             Line({Q-FVector2f(101+(K%3)*9,0),Q+FVector2f(116,-3)},Under,19,12);
         }
         Line({Corner+FVector2f(-94,48),Corner+FVector2f(123,43)},Accent,3,13);
-        for(int K=0;K<3;++K)
+        for(int K=0;K<4;++K)
         {
-            const auto Q=Corner+FVector2f(-91+K*24,-28);
+            const auto Q=Corner+FVector2f(-91+K*21,-28);
             Line({Q+FVector2f(-3,7),Q+FVector2f(5,-8)},K<Count ? Accent:FLinearColor(.14f,.19f,.21f),14,13);
         }
         Text((D->Hover>=0 ? FString::Printf(TEXT("予測 %d手"),Count):FString::Printf(TEXT("第%d手"),Count)),Corner+FVector2f(40,-27),Accent,15,14);

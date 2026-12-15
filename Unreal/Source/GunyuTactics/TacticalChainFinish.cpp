@@ -18,7 +18,7 @@ namespace gunyufinish
     }
     FResult Read(const TArray<FBattleBeat>& Beats)
     {
-        if(Beats.Num()<2 || Beats.Num()>3) return {};
+        if(Beats.Num()<2 || Beats.Num()>4) return {};
         const int Target=Beats[0].Target;
         if(Target<3) return {};
         int Actors=0,Loss=0;
@@ -26,7 +26,8 @@ namespace gunyufinish
         for(int I=0;I<Beats.Num();++I)
         {
             const auto& B=Beats[I];
-            if(B.Target!=Target || B.Actor<0 || B.Actor>2 || (Actors&(1<<B.Actor)) ||
+            if(B.Target!=Target || B.Actor<0 || B.Actor>2 || (I<3 && (Actors&(1<<B.Actor))) ||
+                (I==3 && (B.Kind!=EBattleCue::Feint || B.Actor==Beats[2].Actor || Beats[2].Kind!=EBattleCue::Breakthrough)) ||
                 B.Kind==EBattleCue::Stop || !gunyucinema::IsTactic(B.Kind) ||
                 B.ChainStep!=I+1 || B.Combo!=I+1 || B.SupportGoal>=0) return {};
             Actors|=1<<B.Actor;
@@ -73,7 +74,7 @@ namespace gunyufinish
         gunyuresponse::FRead R;
         if(Result.Kind==EResult::None || Beats.Num()<2) return R;
         const auto& End=Beats.Last();
-        const int First=Beats[0].Actor,Last=End.Actor;
+        const int First=Beats.Num()==4 ? Beats[2].Actor:Beats[0].Actor,Last=End.Actor;
         if(!End.After.IsValidIndex(First) || End.After[First].Id!=First || End.After[First].Troops<=0) return R;
         R.Actor=Last;R.ReplyActor=First;R.Speaker=End.After[Last].Name;
         R.Caption=FString::Printf(TEXT("%d連鎖　%s　／　敵兵 −%d"),Beats.Num(),*Result.Caption(),Result.Loss);

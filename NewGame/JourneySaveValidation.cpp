@@ -127,7 +127,7 @@ namespace frontline
                 (r.preparationTracked || (!r.openingAmbushes && !r.resupplyTurn && !r.resupplyMorale && !r.postSupplySteps)) &&
                 (r.resupplyTurn || (!r.resupplyMorale && !r.postSupplySteps)) && Enum(r.resolution,11) && Range(r.endedAt,0,100) && Range(r.enemyStops,0,100) &&
                 Range(r.trafficStops,0,100) && Range(r.tacticAttempts,0,1000) &&
-                Range(r.tacticSteps,0,3000) && Range(r.longestChain,0,3) && Range(r.coordinatedOfficers,0,7) &&
+                Range(r.tacticSteps,0,3000) && Range(r.longestChain,0,4) && Range(r.coordinatedOfficers,0,7) &&
                 Range(r.confirmedDefenders,0,7) && Range(r.spentGuardFailures,0,7);
         }
         bool GuangzongReview(const JourneyBattleReview::Guangzong& g,bool allowed,int turn,bool won,const JourneyGrandBattle& grand={})
@@ -139,12 +139,16 @@ namespace frontline
         }
         bool ChainRecord(const ChainResult& r)
         {
-            if(r.prediction || r.events.size()>3) return false;
+            if(r.prediction || r.events.size()>4) return false;
             int completed=0;
             for(std::size_t i=0;i<r.events.size();++i)
             {
                 const auto& e=r.events[i];
-                if(!Enum(e.tactic,7) || !Range(e.damage,0,100000) || !Range(e.combo,0,3) ||
+                if(i==3 && (e.tactic!=ChainTactic::Feint || (e.success && e.combo!=4) ||
+                   e.enemy!=r.events[2].enemy || e.enemy!=r.events[0].enemy || e.enemy!=r.events[1].enemy ||
+                   r.events[2].tactic!=ChainTactic::Breakthrough || r.events[2].from==r.events[2].to ||
+                   (e.army!=r.events[0].army && e.army!=r.events[1].army))) return false;
+                if(!Enum(e.tactic,7) || !Range(e.damage,0,100000) || !Range(e.combo,0,4) ||
                    (e.setupPercent!=100 && e.setupPercent!=125)) return false;
                 if(e.success)
                 {
