@@ -208,7 +208,7 @@ def compose(k):
     d.rectangle((0,948,W,H),black)
     return im
 
-if sys.argv[2]=='--proof':
+if __name__=='__main__' and sys.argv[2]=='--proof':
     grid=Image.new('RGB',(1440,1080))
     for i,k in enumerate([25,61,110,162,185,207,232,254,280,305,333,352,365,385,425,508]):
         grid.paste(compose(k).resize((360,202)),(i%4*360,i//4*202))
@@ -223,27 +223,39 @@ cues=[(0,'Command',.7),(7,'Command',.62),(14,'Command',.7),
       (297,'TacticCombo2V1',.88),(297,'Impact',.68),(321,'Command',.77),
       (358,'TacticCombo3V1',1.05),(358,'Impact',.96),(396,'TacticSupportV1',.53),
       (480,'Command',.76)]
-args=[sys.argv[1],'-v','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','1920x1080',
-      '-framerate','24','-i','-','-i',str(root/'SelectedMusic/S_Music_Reika.wav')]
-points=[(0,1),(1.5,1),(1.9,.72),(3.8,.72),(4,1),(6,.8),(9.2,1.1),
-        (10.31,.78),(10.7,1),(12.37,.79),(12.7,1.08),(14.22,1.1),
-        (14.38,.04),(14.86,.04),(14.918,1.1),(16.3,1.06),(16.7,.7),(19.55,.7),(20,1.14),(24,1)]
-gain='1'
-for (a,x),(b,y) in reversed(list(zip(points,points[1:]))):
-    gain=f'if(lt(t,{b}),{x}+({y}-{x})*(t-{a})/{b-a},{gain})'
-mix=[f"[1:a]atrim=start=9.003:duration=24,asetpts=PTS-STARTPTS,asetnsamples=n=480,volume='{gain}':eval=frame,afade=t=in:d=0.02,afade=t=out:st=22.45:d=1.55[m]"]
-for i,(frame,name,level) in enumerate(cues):
-    args+=['-i',str(root/f'Audio/S_{name}.wav')]
-    mix.append(f'[{i+2}:a]volume={level},adelay={round(frame*1000/24)}:all=1[e{i}]')
-mix.append('[m]'+''.join(f'[e{i}]' for i in range(len(cues)))+
-           f'amix=inputs={len(cues)+1}:normalize=0,volume=3.6dB,alimiter=limit=0.82:level=false:latency=true,atrim=duration=24[a]')
-args+=['-filter_complex',';'.join(mix),'-map','0:v','-map','[a]','-vf',
-       'fade=in:0:3,fade=out:558:18,scale=out_color_matrix=bt709,format=yuv420p',
-       '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
-       '-c:v','libx264','-crf','16','-preset','fast','-c:a','aac','-b:a','256k','-ar','48000','-ac','2',
-       '-movflags','+faststart','-metadata','title=群雄戦線 ｜ 三手で、道を開く。',
-       '-metadata','comment=Music: 霊華ノ封刃 / Tak_mfk. Excerpt and game SFX mix. https://booth.pm/ja/items/7650812',sys.argv[2]]
-with subprocess.Popen(args,stdin=subprocess.PIPE) as enc:
-    for k in range(576):
-        enc.stdin.write(compose(k).tobytes())
-if enc.returncode: raise SystemExit(enc.returncode)
+
+def encode(render,cues,points,start,duration,trim_db=3.6):
+    args=[sys.argv[1],'-v','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','1920x1080',
+          '-framerate','24','-i','-','-i',str(root/'SelectedMusic/S_Music_Reika.wav')]
+    reuse = len(sys.argv)==4
+    if reuse:
+        args[4:args.index('-i')+2]=['-i',sys.argv[3]]
+    gain='1'
+    for (a,x),(b,y) in reversed(list(zip(points,points[1:]))):
+        gain=f'if(lt(t,{b}),{x}+({y}-{x})*(t-{a})/{b-a},{gain})'
+    mix=[f"[1:a]atrim=start={start}:duration={duration},asetpts=PTS-STARTPTS,asetnsamples=n=480,volume='{gain}':eval=frame,afade=t=in:d=0.02,afade=t=out:st={duration-1.55}:d=1.55[m]"]
+    for i,(frame,name,level) in enumerate(cues):
+        args+=['-i',str(root/f'Audio/S_{name}.wav')]
+        mix.append(f'[{i+2}:a]volume={level},adelay={round(frame*1000/24)}:all=1[e{i}]')
+    mix.append('[m]'+''.join(f'[e{i}]' for i in range(len(cues)))+
+               f'amix=inputs={len(cues)+1}:normalize=0,volume={trim_db}dB,alimiter=limit=0.82:level=false:latency=true,atrim=duration={duration}[a]')
+    args+=['-filter_complex',';'.join(mix),'-map','0:v','-map','[a]','-vf',
+           f'fade=in:0:3,fade=out:{duration*24-18}:18,scale=out_color_matrix=bt709,format=yuv420p',
+           '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
+           '-c:v','libx264','-crf','16','-preset','fast','-c:a','aac','-b:a','256k','-ar','48000','-ac','2',
+           '-movflags','+faststart','-metadata','title=群雄戦線 ｜ 三手で、道を開く。',
+           '-metadata','comment=Music: 霊華ノ封刃 / Tak_mfk. Excerpt and game SFX mix. https://booth.pm/ja/items/7650812',sys.argv[2]]
+    if reuse:
+        args[args.index('-vf'):args.index('-c:a')]=['-c:v','copy']
+        subprocess.run(args,check=True)
+        return
+    with subprocess.Popen(args,stdin=subprocess.PIPE) as enc:
+        for k in range(duration*24):
+            enc.stdin.write(render(k).tobytes())
+    if enc.returncode: raise SystemExit(enc.returncode)
+
+if __name__=='__main__':
+    points=[(0,1),(1.5,1),(1.9,.72),(3.8,.72),(4,1),(6,.8),(9.2,1.1),
+            (10.31,.78),(10.7,1),(12.37,.79),(12.7,1.08),(14.22,1.1),
+            (14.38,.04),(14.86,.04),(14.918,1.1),(16.3,1.06),(16.7,.7),(19.55,.7),(20,1.14),(24,1)]
+    encode(compose,cues,points,9.003,24)
