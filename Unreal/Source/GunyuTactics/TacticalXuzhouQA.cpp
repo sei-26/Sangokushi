@@ -164,7 +164,7 @@ bool ATacticalField::XuzhouSmokeTest()
     if(!Check(State->Journey.lastChain.completed>0,TEXT("the proposal is a real legal tactic, not a decorative suggestion"))) return false;
     }
     if(!Check(PrepareXuzhouPreview(0) && State->HUD.Journey.Context.Contains(TEXT("194年")) &&
-        State->HUD.CampaignChapters.Num()==9 && State->HUD.Journey.Episode.Title.Contains(TEXT("第三章")),TEXT("real earlier chapters unlock the new council and nine-part chronicle"))) return false;
+        State->HUD.CampaignChapters.Num()==12 && State->HUD.Journey.Episode.Title.Contains(TEXT("第三章")),TEXT("real earlier chapters unlock the new council and twelve-part chronicle"))) return false;
     std::vector<std::uint8_t> Before,After;
     if(!Check(ExportSession(Before),TEXT("council export")) ||
         !Check(Before[4]==JourneySaveVersion,TEXT("council version")) ||
@@ -194,10 +194,17 @@ bool ATacticalField::XuzhouSmokeTest()
     if(!Check(ExportSession(Before) && ImportSession(Before) && State->HUD.Journey.Episode.Title.Contains(TEXT("第三章")),TEXT("actual aftermath round-trips through save31"))) return false;
     Issue(ETacticalCommand::Continue);
     if(!Check(State->Journey.stage==JourneyStage::Complete && CanIssue(ETacticalCommand::Continue) &&
-        State->HUD.Journey.Heading.Contains(TEXT("第三章")),TEXT("Xuzhou leads to Bowang"))) return false;
-    for(int M=BowangMission;M<=ChibiMission;++M)
+        State->HUD.Journey.Heading.Contains(TEXT("第三章")),TEXT("Xuzhou leads to Xiapi"))) return false;
+    for(int M=XiapiMission;M<=ChibiMission;++M)
     {
         Issue(ETacticalCommand::Continue);
+        if(Invitation(M)!=Patron::Liu)
+        {
+            if(!Check(!PatronLabel(true).IsEmpty(),TEXT("patron offer"))) return false;
+            PickPatron(true);
+            if(!Check(ExportSession(Before) && ImportSession(Before) && State->Journey.PatronNow()==Invitation(M) &&
+                State->Journey.goal==State->Journey.Definition().goal,TEXT("save selected patron at council"))) return false;
+        }
         UE_LOG(LogTemp,Display,TEXT("GUNYU_SOUTH: council %d"),State->Journey.mission);
         if(!Check(State->Journey.mission==M && CanIssue(ETacticalCommand::Deploy),TEXT("southern council"))) return false;
         State->bNoPlayback=true;Issue(ETacticalCommand::Deploy);State->bNoPlayback=false;
@@ -211,5 +218,5 @@ bool ATacticalField::XuzhouSmokeTest()
     }
     if(!Check(State->Journey.stage==JourneyStage::Complete && !CanIssue(ETacticalCommand::Continue) &&
         ExportSession(Before) && ImportSession(Before),TEXT("Chibi ending"))) return false;
-    UE_LOG(LogTemp,Display,TEXT("GUNYU_XUZHOU: PASS (campaign to Chibi, realtime auto, chapter transitions and save33)"));return true;
+    UE_LOG(LogTemp,Display,TEXT("GUNYU_XUZHOU: PASS (campaign to Chibi, realtime auto, chapter transitions and save34)"));return true;
 }

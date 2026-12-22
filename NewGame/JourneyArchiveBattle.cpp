@@ -95,6 +95,12 @@ namespace frontline
       if(version>=24) IO(v.grandStrategyCampaign);else if(reading) v.grandStrategyCampaign=false;
       if(version>=25) (*this)(v.shortPrelude,v.yangrenStrategyCampaign);else if(reading) v.shortPrelude=v.yangrenStrategyCampaign=false;
       if(version>=26) IO(v.coalitionBattleCampaign);else if(reading) v.coalitionBattleCampaign=false;
+      if(version>=34)
+      {
+          IO(v.patrons);
+          for(int m=XiapiMission;m<=RunanMission;++m) IO(v.history[m]);
+      }
+      else if(reading && version==33 && v.mission>=8 && v.mission<=10) v.mission+=3;
       for(int m=BowangMission;m<=ChibiMission;++m)
       {
           if(version>=33) IO(v.history[m]);else if(reading) v.history[m]={};

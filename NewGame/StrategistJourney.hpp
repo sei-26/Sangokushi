@@ -113,7 +113,12 @@ namespace frontline
 		bool HasConvoy() const { return IsRescue() || Definition().kind == JourneyObjective::Escort; }
         bool HasSunJian() const { return mission==YangrenMission; }
         bool HasXuzhou() const { return campaignFlow && mission==XuzhouMission; }
-        bool SouthernCampaign() const { return campaignFlow && mission>=BowangMission && mission<=ChibiMission; }
+        std::array<Patron,ChibiMission+1> patrons{};
+        Patron PatronNow() const { return patrons[mission]; }
+        int Affinity(Patron p) const;
+        bool ChoosePatron(Patron p);
+        const JourneyMission& PatronMission() const;
+        bool SouthernCampaign() const { return campaignFlow && mission>=XiapiMission && mission<=ChibiMission; }
         bool CanMarchSouth() const { return campaignFlow && mission>=XuzhouMission && mission<ChibiMission &&
             stage==JourneyStage::Complete && history[mission].completed; }
         void MarchSouth();
@@ -173,6 +178,7 @@ namespace frontline
 		const JourneyMission& Definition() const
 		{
             if(HasCoalitionBattle()) return CoalitionGrandMission(coalitionPlan);
+            if(SouthernCampaign() && PatronNow()!=Patron::Liu) return PatronMission();
             if(mission==LuoyangMission) return LuoyangMissionDefinition(luoyangPlan,HasDepotInterception());
 			return campaignFlow ? CampaignMissionDefinition(mission,CurrentPledge()==JourneyPledge::Preserve,coalitionPlan,legacyBattlefield):MissionDefinition(mission);
 		}

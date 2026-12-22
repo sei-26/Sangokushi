@@ -33,7 +33,10 @@ void ATacticalField::BuildPreparationMap()
     { FPlanningSite Site;Site.Tile=Tile;Site.Name=Name;Site.Description=Description;for(const auto& H:Hints) Site.Hints.Add(H);Map.Sites.Add(MoveTemp(Site)); };
     if(J.SouthernCampaign())
     {
-        Add(J.goal,J.mission==BowangMission ? TEXT("林道の出口"):J.mission==ChangbanMission ? TEXT("当陽橋"):TEXT("火船の桟橋"),JourneyText(J.Definition().briefing),{});
+        Add(J.goal,J.mission==XiapiMission ? (J.PatronNow()==Patron::Cao ? TEXT("北の水門"):TEXT("西門")):
+            J.mission==GuanduMission ? (J.PatronNow()==Patron::Yuan ? TEXT("烏巣"):TEXT("曹軍の糧道")):
+            J.mission==RunanMission ? (J.PatronNow()==Patron::Yuan ? TEXT("北の谷"):TEXT("南の峠")):
+            J.mission==BowangMission ? TEXT("林道の出口"):J.mission==ChangbanMission ? TEXT("当陽橋"):TEXT("火船の桟橋"),JourneyText(J.Definition().briefing),{});
         if(J.mission==ChibiMission) Add(J.Definition().secondGoal,TEXT("旗艦"),TEXT("火計の後に確保する"),{});
     }
     else if(J.HasXuzhou())

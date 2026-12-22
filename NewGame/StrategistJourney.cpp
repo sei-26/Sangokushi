@@ -71,7 +71,7 @@ namespace frontline
 		defenseChecks = {};
 		enemyPolicy = 0;
 		won = reinforced = false;
-		withdrawn = false; promise = JourneyPromise::OpenRoad; history = {};
+		withdrawn = false; promise = JourneyPromise::OpenRoad; history = {}; patrons = {};
         coalitionPlan=CoalitionPlan::None;
         luoyangPlan=LuoyangPlan::None;
         depotInterception=false;
@@ -471,7 +471,9 @@ namespace frontline
             else if(mission==XuzhouMission)
                 Report(U"第三章 完。徐州で選んだ戦い方を記録した。曹操は兗州の急変を受けて軍を返し、劉備には徐州に残る道が開ける。だが、次に守るべき土地は遠い。");
             else if(SouthernCampaign())
-                Report(mission==BowangMission ? U"博望坡の煙が消え、六年。荊州へ南下する曹操を前に、今度は民を連れて逃げる。":
+                Report(mission==XiapiMission ? U"下邳ののち劉備は曹操と決裂。離れた仲間を追い、袁紹の陣へ。":
+                    mission==GuanduMission ? U"官渡で袁紹は敗れた。南に残った仲間を迎えに、汝南へ。":
+                    mission==RunanMission ? U"汝南から荊州へ。劉表のもとで新野を守る日々が始まった。":mission==BowangMission ? U"博望坡の煙が消え、六年。荊州へ南下する曹操を前に、今度は民を連れて逃げる。":
                     mission==ChangbanMission ? U"長坂を越え、劉備は江夏へ。諸葛亮が孫権のもとへ渡る。次の戦場は、長江。":
                     U"赤壁の夜が明けた。曹操は北へ退き、孫権と劉備はそれぞれの明日へ。ここまでの采配を戦記に残した。");
             else if(mission==YellowTurbanMission)

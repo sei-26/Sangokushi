@@ -41,7 +41,10 @@ void ATacticalField::BuildPresentation()
     HUD.Selected = State->Selected;
     HUD.GoalTile = J.goal;
     HUD.SecondGoalTile = J.Definition().secondGoal;
-    HUD.GoalLabel = J.SouthernCampaign() ? (J.mission==BowangMission ? TEXT("林道の出口"):J.mission==ChangbanMission ? TEXT("当陽橋・西詰"):J.battleReview.grand.openedOn ? TEXT("曹軍の旗艦"):TEXT("火船の桟橋")):J.HasXuzhou() ? TEXT("徐州へ続く包囲の辻"):J.HasCoalitionBattle() ? (J.coalitionPlan==CoalitionPlan::Protect ? TEXT("西岸の帰還地点"):TEXT("曹操と合流する前陣")):
+    HUD.GoalLabel = J.SouthernCampaign() ? (J.mission==XiapiMission ? (J.PatronNow()==Patron::Cao ? TEXT("北の水門"):TEXT("西門")):
+            J.mission==GuanduMission ? (J.PatronNow()==Patron::Yuan ? TEXT("烏巣"):TEXT("曹軍の糧道")):
+            J.mission==RunanMission ? (J.PatronNow()==Patron::Yuan ? TEXT("北の谷"):TEXT("南の峠")):
+            J.mission==BowangMission ? TEXT("林道の出口"):J.mission==ChangbanMission ? TEXT("当陽橋・西詰"):J.battleReview.grand.openedOn ? TEXT("曹軍の旗艦"):TEXT("火船の桟橋")):J.HasXuzhou() ? TEXT("徐州へ続く包囲の辻"):J.HasCoalitionBattle() ? (J.coalitionPlan==CoalitionPlan::Protect ? TEXT("西岸の帰還地点"):TEXT("曹操と合流する前陣")):
         J.depotInterception ? TEXT("東の撤収口"):
         J.mission==LuoyangMission ? (J.luoyangPlan==LuoyangPlan::WesternDepot ? TEXT("西の荷駄陣"):TEXT("洛陽の南門前")):
         J.HasSunJian() ? TEXT("陽人の辻"):J.mission==CoalitionMission && J.coalitionPlan==CoalitionPlan::Advance ? TEXT("董卓軍の前哨"):

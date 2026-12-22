@@ -1,5 +1,12 @@
 # コードを読むための地図
 
+2026-12-22・徐州の後は下邳、官渡、汝南、博望坡、長坂、赤壁の順。軍議の上部で今回の指揮先を選ぶ。劉備側の三将を操作しつつ、一戦ごとに別の陣営から任務を引き受けられる。烏巣救援は史実IF。戦後はF3で指揮先を確認できる。
+
+- `NewGame/JourneyMission.hpp` の `Invitation` が招く陣営を決める。`JourneyPatron.cpp` は任務、親密度、下邳から汝南までの会話を担当。`JourneySouth.cpp` は増援、勝敗、赤壁後の分岐を担当する。
+- `TacticalCouncilSceneInterface.cpp` の二つのボタンから `PickPatron` を呼ぶ。軍議中は選び直せる。出陣後は固定。親密度は過去の戦績から算出し、軍議の操作回数は数えない。
+- セーブ34に陣営と追加三戦の記録を保存。旧33の博望坡以降は番号を移し、飛ばした三戦を未収録とする。`tests/JourneyXuzhouTests.cpp` で16通りの指揮先と難易度・進路の組み合わせを確認。`-GunyuSmoke -GunyuXuzhouOnly -GunyuChibiOnly` は各軍議で招きに応じて保存・再開し、赤壁まで進む。
+
+
 2026-12-15・追撃は `NewGame/TacticChain.cpp` の Resolve で三手目の突破後に判定し、四手目として既存の牽制を実行する。戦法記録では combo 4 で識別。`-GunyuSmoke -GunyuChainDeskOnly` で初陣と追撃用の固定配置を確認する。`-GunyuCapture -GunyuSimple -FirstExperience=2 -ChainDesk=5` は二人から選べる配置、4 は追撃確定後の作戦図、6 は四撃目の再生確認用（6 の場合は `-GunyuCinema` を追加して時計を止める）。
 
 2026-12-15・作戦図の下書きは `TacticalChainDesk.cpp` で管理。通常の手動指揮から `StrategistJourney::Preview` で見える情報だけを使い、確定時に戦況と実行可能性を照合して `DispatchQueuedChain` に渡す。`TacticalChainDeskInterface.cpp` は選択と確認、`TacticalChainDeskMap.cpp` は六角マス・移動先・地形の描画。`TacticalChainOverlay.cpp` は通常画面の戦法ごとの予測位置を結ぶ。検証は `-GunyuSmoke -GunyuChainDeskOnly`、撮影は `-GunyuCapture -GunyuSimple -FirstExperience=2 -ChainDesk=1`（0は誘導の試算、1は誘導後、2は突破の試算、3は三手を決定）。

@@ -138,7 +138,7 @@ namespace frontline
         if(j.SouthernCampaign()) {
             const bool done=j.stage==JourneyStage::Complete || j.stage==JourneyStage::Debrief;
             return {j.MissionName(),done ? j.message:std::u32string(j.Definition().briefing),
-                done ? (j.mission==ChibiMission ? U"赤壁の戦いを戦記に残す":j.mission==BowangMission ? U"荊州を離れ、長坂へ":U"孫権と手を結び、赤壁へ"):j.ObjectiveProgress(),U"劉備軍の軍師"};
+                done ? (j.mission==XiapiMission ? U"曹操と袂を分かち、官渡へ":j.mission==GuanduMission ? U"敗残兵の待つ汝南へ":j.mission==RunanMission ? U"荊州に身を寄せ、博望坡へ":j.mission==ChibiMission ? U"赤壁の戦いを戦記に残す":j.mission==BowangMission ? U"荊州を離れ、長坂へ":U"孫権と手を結び、赤壁へ"):j.ObjectiveProgress(),U"劉備軍の軍師"};
         }
         if(j.HasXuzhou())
         {
@@ -146,7 +146,7 @@ namespace frontline
                 U"北の林橋か南の渡しから包囲の辻を開き、援軍を郯城へ通す。敵本陣の撃破は不要。",U"徐州へ旗を届ける軍師"};
             if(j.stage==JourneyStage::Battle) return {U"第三章 ／ 徐州救援",j.Definition().briefing,j.ObjectiveProgress(),U"徐州へ旗を届ける軍師"};
             return {U"第三章 ／ 徐州救援",j.won ? U"包囲の辻を開き、田楷の援軍を郯城へ届けた。":U"援路をつなぎ切れなかった。帰った兵と、果たせなかった役目を記録する。",
-                j.stage==JourneyStage::Complete ? U"やがて徐州を離れ、荊州へ。次は博望坡の伏兵戦。":U"城へ届いた旗と払った代償を振り返り、第三章の終幕へ。",U"徐州へ旗を届ける軍師"};
+                j.stage==JourneyStage::Complete ? U"呂布に徐州を奪われ、曹操とともに下邳へ。":U"城へ届いた旗と払った代償を振り返り、第三章の終幕へ。",U"徐州へ旗を届ける軍師"};
         }
         if(j.shortPrelude && j.CanJoinMainForce())
             return {U"序章 ／ 本隊へ",j.won ? U"義勇軍の最初の采配を、官軍の大きな戦いへつなぐ。":U"義勇軍の損失と未達の結果を抱え、官軍本隊へ向かう。",

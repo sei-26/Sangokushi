@@ -6,6 +6,28 @@
 
 using namespace frontline;
 
+FString ATacticalField::PatronLabel(bool Guest) const
+{
+    if(!State) return {};
+    const auto& J=State->Journey;
+    if(!J.SouthernCampaign() || J.stage!=JourneyStage::Preparation || Invitation(J.mission)==Patron::Liu) return {};
+    const Patron P=Guest ? Invitation(J.mission):Patron::Liu;
+    const int Trust=J.Affinity(P);
+    const TCHAR* Site=J.mission==XiapiMission ? (Guest ? TEXT("北水門"):TEXT("西門")):
+        J.mission==GuanduMission ? (Guest ? TEXT("烏巣救援 IF"):TEXT("糧道遮断")):
+        J.mission==RunanMission ? (Guest ? TEXT("残兵救出"):TEXT("南峠")):(Guest ? TEXT("南桟橋"):TEXT("中央桟橋"));
+    return FString::Printf(TEXT("%s %s　親密 %d/5　%s%s"),J.PatronNow()==P ? TEXT("◆"):TEXT("◇"),
+        *JourneyText(PatronName(P)),Trust,Site,Trust>=2 ? TEXT("＋増援"):TEXT(""));
+}
+
+void ATacticalField::PickPatron(bool Guest)
+{
+    if(PatronLabel(Guest).IsEmpty() || IsPlaying()) return;
+    auto& J=State->Journey;
+    if(!J.ChoosePatron(Guest ? Invitation(J.mission):Patron::Liu)) return;
+    State->Report=JourneyText(J.message);Refresh();
+}
+
 void ATacticalField::IssueJourney(ETacticalCommand Command)
 {
     auto& J = State->Journey;
@@ -118,7 +140,7 @@ void ATacticalField::BuildJourneyPresentation()
     P.bPreparation = J.stage == JourneyStage::Preparation;
     P.bDebrief = J.stage == JourneyStage::Debrief;
     P.bComplete = J.stage == JourneyStage::Complete;
-    P.Context = J.SouthernCampaign() ? TEXT("劉備の荊州時代から赤壁まで。軍師の介入、会話、部隊配置と作戦は創作です。"):J.HasXuzhou() ? TEXT("194年・劉備と田楷の徐州救援が背景。二つの橋、包囲の辻、武将の配置・会話・主人公の関与は創作です。"):
+    P.Context = J.SouthernCampaign() ? TEXT("下邳から赤壁まで。烏巣救援は史実IF。軍師の介入、会話、部隊配置と作戦は創作です。"):J.HasXuzhou() ? TEXT("194年・劉備と田楷の徐州救援が背景。二つの橋、包囲の辻、武将の配置・会話・主人公の関与は創作です。"):
         J.mission==YellowTurbanMission ? TEXT("184年・黄巾の乱。広宗郊外での義勇軍の作戦、会話、主人公の関与は創作です。"):
         J.mission==LuoyangMission ? TEXT("191年・孫堅の洛陽入りを背景に、義勇軍の二つの任務と会話を創作しています。"):
         J.HasSunJian() ? TEXT("191年・陽人。孫堅の戦いを背景に、義勇軍の参加と局地戦を創作しています。"):
@@ -237,11 +259,12 @@ void ATacticalField::BuildJourneyPresentation()
                 FString::Printf(TEXT("西の荷駄隊　孫堅の信頼 %d / %d\n陽人で南道を開くか、呂布を抑えると選べる"),J.SunJianTrust(),SunJianFlankTrust);
         }
         if(J.mission==LuoyangMission) {P.Heading=TEXT("第二章 完  ―  反董卓連合");if(J.CanBeginXuzhou()) P.PrimaryLabel=TEXT("第三章 徐州救援へ ／ Enter");}
-        if(J.HasXuzhou()) {P.Heading=TEXT("第三章 完  ―  徐州救援");P.PrimaryLabel=TEXT("第四章 博望坡へ ／ Enter");}
+        if(J.HasXuzhou()) {P.Heading=TEXT("第三章 完  ―  徐州救援");P.PrimaryLabel=TEXT("第四章 下邳へ ／ Enter");}
         if(J.SouthernCampaign())
         {
             P.Heading=JourneyText(J.MissionName());
-            P.PrimaryLabel=J.mission==BowangMission ? TEXT("第五章 長坂へ ／ Enter"):J.mission==ChangbanMission ? TEXT("第六章 赤壁へ ／ Enter"):TEXT("赤壁の戦いの記録");
+            P.PrimaryLabel=J.mission==XiapiMission ? TEXT("第五章 官渡へ ／ Enter"):J.mission==GuanduMission ? TEXT("第六章 汝南へ ／ Enter"):
+                J.mission==RunanMission ? TEXT("第七章 博望坡へ ／ Enter"):J.mission==BowangMission ? TEXT("第八章 長坂へ ／ Enter"):J.mission==ChangbanMission ? TEXT("第九章 赤壁へ ／ Enter"):TEXT("赤壁の戦いの記録");
         }
         if(!J.won && J.mission<YellowTurbanMission-1)
         {

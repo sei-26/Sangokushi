@@ -273,7 +273,7 @@ static void VerifyCampaignSetbacks()
     assert(j.Continue() && j.HasXuzhou() && j.CanPrepare(0));Round();
     j.world.cities[0].food=0;
     StayInCamp();
-    for(int m=BowangMission;m<=ChibiMission;++m)
+    for(int m=XiapiMission;m<=ChibiMission;++m)
     {
         assert(j.CanContinue() && j.Continue() && j.mission==m && j.CanPrepare(0));Round();
         j.world.cities[0].food=0;

@@ -113,6 +113,8 @@ public:
     void Action(FKey Key);
     void Issue(ETacticalCommand Command);
     bool CanIssue(ETacticalCommand Command) const;
+    FString PatronLabel(bool Guest) const;
+    void PickPatron(bool Guest);
     FString TacticReservationBlockReason(int Candidate=-2) const;
     void SelectOfficer(int Index);
     void PreferOpeningOfficer(int Officer);

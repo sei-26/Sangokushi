@@ -8,10 +8,13 @@
 
 namespace frontline
 {
-    enum class JourneyMap { Retreat, Port, Valley, Guangzong, CoalitionFord, RefugeeRoad, RefugeeWood, PortNorth, CoalitionRoad, Yangren, LuoyangGate, LuoyangDepot, GuangzongFronts, YangrenCounter, CoalitionFronts, XuzhouRelief, Bowang, Changban, Chibi };
+    enum class JourneyMap { Retreat, Port, Valley, Guangzong, CoalitionFord, RefugeeRoad, RefugeeWood, PortNorth, CoalitionRoad, Yangren, LuoyangGate, LuoyangDepot, GuangzongFronts, YangrenCounter, CoalitionFronts, XuzhouRelief, Bowang, Changban, Chibi, Xiapi, Guandu, Runan };
     inline JourneyMap SelectJourneyMap(int mission,bool rescue,JourneyConvoyRoute route,bool north,CoalitionPlan coalition,bool legacy,
         LuoyangPlan luoyang=LuoyangPlan::None)
     {
+        if(mission==XiapiMission) return JourneyMap::Xiapi;
+        if(mission==GuanduMission) return JourneyMap::Guandu;
+        if(mission==RunanMission) return JourneyMap::Runan;
         if(mission==BowangMission) return JourneyMap::Bowang;
         if(mission==ChangbanMission) return JourneyMap::Changban;
         if(mission==ChibiMission) return JourneyMap::Chibi;
@@ -37,6 +40,21 @@ namespace frontline
     };
     inline const JourneyBattlefield& BattlefieldDefinition(JourneyMap map)
     {
+        static const JourneyBattlefield xiapi{U"下邳・水濠の城",U"両翼の橋から西門へ",
+            {{"......~.......","..FF..~.......","......~.......","......=.......",
+              "......=..FF...","......~.......","......=.......","......~.......",
+              "......=.......","......=.......","..FF..~..FF...","......~......."}}};
+        static const JourneyBattlefield guandu{U"官渡・南北の兵站線",U"北に烏巣、南に許への糧道",
+            {{"...FFF........",".....FFF......",".......F......","..............",
+              "..FF..........",".....FF..FF...","..............","..FF...FF...FF",
+              "..............","..............","..FFF..MMMM...","...MMMMM......"}}};
+        static const JourneyBattlefield runan{U"汝南・荊州への峠",U"北の谷に残兵、南に荊州への道",
+            {{"MMMM...MMMM...","MM.....MM.....","...FF.....FF..","..............",
+              "..............",".....MMM...FF.","..............","..FF..MM......",
+              "..............",".......M......","...MMMMM..MM..","...MMMM..MMMM."}}};
+        if(map==JourneyMap::Xiapi) return xiapi;
+        if(map==JourneyMap::Guandu) return guandu;
+        if(map==JourneyMap::Runan) return runan;
         static const JourneyBattlefield bowang{U"博望坡・伏兵の林",U"中央の林道と南の抜け道",
             {{"MMMMM.....MMMM","..MMM..FFF....","..FFFF..FF....","......FF......",
               "..FFF..FF..FF.","..............",".....FFF...FF.","..FFF.........",

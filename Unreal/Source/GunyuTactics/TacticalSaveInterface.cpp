@@ -40,7 +40,7 @@ void ATacticalController::BuildSaveInterface(TSharedRef<SCanvas> Canvas)
     Content->AddSlot().AutoHeight().Padding(0,4)[Label([] {return TEXT("音楽提供：南雲莉翠（なぐもりずの音楽室） / PeriTune / Tak_mfk");},13)];
     Content->AddSlot().AutoHeight().Padding(0,6)[SNew(SHorizontalBox)
       + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] { return TEXT("10分の試遊記録／F8"); },[this] { Field->TogglePlaytest(); })]
-      + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] {return TEXT("戦役の地図／F3");},[this]{ToggleCampaignChronicle();},[this]{return !Field->IsPlaying() && Field->Presentation().CampaignChapters.Num()==9;})]
+      + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] {return TEXT("戦役の地図／F3");},[this]{ToggleCampaignChronicle();},[this]{return !Field->IsPlaying() && Field->Presentation().CampaignChapters.Num()==12;})]
       + SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Button([] { return TEXT("オープニング"); },[this] { bSaveMenuOpen=false;StartOpening(); },[this] { return PendingSaveSlot<0 && !Field->IsPlaying(); },true)]
       + SHorizontalBox::Slot().FillWidth(1)[Label([this] { return Field->PlaytestStatus(); },12,Gold)]];
     auto Feedback=SNew(SHorizontalBox).Visibility_Lambda([this] { return Field->CanRatePlaytest() ? EVisibility::Visible:EVisibility::Collapsed; });

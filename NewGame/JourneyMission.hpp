@@ -12,7 +12,16 @@ namespace frontline
     inline constexpr int YangrenMission=5;
     inline constexpr int LuoyangMission=6;
     inline constexpr int XuzhouMission=7;
-    inline constexpr int BowangMission=8, ChangbanMission=9, ChibiMission=10;
+    inline constexpr int XiapiMission=8, GuanduMission=9, RunanMission=10;
+    inline constexpr int BowangMission=11, ChangbanMission=12, ChibiMission=13;
+    enum class Patron { Liu, Cao, Yuan, Sun };
+    inline Patron Invitation(int m)
+    {
+        return m==XiapiMission ? Patron::Cao:m==GuanduMission || m==RunanMission ? Patron::Yuan:
+            m==ChibiMission ? Patron::Sun:Patron::Liu;
+    }
+    inline const char32_t* PatronName(Patron p)
+    {return p==Patron::Cao ? U"曹操":p==Patron::Yuan ? U"袁紹":p==Patron::Sun ? U"孫権":U"劉備";}
     inline constexpr int XuzhouPass=10+7*Width;
     inline constexpr int XuzhouArrival=12+7*Width;
     inline constexpr int YangrenRally=11+9*Width;
@@ -108,17 +117,32 @@ namespace frontline
 	}
     inline const JourneyMission& CampaignMissionDefinition(int index,bool northApproach=false,CoalitionPlan plan=CoalitionPlan::None,bool legacyMap=false)
     {
-        static const JourneyMission bowang{U"第四章　博望坡 ／ 消えた旗",
+        static const JourneyMission xiapi{U"第四章　下邳 ／ 同じ旗の下で",
+            U"西門を確保し、呂布の包囲を破る",U"水路の間から西門へ。城門を押さえ、隣の敵を退ける。",
+            JourneyObjective::CaptureCamp,18,9+7*Width,-1,0,
+            {{5+7*Width,6+5*Width,6+9*Width,9+7*Width,11+6*Width}}};
+        static const JourneyMission guandu{U"第五章　官渡 ／ 烏巣の火",
+            U"曹軍の補給路を断つ",U"汝南から曹軍の背後へ。南道の糧道を押さえると、北へ向かう敵を止められる。",
+            JourneyObjective::CaptureCamp,20,10+9*Width,-1,0,
+            {{6+7*Width,6+5*Width,6+9*Width,9+7*Width,11+5*Width}}};
+        static const JourneyMission runan{U"第六章　汝南 ／ 置き去りの旗",
+            U"荊州へ続く南の峠を確保する",U"南の峠に一隊を送り、荊州へ退く仲間の道を開ける。",
+            JourneyObjective::CaptureCamp,18,9+9*Width,-1,0,
+            {{5+7*Width,6+5*Width,6+9*Width,9+8*Width,11+5*Width}}};
+        if(index==XiapiMission) return xiapi;
+        if(index==GuanduMission) return guandu;
+        if(index==RunanMission) return runan;
+        static const JourneyMission bowang{U"第七章　博望坡 ／ 消えた旗",
             U"夏侯惇の前衛を崩すか、林の出口を確保する",
             U"林から飛び出す夏侯惇を連鎖で倒すか、背後の出口を一隊で押さえる。",
             JourneyObjective::CaptureCamp,16,10+6*Width,-1,0,
             {{6+6*Width,6+5*Width,7+8*Width,9+6*Width,12+8*Width}}};
-        static const JourneyMission changban{U"第五章　長坂 ／ 最後の一人",
+        static const JourneyMission changban{U"第八章　長坂 ／ 最後の一人",
             U"橋の西詰を連続２指揮守る",
             U"西詰に一隊を置き、隣接する曹軍を退ける。二度続けて守れば民が渡り切る。",
             JourneyObjective::CaptureCamp,18,8+7*Width,-1,2,
             {{6+7*Width,6+5*Width,7+8*Width,10+7*Width,11+5*Width}}};
-        static const JourneyMission chibi{U"第六章　赤壁 ／ 一点の火",
+        static const JourneyMission chibi{U"第九章　赤壁 ／ 一点の火",
             U"火船の桟橋を確保し、北の旗艦へ火を放つ",
             U"まず中央の桟橋を押さえる。黄蓋が火を放ったら北東の旗艦へ一隊を入れる。",
             JourneyObjective::CaptureCamp,24,8+7*Width,11+5*Width,0,

@@ -43,7 +43,7 @@ static void PlayCampaign()
     auto session=std::make_unique<JourneySaveData>();auto& j=session->journey;
     j.ResetCampaign();j.Meet();j.grandCampaign=j.grandStrategyCampaign=true;j.SelectDifficulty(JourneyDifficulty::Story);
     int completed=0;
-    for(int transition=0;transition<42;++transition)
+    for(int transition=0;transition<54;++transition)
     {
         if(j.CanChooseCoalitionPlan()) assert(j.ChooseCoalitionPlan(CoalitionPlan::Advance));
         else if(j.CanChooseLuoyangPlan(LuoyangPlan::SouthGate)) assert(j.ChooseLuoyangPlan(LuoyangPlan::SouthGate));
@@ -66,7 +66,7 @@ static void PlayCampaign()
         else if(j.CanContinue()) assert(j.Continue());
         else break;
     }
-    assert(completed==11 && j.history[ChibiMission].won && j.stage==JourneyStage::Complete && j.history[3].review.grand.relievedOn>0 && j.history[XuzhouMission].won);
+    assert(completed==14 && j.history[ChibiMission].won && j.stage==JourneyStage::Complete && j.history[3].review.grand.relievedOn>0 && j.history[XuzhouMission].won);
 }
 
 int main()

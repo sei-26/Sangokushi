@@ -66,8 +66,10 @@ namespace frontline
         if (won) return U"任務の目的まで策をつなげた。どの隊を前へ出し、誰を残したかを次の配置にも生かそう。";
         return U"次は何を守り、どこで戦いを終えるかを軍議から考え直そう。";
     }
+    const char32_t* ResolutionNameForPatron(const StrategistJourney&);
     const char32_t* StrategistJourney::ResolutionName() const
     {
+        if(SouthernCampaign() && won && mission<=RunanMission) return ResolutionNameForPatron(*this);
         if(SouthernCampaign() && won)
             return mission==BowangMission ? (battleReview.grand.openedOn ? U"林道を封鎖":U"夏侯惇の前衛を撃退"):
                 mission==ChangbanMission ? U"当陽橋を守り、民の渡河に成功":U"黄蓋の火計で曹軍の旗艦を奪取";

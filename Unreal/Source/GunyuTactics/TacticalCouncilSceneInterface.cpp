@@ -24,6 +24,13 @@ void ATacticalController::BuildCouncilScene(TSharedRef<SCanvas> Canvas)
        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Button([] { return TEXT("配置・物資を詳しく"); },[this] { bCouncilLedger=true; })]];
     Canvas->AddSlot().Position(FVector2D(40,24)).Size_Lambda([this]
         { return FVector2D(1520,Field->Presentation().Journey.CampaignCarryover.IsEmpty() ? 94:108); })[Header];InputPanels.Add(Header);
+    auto Allegiance=SNew(STacticalChrome).Padding(FMargin(16,6)).Opacity(.95f)
+        .Visibility_Lambda([this]{return CouncilSceneVisible() && !Field->PatronLabel(false).IsEmpty() ? EVisibility::Visible:EVisibility::Collapsed;})
+        [SNew(SHorizontalBox)
+         + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label([]{return TEXT("今回の指揮先　／　親密２で増援");},16,Gold)]
+         + SHorizontalBox::Slot().FillWidth(1).Padding(12,0)[Button([this]{return Field->PatronLabel(false);},[this]{Field->PickPatron(false);OpenCouncilVoice(-1);})]
+         + SHorizontalBox::Slot().FillWidth(1)[Button([this]{return Field->PatronLabel(true);},[this]{Field->PickPatron(true);OpenCouncilVoice(-1);})]];
+    Canvas->AddSlot().Position(FVector2D(48,142)).Size(FVector2D(1504,62))[Allegiance];InputPanels.Add(Allegiance);
     for(int I=0;I<3;++I)
     {
         auto Voice=SNew(SBox).Visibility_Lambda(Visible)

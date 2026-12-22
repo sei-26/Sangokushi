@@ -16,6 +16,7 @@ add_library(sangokushi_rules STATIC
     NewGame/JourneyChoiceTradeoff.cpp
     NewGame/JourneyStrategyLegacy.cpp
     NewGame/JourneyMissionImpact.cpp
+    NewGame/JourneyPatron.cpp
     NewGame/JourneySouth.cpp
     NewGame/JourneyXuzhou.cpp
     NewGame/JourneyXuzhouDrama.cpp

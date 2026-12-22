@@ -14,6 +14,7 @@ static void Save(JourneySaveData& s)
 {
     std::vector<std::uint8_t> b;assert(EncodeJourneySave(s,b) && b[4]==JourneySaveVersion);
     auto copy=std::make_unique<JourneySaveData>();assert(DecodeJourneySave(b,*copy));
+    assert(copy->journey.patrons==s.journey.patrons);
     assert(copy->journey.mission==s.journey.mission && copy->journey.history[XuzhouMission].completed==s.journey.history[XuzhouMission].completed);
 }
 static void Play(StrategistJourney& j)
@@ -76,32 +77,72 @@ int main()
         assert(!lost->journey.won && lost->journey.stage==JourneyStage::Debrief);Save(*lost);
         Play(j);Save(*s);assert(j.battleReview.grand.ralliedOn && j.world.armies[5].tile==XuzhouArrival);
         assert(j.world.armies[10].troops>0); // No need to destroy Cao Cao's HQ.
-        assert(ReadCampaignOverview(j).size()==9 && ReadCampaignOverview(j)[5].won);
+        assert(ReadCampaignOverview(j).size()==12 && ReadCampaignOverview(j)[5].won);
         const auto afterStory=BuildJourneyEpisode(j);assert(afterStory.lines.size()>=7);
         assert(j.Continue() && j.stage==JourneyStage::Complete && j.CanMarchSouth() && j.CanContinue());Save(*s);
         {
-        // The last release ended here. Load its exact versioned layout.
-        std::vector<std::uint8_t> old;
-        unsigned magic=0x53594e47,version=32,checksum=0;
-        JourneyArchive writer{false,old};writer.version=version;writer(magic,version,checksum);writer(*s);
-        checksum=2166136261u;
-        for(std::size_t i=12;i<old.size();++i) { checksum^=old[i];checksum*=16777619u; }
-        for(int i=0;i<4;++i) old[8+i]=std::uint8_t(checksum>>(i*8));
-        auto restored=std::make_unique<JourneySaveData>();
-        assert(DecodeJourneySave(old,*restored));
-        auto& r=restored->journey;
-        for(int m=BowangMission;m<=ChibiMission;++m)
-        {
-            assert(r.Continue() && r.mission==m && r.CanPrepare(0) && r.CanPrepare(1));
-            assert(BuildJourneyEpisode(r).lines.size()>=4);
-            Deploy(*restored,route==LuoyangPlan::SouthGate ? 0:1);
-            for(auto& a:r.world.armies) assert(r.world.tiles[a.tile].terrain!=Terrain::River);
-            Play(r);Save(*restored);
-            if(m==ChangbanMission) assert(r.turn>=r.battleReview.grand.openedOn+1);
-            if(m==ChibiMission) assert(r.goal==r.Definition().secondGoal && r.battleReview.grand.openedOn);
-            assert(r.Continue());Save(*restored);
-        }
-        assert(!r.CanContinue());
+            // Version 32 ended at Xuzhou.
+            std::vector<std::uint8_t> old;
+            unsigned magic=0x53594e47,version=32,checksum=0;
+            JourneyArchive writer{false,old};writer.version=version;writer(magic,version,checksum);writer(*s);
+            checksum=2166136261u;
+            for(std::size_t i=12;i<old.size();++i) { checksum^=old[i];checksum*=16777619u; }
+            for(int i=0;i<4;++i) old[8+i]=std::uint8_t(checksum>>(i*8));
+            // Cover mixed loyalties as well as always taking or declining outside invitations.
+            for(int path=0;path<16;++path)
+            {
+                auto restored=std::make_unique<JourneySaveData>();
+                assert(DecodeJourneySave(old,*restored));
+                auto& r=restored->journey;
+                for(int m=XiapiMission;m<=ChibiMission;++m)
+                {
+                    assert(r.Continue() && r.mission==m && r.CanPrepare(0) && r.CanPrepare(1));
+                    if(Invitation(m)!=Patron::Liu)
+                    {
+                        const auto before=r.Affinity(Invitation(m));
+                        assert(r.ChoosePatron(Invitation(m)) && r.goal==r.Definition().goal);
+                        assert(r.ChoosePatron(Patron::Liu) && r.Affinity(Invitation(m))==before);
+                        const int bit=m==ChibiMission ? 3:m-XiapiMission;
+                        if(path&(1<<bit)) assert(r.ChoosePatron(Invitation(m)));
+                        if(m==RunanMission) assert((r.Affinity(Patron::Yuan)>=2)==bool(path&2));
+                        Save(*restored);
+                    }
+                    if(m==BowangMission && path==0)
+                    {
+                        auto legacy=std::make_unique<JourneySaveData>(*restored);
+                        legacy->beforeBattle.reset();legacy->journey.mission=8;
+                        std::vector<std::uint8_t> bytes;
+                        JourneyArchive out{false,bytes};out.version=33;
+                        unsigned ver=33,hash=0;
+                        out(magic,ver,hash);out(*legacy);
+                        hash=2166136261u;
+                        for(std::size_t k=12;k<bytes.size();++k) {hash^=bytes[k];hash*=16777619u;}
+                        for(int k=0;k<4;++k) bytes[8+k]=std::uint8_t(hash>>(k*8));
+                        assert(DecodeJourneySave(bytes,*legacy) && legacy->journey.mission==BowangMission);
+                        assert(!legacy->journey.history[GuanduMission].completed);
+                        Save(*legacy);
+                    }
+                    assert(BuildJourneyEpisode(r).lines.size()>=4);
+                    Deploy(*restored,route==LuoyangPlan::SouthGate ? 0:1);
+                    assert(!r.ChoosePatron(Patron::Liu));
+                    if(m==RunanMission && (path&6)==6)
+                        assert(r.world.generals[7].name==U"烏巣の帰還兵" && r.world.armies[7].troops==3200);
+                    for(auto& a:r.world.armies) assert(r.world.tiles[a.tile].terrain!=Terrain::River);
+                    Play(r);Save(*restored);
+                    if(m==ChangbanMission) assert(r.turn>=r.battleReview.grand.openedOn+1);
+                    if(m==ChibiMission) assert(r.goal==r.Definition().secondGoal && r.battleReview.grand.openedOn);
+                    assert(r.Continue());Save(*restored);
+                }
+                assert(!r.CanContinue());
+                auto ending=BuildJourneyEpisode(r);
+                if(path&8)
+                {
+                    assert(ending.title.find(U"江東の席")!=std::u32string::npos);
+                    if((path&6)==6) assert(ending.lines[2].text.find(U"烏巣")!=std::u32string::npos);
+                }
+                else if(path!=7) assert(ending.title.find(U"四つ目の椀")!=std::u32string::npos);
+                else assert(ending.title.find(U"四つ目の椀")==std::u32string::npos);
+            }
         }
         std::cout<<"Xu relief difficulty="<<int(difficulty)<<" previous route="<<int(route)<<" commands="<<j.turn-1<<" main="<<j.world.armies[5].troops<<"\n";
     }

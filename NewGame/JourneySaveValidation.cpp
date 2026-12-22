@@ -224,11 +224,17 @@ namespace frontline
                 (j.mission<XuzhouMission && j.history[XuzhouMission].completed) ||
                 ((j.HasXuzhou() || j.SouthernCampaign()) && (!j.grandCampaign || j.depotInterception ||
                     ((j.stage==JourneyStage::Battle || j.stage==JourneyStage::Debrief) && !j.HasGrandBattle())))) return false;
-            for(int m=BowangMission;m<=ChibiMission;++m)
-                if(m>j.mission && j.history[m].completed) return false;
+            for(int m=0;m<=ChibiMission;++m)
+            {
+                if(j.patrons[m]!=Patron::Liu && (m>j.mission || j.patrons[m]!=Invitation(m))) return false;
+                if(m>=XiapiMission && m>j.mission && j.history[m].completed) return false;
+            }
             if(j.mission>=YellowTurbanMission)
             {
-                const auto& previous=j.history[j.mission-1];
+                // v33 went straight from Xuzhou to Bowang. Never invent results for skipped battles.
+                const bool oldBowang=j.mission==BowangMission && !j.history[XiapiMission].completed &&
+                    !j.history[GuanduMission].completed && !j.history[RunanMission].completed;
+                const auto& previous=j.history[oldBowang ? XuzhouMission:j.mission-1];
                 const auto& battle=j.history[j.mission];
                 if(!previous.completed || (!previous.won && !previous.campaignFlow) || j.stage==JourneyStage::Encounter ||
                     (j.stage==JourneyStage::Complete && (!battle.completed || battle.won!=j.won))) return false;

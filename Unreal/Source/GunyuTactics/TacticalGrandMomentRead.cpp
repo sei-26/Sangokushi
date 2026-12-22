@@ -8,6 +8,16 @@ namespace gunyugrand
         FGrandMoment R;
         if(!A.bActive || !A.bBattle || !B.bActive || A.Mission!=B.Mission || (!B.bBattle && !B.bWon)) return R;
         R.Mission=B.Mission;R.Tile=B.Goal;
+        if(B.Mission>=frontline::XiapiMission && B.Mission<=frontline::RunanMission)
+        {
+            if(!A.bWon && B.bWon)
+            {
+                R.Kind=EGrandMoment::Victory;R.bVictory=true;R.Speaker=1;
+                R.Title=B.Mission==frontline::XiapiMission ? TEXT("下邳、開城！"):B.Mission==frontline::GuanduMission ? TEXT("兵站線を確保！"):TEXT("包囲を突破！");
+                R.Line=TEXT("関羽「旗を立てたぞ、軍師！」");R.Reply=TEXT("主人公「合図を送れ。皆をここへ！」");
+            }
+            return R;
+        }
         if(B.Mission>=frontline::BowangMission)
         {
             R.Speaker=2;
