@@ -43,7 +43,7 @@ static void PlayCampaign()
     auto session=std::make_unique<JourneySaveData>();auto& j=session->journey;
     j.ResetCampaign();j.Meet();j.grandCampaign=j.grandStrategyCampaign=true;j.SelectDifficulty(JourneyDifficulty::Story);
     int completed=0;
-    for(int transition=0;transition<30;++transition)
+    for(int transition=0;transition<42;++transition)
     {
         if(j.CanChooseCoalitionPlan()) assert(j.ChooseCoalitionPlan(CoalitionPlan::Advance));
         else if(j.CanChooseLuoyangPlan(LuoyangPlan::SouthGate)) assert(j.ChooseLuoyangPlan(LuoyangPlan::SouthGate));
@@ -54,6 +54,7 @@ static void PlayCampaign()
             if(j.CanChooseGrandApproach()) assert(j.ChooseGrandApproach(GrandApproach::RelieveLeft));
             for(int cycle=0;cycle<36 && j.stage==JourneyStage::Battle;++cycle)
             {
+                if(j.SouthernCampaign()) RoundTrip(*session);
                 auto plan=PlanJourneyAutoBattle(j);
                 if(!plan.tactics.empty()) j.Execute(plan.tactics);
                 if(j.stage==JourneyStage::Battle) assert(plan.movement.Resolve(j));
@@ -65,7 +66,7 @@ static void PlayCampaign()
         else if(j.CanContinue()) assert(j.Continue());
         else break;
     }
-    assert(completed==8 && j.history[3].review.grand.relievedOn>0 && j.history[XuzhouMission].won);
+    assert(completed==11 && j.history[ChibiMission].won && j.stage==JourneyStage::Complete && j.history[3].review.grand.relievedOn>0 && j.history[XuzhouMission].won);
 }
 
 int main()

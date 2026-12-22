@@ -12,6 +12,7 @@ namespace frontline
     inline constexpr int YangrenMission=5;
     inline constexpr int LuoyangMission=6;
     inline constexpr int XuzhouMission=7;
+    inline constexpr int BowangMission=8, ChangbanMission=9, ChibiMission=10;
     inline constexpr int XuzhouPass=10+7*Width;
     inline constexpr int XuzhouArrival=12+7*Width;
     inline constexpr int YangrenRally=11+9*Width;
@@ -107,6 +108,24 @@ namespace frontline
 	}
     inline const JourneyMission& CampaignMissionDefinition(int index,bool northApproach=false,CoalitionPlan plan=CoalitionPlan::None,bool legacyMap=false)
     {
+        static const JourneyMission bowang{U"第四章　博望坡 ／ 消えた旗",
+            U"夏侯惇の前衛を崩すか、林の出口を確保する",
+            U"林から飛び出す夏侯惇を連鎖で倒すか、背後の出口を一隊で押さえる。",
+            JourneyObjective::CaptureCamp,16,10+6*Width,-1,0,
+            {{6+6*Width,6+5*Width,7+8*Width,9+6*Width,12+8*Width}}};
+        static const JourneyMission changban{U"第五章　長坂 ／ 最後の一人",
+            U"橋の西詰を連続２指揮守る",
+            U"西詰に一隊を置き、隣接する曹軍を退ける。二度続けて守れば民が渡り切る。",
+            JourneyObjective::CaptureCamp,18,8+7*Width,-1,2,
+            {{6+7*Width,6+5*Width,7+8*Width,10+7*Width,11+5*Width}}};
+        static const JourneyMission chibi{U"第六章　赤壁 ／ 一点の火",
+            U"火船の桟橋を確保し、北の旗艦へ火を放つ",
+            U"まず中央の桟橋を押さえる。黄蓋が火を放ったら北東の旗艦へ一隊を入れる。",
+            JourneyObjective::CaptureCamp,24,8+7*Width,11+5*Width,0,
+            {{5+7*Width,6+5*Width,6+9*Width,9+7*Width,11+5*Width}}};
+        if(index==BowangMission) return bowang;
+        if(index==ChangbanMission) return changban;
+        if(index==ChibiMission) return chibi;
         if(index==XuzhouMission)
         {
             static const JourneyMission relief{U"徐州救援 ／ かつての友の旗",

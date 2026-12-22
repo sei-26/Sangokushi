@@ -8,6 +8,7 @@ namespace frontline
     void StrategistJourney::PrepareGrandBattle()
     {
         if(!PlansGrandBattle()) return;
+        if(SouthernCampaign()) { DeploySouth();return; }
         if(HasXuzhou()) { PrepareXuzhou();return; }
         if(HasCoalitionBattle()) { PrepareCoalitionBattle();return; }
         auto& review=battleReview.grand;
@@ -127,6 +128,11 @@ namespace frontline
                     occupy=target==Campaign::At(7,8) || target==Campaign::At(9,8);
                 }
             }
+            if(SouthernCampaign())
+            {
+                target=main ? goal:Campaign::At(10,army==6 ? 5:9);
+                occupy=false;
+            }
             int nearest=100000;
             for(const auto& contact:intelligence[0].contacts)
             {
@@ -147,7 +153,7 @@ namespace frontline
                         observed->tiles[tile].terrain!=Terrain::Sea && observed->CityAt(tile)<0)
                     { target=tile;plan.target=tile;occupy=true;break; }
             plan.occupyTarget=occupy;
-            plan.next=JourneyAdvanceStep(*observed,plan.from,target,occupy,army==7 && HasYangrenStrategy() ? goal:-1);
+            plan.next=JourneyAdvanceStep(*observed,plan.from,target,occupy,(SouthernCampaign() || (army==7 && HasYangrenStrategy())) ? goal:-1);
             plans.push_back(plan);
             observed->armies[army].tile=plan.next;
         }
@@ -156,6 +162,7 @@ namespace frontline
 
     void StrategistJourney::CheckGrandBattle()
     {
+        if(SouthernCampaign()) { CheckSouth();return; }
         if(HasXuzhou()) { CheckXuzhou();return; }
         if(HasCoalitionBattle()) { CheckCoalitionBattle();return; }
         auto& review=battleReview.grand;

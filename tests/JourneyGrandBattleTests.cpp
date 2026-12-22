@@ -40,7 +40,7 @@ static void PlayHistoricalCampaign()
     journey.ResetCampaign();journey.Meet();journey.grandCampaign=true;
     assert(journey.SelectDifficulty(JourneyDifficulty::Story));
     int completed=0;
-    for(int transition=0;transition<30;++transition)
+    for(int transition=0;transition<42;++transition)
     {
         if(journey.CanChooseCoalitionPlan()) assert(journey.ChooseCoalitionPlan(CoalitionPlan::Advance));
         else if(journey.CanChooseLuoyangPlan(LuoyangPlan::SouthGate)) assert(journey.ChooseLuoyangPlan(LuoyangPlan::SouthGate));
@@ -62,7 +62,7 @@ static void PlayHistoricalCampaign()
         else if(journey.CanContinue()) assert(journey.Continue());
         else break;
     }
-    assert(completed==8 && journey.history[YellowTurbanMission].review.grand.active && journey.history[YangrenMission].review.grand.active && journey.history[XuzhouMission].won);
+    assert(completed==11 && journey.history[ChibiMission].won && journey.history[YellowTurbanMission].review.grand.active && journey.history[YangrenMission].review.grand.active && journey.history[XuzhouMission].won);
 }
 
 int main()

@@ -8,6 +8,24 @@ namespace gunyugrand
         FGrandMoment R;
         if(!A.bActive || !A.bBattle || !B.bActive || A.Mission!=B.Mission || (!B.bBattle && !B.bWon)) return R;
         R.Mission=B.Mission;R.Tile=B.Goal;
+        if(B.Mission>=frontline::BowangMission)
+        {
+            R.Speaker=2;
+            if(!A.bWon && B.bWon)
+            {
+                R.Kind=EGrandMoment::Victory;R.bVictory=true;
+                R.Title=B.Mission==frontline::ChibiMission ? TEXT("赤壁、炎上！"):B.Mission==frontline::ChangbanMission ? TEXT("渡河、完了！"):TEXT("追撃を阻止！");
+                R.Line=TEXT("張飛「軍師！　まだ追うか？」");R.Reply=TEXT("主人公「いや。帰りの合図を頼む」");
+            }
+            else if(!A.Opened && B.Opened)
+            {
+                const bool Fire=B.Mission==frontline::ChibiMission;
+                R.Kind=EGrandMoment::Breach;R.Title=Fire ? TEXT("火船突入！　敵士気 −30"):TEXT("橋をあと一度守れ！");
+                R.Line=Fire ? TEXT("張飛「川が燃えてやがる！」"):TEXT("張飛「俺より先に通すかよ！」");
+                R.Reply=Fire ? TEXT("主人公「北東だ。煙が晴れる前に旗艦へ！」"):TEXT("主人公「最後の一人まで、頼むぞ！」");
+            }
+            return R;
+        }
         if(B.Mission==frontline::XuzhouMission)
         {
             R.Speaker=0;

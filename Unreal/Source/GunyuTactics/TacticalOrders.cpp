@@ -294,6 +294,11 @@ void ATacticalField::Issue(ETacticalCommand Command)
         if(J.Continue())
         {
             if(!bLegacyJourney) J.UpgradeCampaignAtCouncil();
+            if(J.stage==JourneyStage::Preparation)
+            {
+                State->BeforeBattle.reset();
+                if(!J.CanPrepare(State->PreparationChoice) && J.CanPrepare(0)) State->PreparationChoice=0;
+            }
             if(J.stage==JourneyStage::Preparation && !bStartWithCouncil && !J.campaignFlow)
             {
                 State->BeforeBattle=std::make_unique<StrategistJourney>(J);

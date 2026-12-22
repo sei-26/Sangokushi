@@ -4,6 +4,13 @@ namespace frontline
 {
     std::vector<JourneyDialogueLine> JourneyCouncilConversation(const StrategistJourney& j,int who)
     {
+        if(j.SouthernCampaign())
+        {
+            const auto e=BuildJourneyEpisode(j);
+            for(const auto& line:e.lines) if(line.speaker==who)
+                return {{who,line.text},{3,j.Definition().briefing}};
+            return {{who,j.Definition().objective},{3,j.Definition().briefing}};
+        }
         if(j.HasXuzhou())
         {
             const char32_t* voices[]={U"曹操殿を助けた日の私も、徐州へ向かう今日の私も、本当だ。君は、どの旗を最後まで見てくれる？",

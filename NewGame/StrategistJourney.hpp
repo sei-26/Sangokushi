@@ -84,7 +84,7 @@ namespace frontline
         bool AssignDuty(int officer,int tile,JourneyDuty);
         std::u32string AssignmentStatus(int officer) const;
 		bool withdrawn = false;
-		std::array<JourneyResult, XuzhouMission+1> history{};
+		std::array<JourneyResult, ChibiMission+1> history{};
         CoalitionPlan coalitionPlan=CoalitionPlan::None;
         LuoyangPlan luoyangPlan=LuoyangPlan::None;
         bool depotInterception=false;
@@ -113,6 +113,12 @@ namespace frontline
 		bool HasConvoy() const { return IsRescue() || Definition().kind == JourneyObjective::Escort; }
         bool HasSunJian() const { return mission==YangrenMission; }
         bool HasXuzhou() const { return campaignFlow && mission==XuzhouMission; }
+        bool SouthernCampaign() const { return campaignFlow && mission>=BowangMission && mission<=ChibiMission; }
+        bool CanMarchSouth() const { return campaignFlow && mission>=XuzhouMission && mission<ChibiMission &&
+            stage==JourneyStage::Complete && history[mission].completed; }
+        void MarchSouth();
+        void DeploySouth();
+        void CheckSouth();
         bool CanBeginXuzhou() const;
         bool BeginXuzhou();
         bool HasGrandBattle() const { return battleReview.grand.active; }
@@ -139,7 +145,7 @@ namespace frontline
         void ApplyCoalitionEnemyRoles(const Campaign&,std::vector<JourneyEnemyPlan>&) const;
         void CheckCoalitionBattle();
         bool PlansGrandBattle() const { return grandCampaign && campaignFlow &&
-            (mission==YellowTurbanMission || mission==YangrenMission || HasCoalitionBattle() || HasXuzhou()) && (stage==JourneyStage::Preparation || HasGrandBattle()); }
+            (mission==YellowTurbanMission || mission==YangrenMission || HasCoalitionBattle() || HasXuzhou() || SouthernCampaign()) && (stage==JourneyStage::Preparation || HasGrandBattle()); }
         int GrandRallyTile() const { return HasSunJian() ? YangrenRally:GrandRally; }
         bool IsPortAssault() const { return campaignFlow && mission==1; }
         int GuangzongCommandsLeft() const;

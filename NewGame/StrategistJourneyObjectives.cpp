@@ -226,7 +226,7 @@ namespace frontline
 			return false;
 		int adjacentEnemies = 0;
 		for (const auto& army : world.armies)
-            if (army.troops > 0 && (!(HasGrandStrategy() || HasYangrenStrategy() || HasCoalitionBattle() || HasXuzhou()) || CanOccupyObjective(army)) && world.Hostile(world.player, army.faction) &&
+            if (army.troops > 0 && (!(HasGrandStrategy() || HasYangrenStrategy() || HasCoalitionBattle() || HasXuzhou() || SouthernCampaign()) || CanOccupyObjective(army)) && world.Hostile(world.player, army.faction) &&
 			    world.MapDistance(army.tile, tile) <= 1)
 				++adjacentEnemies;
 		return adjacentEnemies == 0 ||
@@ -234,6 +234,11 @@ namespace frontline
 	}
 	std::u32string StrategistJourney::ObjectiveProgress() const
 	{
+        if(SouthernCampaign()) {
+            if(mission==ChibiMission && battleReview.grand.openedOn) return U"火計成功！ 北東の旗艦を確保する";
+            if(mission==ChangbanMission && battleReview.grand.openedOn) return U"あと１指揮、西詰を守り切る";
+            return Definition().objective;
+        }
         if(HasXuzhou()) return stage==JourneyStage::Battle ? XuzhouReliefAdvice(*this):won ? U"田楷の援軍が郯城へ到着した":Definition().objective;
 		if (IsRescue())
 		{

@@ -104,6 +104,8 @@ bool ATacticalField::PrepareXuzhouPreview(int View)
 bool ATacticalField::XuzhouSmokeTest()
 {
     auto Check=[](bool B,const TCHAR* Why){if(!B) UE_LOG(LogTemp,Error,TEXT("GUNYU_XUZHOU: FAIL %s"),Why);return B;};
+    if(!FParse::Param(FCommandLine::Get(),TEXT("GunyuChibiOnly")))
+    {
     if(!Check(PrepareXuzhouPreview(10) && State->HUD.Crossings[0].Caption.Contains(TEXT("捕捉敵1")),TEXT("the current bridge screen is visible before its ordinary move"))) return false;
     State->bAutoBattle=true;bPauseOnBattleAlert=true;State->Realtime.paused=false;
     RunRealtimeCycle(false);
@@ -160,11 +162,14 @@ bool ATacticalField::XuzhouSmokeTest()
     if(!Check(UseBattleChoice(0,State->BattleChoiceVersion),TEXT("the displayed relief tactic executes through the usual button"))) return false;
     AdvancePresentation(60);DismissGrandMoment();
     if(!Check(State->Journey.lastChain.completed>0,TEXT("the proposal is a real legal tactic, not a decorative suggestion"))) return false;
+    }
     if(!Check(PrepareXuzhouPreview(0) && State->HUD.Journey.Context.Contains(TEXT("194年")) &&
-        State->HUD.CampaignChapters.Num()==6 && State->HUD.Journey.Episode.Title.Contains(TEXT("第三章")),TEXT("real earlier chapters unlock the new council and six-part chronicle"))) return false;
+        State->HUD.CampaignChapters.Num()==9 && State->HUD.Journey.Episode.Title.Contains(TEXT("第三章")),TEXT("real earlier chapters unlock the new council and nine-part chronicle"))) return false;
     std::vector<std::uint8_t> Before,After;
-    if(!Check(ExportSession(Before) && Before[4]==JourneySaveVersion && ImportSession(Before) &&
-        CanIssue(ETacticalCommand::Deploy),TEXT("new council saves, reloads and deploys through the ordinary action"))) return false;
+    if(!Check(ExportSession(Before),TEXT("council export")) ||
+        !Check(Before[4]==JourneySaveVersion,TEXT("council version")) ||
+        !Check(ImportSession(Before),TEXT("council import")) ||
+        !Check(CanIssue(ETacticalCommand::Deploy),TEXT("council deploy"))) return false;
     State->bNoPlayback=true;Issue(ETacticalCommand::Deploy);State->bNoPlayback=false;
     if(!Check(State->Journey.HasXuzhou() && State->HUD.BattlePhases.Num()==3 && State->HUD.SecondGoalTile==XuzhouArrival &&
         State->HUD.GoalLabel.Contains(TEXT("徐州")) && VisualUnits().Num()==11,TEXT("real deployment shows the authored battlefield, mission sites and eleven armies"))) return false;
@@ -188,7 +193,23 @@ bool ATacticalField::XuzhouSmokeTest()
         TEXT("the actual arrival flag holder speaks once and the role summary reaches the aftermath"))) return false;
     if(!Check(ExportSession(Before) && ImportSession(Before) && State->HUD.Journey.Episode.Title.Contains(TEXT("第三章")),TEXT("actual aftermath round-trips through save31"))) return false;
     Issue(ETacticalCommand::Continue);
+    if(!Check(State->Journey.stage==JourneyStage::Complete && CanIssue(ETacticalCommand::Continue) &&
+        State->HUD.Journey.Heading.Contains(TEXT("第三章")),TEXT("Xuzhou leads to Bowang"))) return false;
+    for(int M=BowangMission;M<=ChibiMission;++M)
+    {
+        Issue(ETacticalCommand::Continue);
+        UE_LOG(LogTemp,Display,TEXT("GUNYU_SOUTH: council %d"),State->Journey.mission);
+        if(!Check(State->Journey.mission==M && CanIssue(ETacticalCommand::Deploy),TEXT("southern council"))) return false;
+        State->bNoPlayback=true;Issue(ETacticalCommand::Deploy);State->bNoPlayback=false;
+        if(!Check(VisualUnits().Num()==11 && ExportSession(Before) && ImportSession(Before),TEXT("southern deployment reload"))) return false;
+        Issue(ETacticalCommand::AutoBattle);
+        for(int C=0;C<80 && State->Journey.stage==JourneyStage::Battle;++C)
+        {AdvanceRealtime(12.1f);AdvancePresentation(60);DismissGrandMoment();}
+        if(IsAutoBattle()) StopAutoBattle();
+        if(!Check(State->Journey.won && CanIssue(ETacticalCommand::Continue),TEXT("southern victory"))) return false;
+        Issue(ETacticalCommand::Continue);
+    }
     if(!Check(State->Journey.stage==JourneyStage::Complete && !CanIssue(ETacticalCommand::Continue) &&
-        State->HUD.Journey.Heading.Contains(TEXT("第三章")),TEXT("chapter ends honestly at the implemented story boundary"))) return false;
-    UE_LOG(LogTemp,Display,TEXT("GUNYU_XUZHOU: PASS (actual campaign, council, native deployment, crossing replay, role voices, realtime auto, relief arrival, save31 and chapter ending)"));return true;
+        ExportSession(Before) && ImportSession(Before),TEXT("Chibi ending"))) return false;
+    UE_LOG(LogTemp,Display,TEXT("GUNYU_XUZHOU: PASS (campaign to Chibi, realtime auto, chapter transitions and save33)"));return true;
 }

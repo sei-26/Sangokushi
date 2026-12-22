@@ -118,7 +118,7 @@ void ATacticalField::BuildJourneyPresentation()
     P.bPreparation = J.stage == JourneyStage::Preparation;
     P.bDebrief = J.stage == JourneyStage::Debrief;
     P.bComplete = J.stage == JourneyStage::Complete;
-    P.Context = J.HasXuzhou() ? TEXT("194年・劉備と田楷の徐州救援が背景。二つの橋、包囲の辻、武将の配置・会話・主人公の関与は創作です。"):
+    P.Context = J.SouthernCampaign() ? TEXT("劉備の荊州時代から赤壁まで。軍師の介入、会話、部隊配置と作戦は創作です。"):J.HasXuzhou() ? TEXT("194年・劉備と田楷の徐州救援が背景。二つの橋、包囲の辻、武将の配置・会話・主人公の関与は創作です。"):
         J.mission==YellowTurbanMission ? TEXT("184年・黄巾の乱。広宗郊外での義勇軍の作戦、会話、主人公の関与は創作です。"):
         J.mission==LuoyangMission ? TEXT("191年・孫堅の洛陽入りを背景に、義勇軍の二つの任務と会話を創作しています。"):
         J.HasSunJian() ? TEXT("191年・陽人。孫堅の戦いを背景に、義勇軍の参加と局地戦を創作しています。"):
@@ -237,7 +237,12 @@ void ATacticalField::BuildJourneyPresentation()
                 FString::Printf(TEXT("西の荷駄隊　孫堅の信頼 %d / %d\n陽人で南道を開くか、呂布を抑えると選べる"),J.SunJianTrust(),SunJianFlankTrust);
         }
         if(J.mission==LuoyangMission) {P.Heading=TEXT("第二章 完  ―  反董卓連合");if(J.CanBeginXuzhou()) P.PrimaryLabel=TEXT("第三章 徐州救援へ ／ Enter");}
-        if(J.HasXuzhou()) {P.Heading=TEXT("第三章 完  ―  徐州救援");P.PrimaryLabel=TEXT("徐州救援の記録");}
+        if(J.HasXuzhou()) {P.Heading=TEXT("第三章 完  ―  徐州救援");P.PrimaryLabel=TEXT("第四章 博望坡へ ／ Enter");}
+        if(J.SouthernCampaign())
+        {
+            P.Heading=JourneyText(J.MissionName());
+            P.PrimaryLabel=J.mission==BowangMission ? TEXT("第五章 長坂へ ／ Enter"):J.mission==ChangbanMission ? TEXT("第六章 赤壁へ ／ Enter"):TEXT("赤壁の戦いの記録");
+        }
         if(!J.won && J.mission<YellowTurbanMission-1)
         {
             P.Heading=P.CampaignPhase;
@@ -266,6 +271,7 @@ void ATacticalField::BuildJourneyPresentation()
             J.mission==LuoyangMission ? TEXT("反董卓連合の結末へ ／ Enter"):TEXT("次の戦役へ進む ／ Enter")):TEXT("軍議へ戻って再挑戦");
     }
     P.CampaignRoad=JourneyText(J.CampaignRoad());P.bShortPrelude=J.shortPrelude;
+    if(J.SouthernCampaign() && P.bDebrief && J.won) P.PrimaryLabel=TEXT("戦いの結末へ ／ Enter");
     if(J.HasXuzhou() && P.bDebrief && J.won) P.PrimaryLabel=TEXT("徐州救援の終幕へ ／ Enter");
     if(P.bDebrief && J.won && J.HasCoalitionBattle()) P.PrimaryLabel=TEXT("汴水の戦果を記録する ／ Enter");
     if(J.shortPrelude && J.CanJoinMainForce()) P.PrimaryLabel=TEXT("第一章 黄巾の本戦へ ／ Enter");

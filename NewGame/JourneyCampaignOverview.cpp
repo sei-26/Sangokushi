@@ -5,12 +5,12 @@ namespace frontline
     std::vector<JourneyCampaignChapter> ReadCampaignOverview(const StrategistJourney& j)
     {
         if(!j.campaignFlow) return {};
-        const int ids[]={0,YellowTurbanMission,CoalitionMission,YangrenMission,LuoyangMission,XuzhouMission};
-        const char32_t* names[]={U"序章　名もなき軍師",U"黄巾の乱　広宗",U"反董卓連合　汴水",U"陽人　虎とともに",U"洛陽　都へ続く道",U"徐州　かつての友の旗"};
-        const char32_t* dates[]={U"一八四年・街道",U"一八四年・広宗",U"一九〇年・汴水",U"一九一年・陽人",U"一九一年・洛陽",U"一九四年・徐州"};
-        const char32_t* purposes[]={U"三人と策を交わし、最初の帰路を開く",U"北の救援か、中央突破か。大軍の進路を決める",U"連合の中で協力先を選び、帰る旗を支える",U"孫堅と合流し、騎兵の反撃へ備える",U"本隊を通す南門か、逃げる荷駄への先回りか",U"曹操の包囲を開き、田楷の援軍を郯城へ通す"};
+        const int ids[]={0,YellowTurbanMission,CoalitionMission,YangrenMission,LuoyangMission,XuzhouMission,BowangMission,ChangbanMission,ChibiMission};
+        const char32_t* names[]={U"序章　名もなき軍師",U"黄巾の乱　広宗",U"反董卓連合　汴水",U"陽人　虎とともに",U"洛陽　都へ続く道",U"徐州　かつての友の旗",U"博望坡　消えた旗",U"長坂　最後の一人",U"赤壁　一点の火"};
+        const char32_t* dates[]={U"一八四年・街道",U"一八四年・広宗",U"一九〇年・汴水",U"一九一年・陽人",U"一九一年・洛陽",U"一九四年・徐州",U"二〇二年・博望",U"二〇八年・長坂",U"二〇八年・赤壁"};
+        const char32_t* purposes[]={U"三人と策を交わし、最初の帰路を開く",U"北の救援か、中央突破か。大軍の進路を決める",U"連合の中で協力先を選び、帰る旗を支える",U"孫堅と合流し、騎兵の反撃へ備える",U"本隊を通す南門か、逃げる荷駄への先回りか",U"曹操の包囲を開き、田楷の援軍を郯城へ通す",U"林道で夏侯惇を迎え撃つ",U"当陽橋で追撃を止める",U"黄蓋の火船を送り旗艦を奪う"};
         const int current=j.mission<YellowTurbanMission ? 0:j.mission;std::vector<JourneyCampaignChapter> out;
-        for(int i=0;i<6;++i)
+        for(int i=0;i<9;++i)
         {
             JourneyCampaignChapter p;p.mission=ids[i];p.current=current==ids[i];p.title=names[i];p.date=dates[i];p.purpose=purposes[i];
             const auto& h=j.history[ids[i]];p.completed=h.completed;p.won=h.won;

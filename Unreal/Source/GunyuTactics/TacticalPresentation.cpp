@@ -41,7 +41,7 @@ void ATacticalField::BuildPresentation()
     HUD.Selected = State->Selected;
     HUD.GoalTile = J.goal;
     HUD.SecondGoalTile = J.Definition().secondGoal;
-    HUD.GoalLabel = J.HasXuzhou() ? TEXT("徐州へ続く包囲の辻"):J.HasCoalitionBattle() ? (J.coalitionPlan==CoalitionPlan::Protect ? TEXT("西岸の帰還地点"):TEXT("曹操と合流する前陣")):
+    HUD.GoalLabel = J.SouthernCampaign() ? (J.mission==BowangMission ? TEXT("林道の出口"):J.mission==ChangbanMission ? TEXT("当陽橋・西詰"):J.battleReview.grand.openedOn ? TEXT("曹軍の旗艦"):TEXT("火船の桟橋")):J.HasXuzhou() ? TEXT("徐州へ続く包囲の辻"):J.HasCoalitionBattle() ? (J.coalitionPlan==CoalitionPlan::Protect ? TEXT("西岸の帰還地点"):TEXT("曹操と合流する前陣")):
         J.depotInterception ? TEXT("東の撤収口"):
         J.mission==LuoyangMission ? (J.luoyangPlan==LuoyangPlan::WesternDepot ? TEXT("西の荷駄陣"):TEXT("洛陽の南門前")):
         J.HasSunJian() ? TEXT("陽人の辻"):J.mission==CoalitionMission && J.coalitionPlan==CoalitionPlan::Advance ? TEXT("董卓軍の前哨"):
@@ -60,7 +60,12 @@ void ATacticalField::BuildPresentation()
     if(J.depotInterception && HUD.bBattle)
         if(const auto* Column=J.intelligence[0].Find(4);Column && Column->current)
         { HUD.SecondGoalTile=Column->observed.tile+1;HUD.SecondGoalLabel=TEXT("封鎖地点"); }
-    if(J.HasGrandBattle())
+    if(J.SouthernCampaign())
+    {
+        HUD.SecondGoalTile=J.mission==ChibiMission && !J.battleReview.grand.openedOn ? J.Definition().secondGoal:-1;
+        HUD.SecondGoalLabel=HUD.SecondGoalTile>=0 ? TEXT("曹軍の旗艦"):TEXT("");
+    }
+    else if(J.HasGrandBattle())
     {
         HUD.SecondGoalTile=J.HasXuzhou() ? XuzhouArrival:13+6*Width;
         HUD.SecondGoalLabel=J.HasXuzhou() ? TEXT("郯城への援軍到着点"):J.HasSunJian() ? TEXT("董卓軍の本陣"):TEXT("黄巾軍の本陣");
@@ -101,7 +106,7 @@ void ATacticalField::BuildPresentation()
             : J.stage == JourneyStage::Complete ? TEXT("突破・護送・防衛の３戦を完了") : JourneyText(J.ObjectiveBrief());
         if (HUD.bComplete && J.campaignFlow)
         {
-            HUD.Title = J.HasXuzhou() ? TEXT("徐州救援の記録"):J.mission==LuoyangMission ? TEXT("反董卓連合の記録"):J.HasSunJian() ? TEXT("陽人の戦いの記録"):J.mission==CoalitionMission ? (J.HasCoalitionBattle() ? TEXT("汴水の会戦の記録"):TEXT("酸棗の初戦の記録")):
+            HUD.Title = J.SouthernCampaign() ? JourneyText(J.MissionName()):J.HasXuzhou() ? TEXT("徐州救援の記録"):J.mission==LuoyangMission ? TEXT("反董卓連合の記録"):J.HasSunJian() ? TEXT("陽人の戦いの記録"):J.mission==CoalitionMission ? (J.HasCoalitionBattle() ? TEXT("汴水の会戦の記録"):TEXT("酸棗の初戦の記録")):
                 J.mission==YellowTurbanMission ? TEXT("黄巾の乱の記録"):TEXT("序章の記録");
             HUD.Objective = HUD.Journey.CampaignNext;
         }

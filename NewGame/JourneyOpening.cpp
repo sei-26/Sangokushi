@@ -68,6 +68,9 @@ namespace frontline
     }
     const char32_t* StrategistJourney::ResolutionName() const
     {
+        if(SouthernCampaign() && won)
+            return mission==BowangMission ? (battleReview.grand.openedOn ? U"林道を封鎖":U"夏侯惇の前衛を撃退"):
+                mission==ChangbanMission ? U"当陽橋を守り、民の渡河に成功":U"黄蓋の火計で曹軍の旗艦を奪取";
         if(HasXuzhou() && battleReview.resolution==JourneyResolution::Captured) return U"徐州への援路を開き、援軍が到着";
         switch (battleReview.resolution)
         {

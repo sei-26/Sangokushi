@@ -8,10 +8,13 @@
 
 namespace frontline
 {
-    enum class JourneyMap { Retreat, Port, Valley, Guangzong, CoalitionFord, RefugeeRoad, RefugeeWood, PortNorth, CoalitionRoad, Yangren, LuoyangGate, LuoyangDepot, GuangzongFronts, YangrenCounter, CoalitionFronts, XuzhouRelief };
+    enum class JourneyMap { Retreat, Port, Valley, Guangzong, CoalitionFord, RefugeeRoad, RefugeeWood, PortNorth, CoalitionRoad, Yangren, LuoyangGate, LuoyangDepot, GuangzongFronts, YangrenCounter, CoalitionFronts, XuzhouRelief, Bowang, Changban, Chibi };
     inline JourneyMap SelectJourneyMap(int mission,bool rescue,JourneyConvoyRoute route,bool north,CoalitionPlan coalition,bool legacy,
         LuoyangPlan luoyang=LuoyangPlan::None)
     {
+        if(mission==BowangMission) return JourneyMap::Bowang;
+        if(mission==ChangbanMission) return JourneyMap::Changban;
+        if(mission==ChibiMission) return JourneyMap::Chibi;
         if(mission==XuzhouMission) return JourneyMap::XuzhouRelief;
         if(mission==LuoyangMission) return luoyang==LuoyangPlan::WesternDepot ? JourneyMap::LuoyangDepot:JourneyMap::LuoyangGate;
         if(mission==YangrenMission) return JourneyMap::Yangren;
@@ -34,6 +37,21 @@ namespace frontline
     };
     inline const JourneyBattlefield& BattlefieldDefinition(JourneyMap map)
     {
+        static const JourneyBattlefield bowang{U"博望坡・伏兵の林",U"中央の林道と南の抜け道",
+            {{"MMMMM.....MMMM","..MMM..FFF....","..FFFF..FF....","......FF......",
+              "..FFF..FF..FF.","..............",".....FFF...FF.","..FFF.........",
+              "....FF..FF....","..MM.....FFF..","..MMM...FFFF..","MMMMM......MMM"}}};
+        static const JourneyBattlefield changban{U"長坂・当陽橋",U"西岸の民を背に橋を守れ",
+            {{"...MMM..~.....","....FF..~..FF.","..FFF...~.....","........=.....",
+              "...F....~.....","........~..FF.","........=.....","..F.....~.....",
+              "..FF....~..FF.","........=.....","....FF..~.....","..MMMM..~...MM"}}};
+        static const JourneyBattlefield chibi{U"赤壁・長江の船陣",U"桟橋から連なる船を渡り、旗艦を突く",
+            {{"~~~~~~~~~~~~~~","~~~~~~~~~....~","~~~....~~....~","~~....~==....~",
+              "~.....====...~","~~~.=~~=~~=.~~","~......=.....~","~~~.=~~=~~=.~~",
+              "~.....====...~","~.....~~~....~","~~....~~~....~","~~~~~~~~~~~~~~"}}};
+        if(map==JourneyMap::Bowang) return bowang;
+        if(map==JourneyMap::Changban) return changban;
+        if(map==JourneyMap::Chibi) return chibi;
         static const JourneyBattlefield xuzhou{U"徐州・二つの援路",U"北の林橋と南の渡しから包囲の辻へ。援軍の通る東の道を空ける",
             {{"MM.....~......","MMM....~..FF..","..FFF..~......","..FFFF.~......",
               "...FFF.=......",".......~...FF.",".......~......",".......~...FF.",

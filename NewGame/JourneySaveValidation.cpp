@@ -213,7 +213,7 @@ namespace frontline
                     if(w.armies[army].faction!=(army<8 ? 0:1) || w.armies[army].general!=army ||
                        w.armies[army].arm==Arm::Transport) return false;
             }
-            if(!Range(j.mission,0,j.campaignFlow ? XuzhouMission:YellowTurbanMission-1) || !Enum(j.coalitionPlan,2) || !Enum(j.luoyangPlan,2) ||
+            if(!Range(j.mission,0,j.campaignFlow ? ChibiMission:YellowTurbanMission-1) || !Enum(j.coalitionPlan,2) || !Enum(j.luoyangPlan,2) ||
                 (j.mission>=LuoyangMission)!=(j.luoyangPlan!=LuoyangPlan::None) ||
                 (j.luoyangPlan==LuoyangPlan::WesternDepot && j.SunJianTrust()<SunJianFlankTrust) ||
                 (j.depotInterception && j.luoyangPlan!=LuoyangPlan::WesternDepot) ||
@@ -222,8 +222,10 @@ namespace frontline
                 (j.mission<YangrenMission && j.history[YangrenMission].completed) ||
                 (j.mission<LuoyangMission && j.history[LuoyangMission].completed) ||
                 (j.mission<XuzhouMission && j.history[XuzhouMission].completed) ||
-                (j.HasXuzhou() && (!j.grandCampaign || j.depotInterception ||
+                ((j.HasXuzhou() || j.SouthernCampaign()) && (!j.grandCampaign || j.depotInterception ||
                     ((j.stage==JourneyStage::Battle || j.stage==JourneyStage::Debrief) && !j.HasGrandBattle())))) return false;
+            for(int m=BowangMission;m<=ChibiMission;++m)
+                if(m>j.mission && j.history[m].completed) return false;
             if(j.mission>=YellowTurbanMission)
             {
                 const auto& previous=j.history[j.mission-1];

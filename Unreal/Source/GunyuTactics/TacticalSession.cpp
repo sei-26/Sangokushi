@@ -30,6 +30,8 @@ bool ATacticalField::ImportSession(const std::vector<std::uint8_t>& Bytes)
     Restored->Orders=std::move(Save->orders);Restored->SelectedTactics=Save->tactics;
     Restored->Selected=Save->selected;Restored->Target=Save->target;
     Restored->DialogueIndex=Save->dialogue;Restored->PreparationChoice=Save->preparation;Restored->Interlocutor=Save->interlocutor;
+    if(Restored->Journey.stage==JourneyStage::Preparation && !Restored->Journey.CanPrepare(Restored->PreparationChoice)
+        && Restored->Journey.CanPrepare(0)) Restored->PreparationChoice=0;
     if(Save->beforeBattle) Restored->BeforeBattle=std::make_unique<StrategistJourney>(std::move(*Save->beforeBattle));
     if(Restored->BeforeBattle) Restored->BeforeBattle->grandCampaign=Restored->Journey.grandCampaign;
     bRealtimeCommand=Save->realtimeMode;bPauseOnBattleAlert=Save->pauseOnAlert;

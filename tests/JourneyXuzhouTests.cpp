@@ -76,9 +76,33 @@ int main()
         assert(!lost->journey.won && lost->journey.stage==JourneyStage::Debrief);Save(*lost);
         Play(j);Save(*s);assert(j.battleReview.grand.ralliedOn && j.world.armies[5].tile==XuzhouArrival);
         assert(j.world.armies[10].troops>0); // No need to destroy Cao Cao's HQ.
-        assert(ReadCampaignOverview(j).size()==6 && ReadCampaignOverview(j).back().won);
+        assert(ReadCampaignOverview(j).size()==9 && ReadCampaignOverview(j)[5].won);
         const auto afterStory=BuildJourneyEpisode(j);assert(afterStory.lines.size()>=7);
-        assert(j.Continue() && j.stage==JourneyStage::Complete && !j.CanContinue());Save(*s);
+        assert(j.Continue() && j.stage==JourneyStage::Complete && j.CanMarchSouth() && j.CanContinue());Save(*s);
+        {
+        // The last release ended here. Load its exact versioned layout.
+        std::vector<std::uint8_t> old;
+        unsigned magic=0x53594e47,version=32,checksum=0;
+        JourneyArchive writer{false,old};writer.version=version;writer(magic,version,checksum);writer(*s);
+        checksum=2166136261u;
+        for(std::size_t i=12;i<old.size();++i) { checksum^=old[i];checksum*=16777619u; }
+        for(int i=0;i<4;++i) old[8+i]=std::uint8_t(checksum>>(i*8));
+        auto restored=std::make_unique<JourneySaveData>();
+        assert(DecodeJourneySave(old,*restored));
+        auto& r=restored->journey;
+        for(int m=BowangMission;m<=ChibiMission;++m)
+        {
+            assert(r.Continue() && r.mission==m && r.CanPrepare(0) && r.CanPrepare(1));
+            assert(BuildJourneyEpisode(r).lines.size()>=4);
+            Deploy(*restored,route==LuoyangPlan::SouthGate ? 0:1);
+            for(auto& a:r.world.armies) assert(r.world.tiles[a.tile].terrain!=Terrain::River);
+            Play(r);Save(*restored);
+            if(m==ChangbanMission) assert(r.turn>=r.battleReview.grand.openedOn+1);
+            if(m==ChibiMission) assert(r.goal==r.Definition().secondGoal && r.battleReview.grand.openedOn);
+            assert(r.Continue());Save(*restored);
+        }
+        assert(!r.CanContinue());
+        }
         std::cout<<"Xu relief difficulty="<<int(difficulty)<<" previous route="<<int(route)<<" commands="<<j.turn-1<<" main="<<j.world.armies[5].troops<<"\n";
     }
 }

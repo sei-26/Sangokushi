@@ -72,7 +72,7 @@ int main()
         auto s=std::make_unique<JourneySaveData>();auto& j=s->journey;
         j.ResetCampaign();j.Meet();j.grandCampaign=j.grandStrategyCampaign=j.yangrenStrategyCampaign=j.coalitionBattleCampaign=j.shortPrelude=true;
         j.SelectDifficulty(JourneyDifficulty::Story);int battles=0;
-        for(int transition=0;transition<28;++transition)
+        for(int transition=0;transition<42;++transition)
         {
             if(j.CanChooseCoalitionPlan()) assert(j.ChooseCoalitionPlan(route));
             else if(j.CanChooseLuoyangPlan(LuoyangPlan::WesternDepot)) assert(j.ChooseLuoyangPlan(LuoyangPlan::WesternDepot));
@@ -95,7 +95,7 @@ int main()
             }
             else if(j.CanContinue()) assert(j.Continue());else break;
         }
-        assert(battles==6 && j.history[LuoyangMission].won && j.history[CoalitionMission].review.grand.coalition.active && j.history[XuzhouMission].won);
+        assert(battles==9 && j.history[ChibiMission].won && j.history[LuoyangMission].won && j.history[CoalitionMission].review.grand.coalition.active && j.history[XuzhouMission].won);
     }
     auto lost=Start(CoalitionPlan::Protect,JourneyDifficulty::Story);lost->journey.world.armies[6].troops=0;
     lost->journey.EndTurn();assert(!lost->journey.won && lost->journey.stage==JourneyStage::Debrief && !lost->journey.HasCoalitionGuide());Save(*lost);

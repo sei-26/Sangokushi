@@ -43,6 +43,14 @@ void ATacticalField::BuildMissionPresentation()
         }
     }
     else if(J.HasCoalitionBattle()) { BuildCoalitionBattlePresentation(); }
+    else if(J.SouthernCampaign())
+    {
+        H.MissionFocusTile=J.goal;
+        H.MissionAdvice=JourneyText(J.ObjectiveProgress());
+        H.MissionStep=J.mission==ChangbanMission ? (J.battleReview.grand.openedOn ? TEXT("橋の守備　1 / 2"):TEXT("橋の守備　0 / 2")):
+            J.mission==ChibiMission ? (J.battleReview.grand.openedOn ? TEXT("火計成功　曹軍の士気 −30"):TEXT("黄蓋の火船が待機中")):TEXT("前衛撃破 または 林道確保");
+        H.MissionDetail=JourneyText(J.Definition().briefing)+TEXT("\n目標に一隊を置き、隣接する敵を退ける。");
+    }
     else if(J.HasXuzhou())
     {
         const auto& G=J.battleReview.grand;const auto& Main=J.world.armies[5];

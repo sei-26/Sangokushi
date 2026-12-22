@@ -78,7 +78,7 @@ int main()
             assert(BuildJourneyEpisode(battle).lines.size()>=5);RoundTrip(*session);
         }
     int battles=1;
-    for(int transition=0;transition<25;++transition)
+    for(int transition=0;transition<42;++transition)
     {
         if(j.CanChooseCoalitionPlan()) assert(j.ChooseCoalitionPlan(CoalitionPlan::Advance));
         else if(j.CanChooseLuoyangPlan(LuoyangPlan::WesternDepot)) assert(j.ChooseLuoyangPlan(LuoyangPlan::WesternDepot));
@@ -95,7 +95,7 @@ int main()
         else if(j.CanContinue()) assert(j.Continue());
         else break;
     }
-    assert(battles==6 && j.history[LuoyangMission].completed && !j.history[1].won && j.history[5].review.grand.yangren.repelledOn && j.history[XuzhouMission].won);
+    assert(battles==9 && j.history[ChibiMission].won && j.history[LuoyangMission].completed && !j.history[1].won && j.history[5].review.grand.yangren.repelledOn && j.history[XuzhouMission].won);
     auto old=Yangren(false);std::vector<std::uint8_t> bytes;unsigned magic=0x53594e47,version=24,checksum=0;
     JourneyArchive archive{false,bytes};archive.version=version;archive(magic,version,checksum);archive(*old);
     checksum=2166136261u;for(std::size_t i=12;i<bytes.size();++i) { checksum^=bytes[i];checksum*=16777619u; }

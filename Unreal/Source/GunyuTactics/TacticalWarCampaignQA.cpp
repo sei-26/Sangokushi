@@ -45,7 +45,7 @@ bool ATacticalField::WarCampaignSmokeTest()
     if(!Check(ReadMissionResponse().Caption.Contains(TEXT("指揮の旗")),TEXT("actual playback returns the flag's effect through its officer"))) return false;
     if(!Check(ReadMissionResponse().Reply.Contains(Neighbour),TEXT("the response names the actual observed shaken enemy instead of an anonymous effect"))) return false;
     if(!Check(ExportSession(Before) && ImportSession(Before) && State->Journey.battleReview.momentum.broken,TEXT("the earned effect survives save30"))) return false;
-    if(!Check(PrepareWarCampaignPreview(2) && State->HUD.CampaignChapters.Num()==6 && State->HUD.CampaignChapters[3].bCompleted &&
+    if(!Check(PrepareWarCampaignPreview(2) && State->HUD.CampaignChapters.Num()==9 && State->HUD.CampaignChapters[3].bCompleted &&
         !State->HUD.CampaignChapters[4].bCompleted && State->HUD.CampaignChapters[4].Memory.IsEmpty(),TEXT("chronicle uses actual four-battle history and leaves future outcomes unknown"))) return false;
     if(!Check(PrepareWarCampaignPreview(4),TEXT("actual third battle reaches its paid victory"))) return false;
     const int Day=State->Journey.world.day;

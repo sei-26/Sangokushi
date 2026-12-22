@@ -95,6 +95,10 @@ namespace frontline
       if(version>=24) IO(v.grandStrategyCampaign);else if(reading) v.grandStrategyCampaign=false;
       if(version>=25) (*this)(v.shortPrelude,v.yangrenStrategyCampaign);else if(reading) v.shortPrelude=v.yangrenStrategyCampaign=false;
       if(version>=26) IO(v.coalitionBattleCampaign);else if(reading) v.coalitionBattleCampaign=false;
+      for(int m=BowangMission;m<=ChibiMission;++m)
+      {
+          if(version>=33) IO(v.history[m]);else if(reading) v.history[m]={};
+      }
       if(version>=30) IO(v.history[XuzhouMission]);else if(reading) v.history[XuzhouMission]={};
       if(reading && version<24)
           v.world.bonds.erase(std::remove_if(v.world.bonds.begin(),v.world.bonds.end(),[&](const auto& bond)

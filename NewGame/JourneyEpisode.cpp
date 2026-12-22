@@ -10,10 +10,12 @@ namespace frontline
         return speaker>=0 && speaker<HistoricalSpeakerEnd ? names[speaker]:U"語り";
     }
     JourneyEpisode CampaignEpisode(const StrategistJourney&);
+    JourneyEpisode SouthEpisode(const StrategistJourney&);
     JourneyEpisode BuildJourneyEpisode(const StrategistJourney& j)
     {
         JourneyEpisode e;
         if(j.stage!=JourneyStage::Preparation && j.stage!=JourneyStage::Debrief && j.stage!=JourneyStage::Complete) return e;
+        if(j.SouthernCampaign()) return SouthEpisode(j);
         if(j.campaignFlow) e=CampaignEpisode(j);
         else
         {

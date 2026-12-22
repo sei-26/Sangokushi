@@ -17,7 +17,14 @@ namespace frontline
     JourneyPlanExample PlanExample(const StrategistJourney& j)
     {
         JourneyPlanExample p;
-        if(j.HasXuzhou())
+        if(j.SouthernCampaign())
+        {
+            p.name=j.Definition().objective;p.purpose=j.Definition().briefing;
+            p.manualTask=j.Definition().briefing;
+            p.assignments[0]={JourneyDuty::Hold,j.goal};
+            p.caution=U"目標に入ったら、隣の敵も退けよう。曹軍を全滅させる必要はない。";
+        }
+        else if(j.HasXuzhou())
         {
             p.name=U"北の林橋で引きつけ、南から辻へ";
             p.purpose=U"関羽は北橋の林で援護し、張飛は南の渡しへ。劉備を辻の占領役に残す。";

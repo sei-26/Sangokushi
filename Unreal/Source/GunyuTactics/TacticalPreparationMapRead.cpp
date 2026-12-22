@@ -31,7 +31,12 @@ void ATacticalField::BuildPreparationMap()
     Map.bChooseRoute=J.IsRescue();Map.bSouthern=J.convoyRoute==JourneyConvoyRoute::SouthernWood;
     auto Add=[&](int Tile,const TCHAR* Name,const FString& Description,std::initializer_list<FString> Hints)
     { FPlanningSite Site;Site.Tile=Tile;Site.Name=Name;Site.Description=Description;for(const auto& H:Hints) Site.Hints.Add(H);Map.Sites.Add(MoveTemp(Site)); };
-    if(J.HasXuzhou())
+    if(J.SouthernCampaign())
+    {
+        Add(J.goal,J.mission==BowangMission ? TEXT("林道の出口"):J.mission==ChangbanMission ? TEXT("当陽橋"):TEXT("火船の桟橋"),JourneyText(J.Definition().briefing),{});
+        if(J.mission==ChibiMission) Add(J.Definition().secondGoal,TEXT("旗艦"),TEXT("火計の後に確保する"),{});
+    }
+    else if(J.HasXuzhou())
     {
         Add(XuzhouPass,TEXT("包囲の辻"),TEXT("安全を確保して一隊を置く。占領後も田楷の本隊が郯城へ着くまで保持する。"),{});
         Add(XuzhouArrival,TEXT("郯城への援軍到着点"),TEXT("田楷の本隊が入る場所。このマスと東へ続く進路を空ける。曹操本陣の撃破は不要。"),{});
