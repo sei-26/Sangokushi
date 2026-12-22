@@ -40,6 +40,12 @@ void ATacticalField::BuildGrandStrategyPresentation()
     H.MissionStep=FString::Printf(TEXT("%s ｜ 左翼 %d兵・%s ｜ 前陣：%s ｜ 本隊合流：%s"),*Approach,J.world.armies[6].troops,*Left,
         G.openedOn ? TEXT("旗あり"):TEXT("未"),G.ralliedOn ? TEXT("済"):TEXT("未"));
     H.GoalLabel=G.openedOn ? TEXT("維持する前陣"):TEXT("突破する前陣");
+    if(J.turn==1 && J.world.armies.size()>7)
+    {
+        const auto& Wing=J.world.generals[J.world.armies[7].general];
+        if(Wing.name==U"義勇弓隊") H.MissionStep+=TEXT(" ｜ 初陣で先鋒を崩す → 右翼に義勇弓隊");
+        else if(Wing.name==U"街道援護隊") H.MissionStep+=TEXT(" ｜ 初陣の出口確保 → 右翼に街道援護隊");
+    }
     H.Crossings[0].Tile=Campaign::At(8,8);H.Crossings[0].Caption=TEXT("中央橋 ／ 前陣へ");
     H.Crossings[1].Tile=Campaign::At(8,11);H.Crossings[1].Caption=TEXT("南渡し ／ 側面へ");
     H.SecondGoalTile=LeftLives && !G.ralliedOn ? J.world.armies[6].tile:Campaign::At(13,6);

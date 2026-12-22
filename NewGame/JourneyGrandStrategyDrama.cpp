@@ -10,6 +10,16 @@ namespace frontline
         if(journey.stage==JourneyStage::Preparation && episode.lines.size()>=6)
         {
             episode.setting=U"川を挟んだ三つの戦線。北の林で官軍左翼が押され、中央の橋には兵が詰まっている。";
+            const auto& opening=journey.history[0];
+            if(journey.campaignFlow && opening.completed && opening.won)
+            {
+                if(opening.review.resolution==JourneyResolution::EnemyBroken)
+                    episode.lines[2]={2,U"おい軍師、あの弓隊、見覚えねえか？　ほら、先鋒を蹴散らした時に後ろで旗を振ってた連中だ！",
+                        U"初陣で先鋒を崩した義勇兵が、広宗の右翼に加わった。義勇弓隊は「斉射」で遠くの敵を狙う。"};
+                else if(opening.review.resolution==JourneyResolution::ExitSecured)
+                    episode.lines[2]={0,U"あの時、出口で最後の一人まで見送った連中だよ。今度は自分たちが道を開く番だってさ。",
+                        U"初陣で退路を守った兵が、広宗の右翼に加わった。街道援護隊は「鼓舞」で近くの味方を支える。"};
+            }
             episode.lines[1]={HuangfuSong,U"北の仲間は、もう余力がない。私が北へ回れば支えられるが、中央の攻めは遅れる。橋を渡って先に本陣へ迫る手もある。軍師、どちらへ本隊を出す。",
                 U"皇甫嵩が本隊の駒を、北の林と中央の橋の間へ置く。"};
             episode.lines[4]={1,U"私なら北へ向かえる。だが橋へ出す兵は減る。翼徳、先へ行く時は、後ろの旗を一度だけ見てくれ。",

@@ -54,6 +54,26 @@ namespace frontline
             world.armies[4].troops=900*CombatSettings(difficulty).enemyPercent/100;
             world.armies[GrandCommander].troops=4200*CombatSettings(difficulty).enemyPercent/100;
             world.armies[GrandCommander].stance=battle::Stance::Balanced;
+            // The veterans join the existing southern wing. Keep the force
+            // total and army IDs stable, including across save/load.
+            const auto& opening=history[0];
+            if(campaignFlow && opening.completed && opening.won)
+            {
+                auto& wing=world.armies[7];
+                auto& leader=world.generals[wing.general];
+                if(opening.review.resolution==JourneyResolution::EnemyBroken)
+                {
+                    leader.name=U"義勇弓隊";
+                    wing.arm=Arm::Bow;
+                    leader.tactic=Tactic::Volley;
+                }
+                else if(opening.review.resolution==JourneyResolution::ExitSecured)
+                {
+                    leader.name=U"街道援護隊";
+                    leader.tactic=Tactic::Rally;
+                    leader.trait=Trait::Inspiring;
+                }
+            }
         }
         PrepareBianshuiSupport(*this);
         for(int army=5;army<GrandBattleArmyCount;++army)

@@ -17,6 +17,13 @@ bool ATacticalField::PrepareGrandBattlePreview(int Mission,int Phase,int Approac
     if(Mission==CoalitionMission) J.coalitionPlan=Approach==2 ? CoalitionPlan::Protect:CoalitionPlan::Advance;
     for(int Previous=0;Previous<Mission;++Previous)
         J.history[Previous].completed=J.history[Previous].won=J.history[Previous].campaignFlow=true;
+    int Opening=0;
+    if(Mission==YellowTurbanMission && FParse::Param(FCommandLine::Get(),TEXT("GunyuCapture")) &&
+       FParse::Value(FCommandLine::Get(),TEXT("OpeningWing="),Opening))
+    {
+        if(Opening!=1 && Opening!=2) return false;
+        J.history[0].review.resolution=Opening==1 ? JourneyResolution::EnemyBroken:JourneyResolution::ExitSecured;
+    }
     J.SelectDifficulty(JourneyDifficulty::Story);
     State->PreparationChoice=1;Refresh();
     if(Phase==4) { State->bNoPlayback=false;Refresh();return J.stage==JourneyStage::Preparation && (J.HasCoalitionBattle() || J.HasYangrenStrategy() || J.HasGrandStrategy()); }
