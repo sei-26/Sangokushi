@@ -20,6 +20,7 @@ public:
     ~SOpeningSequence();
     void Start();
     void Finish();
+    void ShowTitle();
     void Advance(float Delta);
     void Seek(float Time);
     void StopAudio();

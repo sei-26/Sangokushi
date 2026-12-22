@@ -16,15 +16,24 @@ void ATacticalController::BuildOpeningInterface(TSharedRef<SCanvas> Canvas)
     OpeningSequence=SNew(SOpeningSequence).World(GetWorld()).StartActive(Start)
         .OnFinished(FSimpleDelegate::CreateLambda([this] { bOpeningReleased=true;IgnoreMapInputThroughFrame=Frames+1; }));
     Canvas->AddSlot().Position(FVector2D::ZeroVector).Size(FVector2D(1600,900))[OpeningSequence.ToSharedRef()];
+    BuildChapterMenu(Canvas);
 }
 void ATacticalController::StartOpening()
 {
     if(!OpeningSequence.IsValid() || !Field || Field->IsPlaying())return;
+    bOpeningReplay=true;ChapterSelection=0;ChapterNotice.Empty();
     bInterfaceVisible=true;bOpeningReleased=false;OpeningFrames=0;OpeningSequence->Start();
 }
 bool ATacticalController::TickOpening(float Delta)
 {
     if(!OpeningSequence.IsValid())return false;
+    if(bCapture && FParse::Param(FCommandLine::Get(),TEXT("ChapterMenuQA")))
+    {
+        if(++OpeningFrames==1) {OpeningSequence->Start();OpeningSequence->ShowTitle();ChapterSelection=5;}
+        if(OpeningFrames==45) FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("trial.png")),true,false);
+        if(OpeningFrames==60) FPlatformMisc::RequestExit(false);
+        return true;
+    }
     if(!OpeningSequence->IsActive())
     { if(bOpeningReleased) { bOpeningReleased=false;return true; }return false; }
     ++OpeningFrames;
@@ -43,8 +52,22 @@ bool ATacticalController::TickOpening(float Delta)
         if(OpeningFrames==150)FPlatformMisc::RequestExit(false);
         return true;
     }
-    if(WasInputKeyJustPressed(EKeys::Escape) || WasInputKeyJustPressed(EKeys::Enter) || WasInputKeyJustPressed(EKeys::SpaceBar))
-    { OpeningSequence->Finish();return true; }
+    const bool Enter=WasInputKeyJustPressed(EKeys::Enter) || WasInputKeyJustPressed(EKeys::SpaceBar);
+    const bool Escape=WasInputKeyJustPressed(EKeys::Escape);
+    if(OpeningSequence->IsTitle() && !bOpeningReplay)
+    {
+        const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};
+        for(int I=0;I<9;++I) if(WasInputKeyJustPressed(Keys[I]))
+        { ChapterSelection=I+1;ChapterNotice.Empty();return true; }
+        if(Escape) {ChapterSelection=0;ChapterNotice.Empty();return true;}
+        if(Enter && ChapterSelection) { StartSelectedChapter();return true; }
+    }
+    if(Escape || Enter)
+    {
+        if(!bOpeningReplay && !OpeningSequence->IsTitle()) OpeningSequence->ShowTitle();
+        else OpeningSequence->Finish();
+        return true;
+    }
     const bool Foreground=FApp::HasFocus() || bSmoke;
     OpeningSequence->PauseAudio(!Foreground);
     if(Foreground)OpeningSequence->Advance(FMath::Max(Delta,0.f));

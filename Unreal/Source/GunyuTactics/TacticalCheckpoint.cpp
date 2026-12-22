@@ -16,7 +16,7 @@ void ATacticalField::CheckpointJourney(bool bForce)
     if(QA && !FParse::Param(FCommandLine::Get(),TEXT("GunyuCheckpointQA"))) return;
     if(State->Journey.stage!=frontline::JourneyStage::Preparation && State->Journey.stage!=frontline::JourneyStage::Debrief && State->Journey.stage!=frontline::JourneyStage::Complete) return;
     std::vector<std::uint8_t> Bytes;
-    const bool Saved=ExportSession(Bytes) && gunyusave::Write(3,Bytes);
+    const bool Saved=ExportSession(Bytes) && gunyusave::Write(State->Journey.chapterStart ? 4:3,Bytes);
     if(!Saved) { State->Report+=TEXT("\n自動保存できませんでした。記録画面で手動保存してください。");State->HUD.Report=State->Report; }
     UE_LOG(LogTemp,Display,TEXT("GUNYU_CHECKPOINT: %s mission=%d stage=%d"),Saved ? TEXT("saved") : TEXT("failed"),Mission,Stage);
 }

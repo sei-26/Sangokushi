@@ -113,6 +113,8 @@ namespace frontline
 		bool HasConvoy() const { return IsRescue() || Definition().kind == JourneyObjective::Escort; }
         bool HasSunJian() const { return mission==YangrenMission; }
         bool HasXuzhou() const { return campaignFlow && mission==XuzhouMission; }
+        int chapterStart=0;
+        bool StartAtChapter(int chapter);
         std::array<Patron,ChibiMission+1> patrons{};
         Patron PatronNow() const { return patrons[mission]; }
         int Affinity(Patron p) const;

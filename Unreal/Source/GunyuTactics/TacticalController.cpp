@@ -125,6 +125,8 @@ void ATacticalController::PlayerTick(float Delta)
     UpdateMusic(Delta);
     if(bSmoke && Frames==0 && FParse::Param(FCommandLine::Get(),TEXT("GunyuOpeningOnly")))
     { const bool Passed=OpeningSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return; }
+    if(bSmoke && Frames==0 && FParse::Param(FCommandLine::Get(),TEXT("GunyuChaptersOnly")))
+    { const bool Passed=ChapterSmokeTest();FPlatformMisc::RequestExitWithStatus(false,Passed ? 0:1);return; }
     if(TickOpening(Delta))return;
     if(ChainDesk && !bCapture && !bSmoke)
     {
@@ -773,7 +775,7 @@ void ATacticalController::PlayerTick(float Delta)
         {
             Field->PrepareOpeningPreview(false);ToggleSaveMenu();
             const auto Before=Field->Summary();
-            bPassed=bSaveMenuOpen && bInterfaceVisible && SaveSlotAvailable.Num()==4 && SaveSlotAvailable[1];
+            bPassed=bSaveMenuOpen && bInterfaceVisible && SaveSlotAvailable.Num()==5 && SaveSlotAvailable[1];
             RequestSaveAction(1,true);
             bPassed=bPassed && PendingSaveSlot==1 && Field->Summary()==Before;
             ConfirmSaveAction();

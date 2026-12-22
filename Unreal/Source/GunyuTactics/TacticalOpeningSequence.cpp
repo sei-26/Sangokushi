@@ -35,13 +35,13 @@ void SOpeningSequence::Construct(const FArguments& A)
        .ColorAndOpacity_Lambda([this] { return FLinearColor(1,1,1,FMath::SmoothStep(gunyuopening::TitleReveal,gunyuopening::TitleReveal+.7f,Time())); })[Identity]];
     Canvas->AddSlot().Position(FVector2D(900,650)).Size(FVector2D(620,58))
       [SNew(SHorizontalBox).Visibility_Lambda(Title)
-       + SHorizontalBox::Slot().FillWidth(1)[Button([] { return TEXT("本編へ / Enter"); },[this] { Finish(); },[] { return true; },false,24)]
+       + SHorizontalBox::Slot().FillWidth(1)[Button([] { return TEXT("本編へ"); },[this] { Finish(); },[] { return true; },false,24)]
        + SHorizontalBox::Slot().FillWidth(1).Padding(18,0)[Button([] { return TEXT("もう一度見る"); },[this] { Start(); },[] { return true; },false,20)]];
     Canvas->AddSlot().Position(FVector2D(100,820)).Size(FVector2D(180,42))
       [Button([this] { return bAudioEnabled ? TEXT("音 ON"):TEXT("音 OFF"); },[this] { ToggleAudio(); },[] { return true; },false,18)];
     Canvas->AddSlot().Position(FVector2D(1160,35)).Size(FVector2D(340,42))
       [SNew(SBox).Visibility_Lambda([this] { return IsTitle() ? EVisibility::Collapsed:EVisibility::Visible; })
-       [Button([] { return TEXT("スキップして本編へ / Esc"); },[this] { Finish(); },[] { return true; },false,18)]];
+       [Button([] { return TEXT("タイトルへ / Esc"); },[this] { Finish(); },[] { return true; },false,18)]];
     Canvas->AddSlot().Position(FVector2D(100,730)).Size(FVector2D(1380,55))
       [SNew(SBox).Visibility_Lambda([this] { return !IsTitle() && !VideoReady() ? EVisibility::HitTestInvisible:EVisibility::Collapsed; })
        [Label([this] { return bOpenFailed || LoadAge>10 ? TEXT("映像を読み込めませんでした。本編へ進めます。"):TEXT("序幕を読み込んでいます……"); },22)]];
@@ -87,6 +87,13 @@ void SOpeningSequence::Start()
     PendingSeek=-1;LoadAge=0;bPaused=bStarted=bOpenFailed=false;
     bOpenFailed=!Player->OpenFile(MoviePath());
     if(Sound.IsValid()){Sound->SetVolumeMultiplier(bAudioEnabled ? 1.f:0.f);Sound->Start();}
+}
+void SOpeningSequence::ShowTitle()
+{
+    PendingSeek=-1;
+    Timeline.Seek(gunyuopening::Duration);
+    StopAudio();
+    if(Player.IsValid()) Player->Close();
 }
 void SOpeningSequence::Finish()
 {

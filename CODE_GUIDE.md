@@ -1,5 +1,11 @@
 # コードを読むための地図
 
+2026-12-22・タイトルの章選択。序章からの本編は従来の開始状態を使用。第一章から第九章は `NewGame/JourneyChapter.hpp` の一覧と `StrategistJourney::StartAtChapter` で軍議から始める。第二章は汴水の先陣。開始章より前の勝敗や信頼は付与しない。セーブ35の `chapterStart` が0なら通常の自動記録（スロット3）、途中開始なら章選択用（スロット4）を使用。手動枠に保存してもこの区別を維持する。
+
+- `TacticalChapterMenu.cpp` がタイトルの番号選択と決定、`TacticalCheckpoint.cpp` が自動保存先を担当。F6で両方の自動記録を読める。
+- `tests/JourneyChapterTests.cpp` で全開始章から赤壁へ。UEの確認は `-GunyuSmoke -GunyuChaptersOnly -GunyuCheckpointQA`、タイトルの確認は `-GunyuCapture -ChapterMenuQA` を指定する。
+
+
 2026-12-22・徐州の後は下邳、官渡、汝南、博望坡、長坂、赤壁の順。軍議の上部で今回の指揮先を選ぶ。劉備側の三将を操作しつつ、一戦ごとに別の陣営から任務を引き受けられる。烏巣救援は史実IF。戦後はF3で指揮先を確認できる。
 
 - `NewGame/JourneyMission.hpp` の `Invitation` が招く陣営を決める。`JourneyPatron.cpp` は任務、親密度、下邳から汝南までの会話を担当。`JourneySouth.cpp` は増援、勝敗、赤壁後の分岐を担当する。

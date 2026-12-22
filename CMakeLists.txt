@@ -16,6 +16,7 @@ add_library(sangokushi_rules STATIC
     NewGame/JourneyChoiceTradeoff.cpp
     NewGame/JourneyStrategyLegacy.cpp
     NewGame/JourneyMissionImpact.cpp
+    NewGame/JourneyChapter.cpp
     NewGame/JourneyPatron.cpp
     NewGame/JourneySouth.cpp
     NewGame/JourneyXuzhou.cpp
@@ -189,6 +190,7 @@ if(BUILD_TESTING)
     add_rules_test(journey_npc_tactics tests/JourneyNpcTacticsTests.cpp)
     add_rules_test(journey_tactic_read tests/JourneyTacticReadTests.cpp)
     add_rules_test(journey_council_decision tests/JourneyCouncilDecisionTests.cpp)
+    add_rules_test(journey_chapter tests/JourneyChapterTests.cpp)
     add_rules_test(journey_epic_campaign tests/JourneyEpicCampaignTests.cpp)
     add_rules_test(journey_coalition_grand tests/JourneyCoalitionGrandTests.cpp)
     add_rules_test(journey_council_stage tests/JourneyCouncilStageTests.cpp)

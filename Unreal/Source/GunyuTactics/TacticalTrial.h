@@ -475,6 +475,12 @@ private:
     float MusicQAPosition=0;
     std::vector<std::uint8_t> MusicQABefore;
     bool bOpeningReleased=false;
+    bool bOpeningReplay=false;
+    int ChapterSelection=0;
+    FString ChapterNotice;
+    void BuildChapterMenu(TSharedRef<class SCanvas>);
+    void StartSelectedChapter();
+    bool ChapterSmokeTest();
     int OpeningFrames=0;
     int OpeningQAStage=0;
     double OpeningQAStart=0,OpeningQAStamp=0;

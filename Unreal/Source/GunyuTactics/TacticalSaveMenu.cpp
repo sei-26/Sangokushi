@@ -4,7 +4,7 @@
 void ATacticalController::RefreshSaveSlots()
 {
     SaveSlotLabels.Reset();SaveSlotAvailable.Reset();SaveSlotExists.Reset();
-    for(int Slot=0;Slot<4;++Slot)
+    for(int Slot=0;Slot<5;++Slot)
     {
         bool Available=false,Exists=false;SaveSlotLabels.Add(gunyusave::Describe(Slot,Available,Exists));
         SaveSlotAvailable.Add(Available);SaveSlotExists.Add(Exists);
@@ -27,17 +27,17 @@ void ATacticalController::ToggleSaveMenu()
 }
 void ATacticalController::RequestSaveAction(int Slot,bool bLoad)
 {
-    if(!bSaveMenuOpen || Slot<0 || Slot>3 || (!bLoad && Slot==3) || Field->IsPlaying()) return;
+    if(!bSaveMenuOpen || Slot<0 || Slot>4 || (!bLoad && Slot>=3) || Field->IsPlaying()) return;
     if(bLoad && !SaveSlotAvailable[Slot]) return;
     PendingSaveSlot=Slot;bPendingLoad=bLoad;
     if(!bLoad && !SaveSlotExists[Slot]) { ConfirmSaveAction();return; }
-    const FString Name=Slot==3 ? TEXT("自動記録") : FString::Printf(TEXT("手動記録 %d"),Slot+1);
+    const FString Name=Slot==4 ? TEXT("章選択の自動記録"):Slot==3 ? TEXT("自動記録") : FString::Printf(TEXT("手動記録 %d"),Slot+1);
     SaveStatus=bLoad ? Name+TEXT(" を読み込みますか？ 保存していない現在の進行は失われます。") : Name+TEXT(" を現在の進行で上書きしますか？");
 }
 void ATacticalController::ConfirmSaveAction()
 {
     const int Slot=PendingSaveSlot;PendingSaveSlot=-1;
-    if(Slot<0 || Slot>3 || Field->IsPlaying()) return;
+    if(Slot<0 || Slot>4 || Field->IsPlaying()) return;
     bool Success=false,bBackup=false;std::vector<std::uint8_t> Bytes;
     if(bPendingLoad)
     {

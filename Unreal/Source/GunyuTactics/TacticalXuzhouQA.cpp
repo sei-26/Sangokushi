@@ -218,5 +218,5 @@ bool ATacticalField::XuzhouSmokeTest()
     }
     if(!Check(State->Journey.stage==JourneyStage::Complete && !CanIssue(ETacticalCommand::Continue) &&
         ExportSession(Before) && ImportSession(Before),TEXT("Chibi ending"))) return false;
-    UE_LOG(LogTemp,Display,TEXT("GUNYU_XUZHOU: PASS (campaign to Chibi, realtime auto, chapter transitions and save34)"));return true;
+    UE_LOG(LogTemp,Display,TEXT("GUNYU_XUZHOU: PASS (campaign to Chibi, realtime auto, chapter transitions and save35)"));return true;
 }

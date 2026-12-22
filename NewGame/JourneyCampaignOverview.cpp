@@ -15,7 +15,8 @@ namespace frontline
             JourneyCampaignChapter p;p.mission=ids[i];p.current=current==ids[i];p.title=names[i];p.date=dates[i];p.purpose=purposes[i];
             const auto& h=j.history[ids[i]];p.completed=h.completed;p.won=h.won;
             if(p.current) p.purpose=j.ObjectiveBrief();
-            if(!h.completed && ids[i]>=XiapiMission && ids[i]<j.mission) p.outcome=U"旧戦記・未収録";
+            if(ids[i]<j.chapterStart) p.outcome=U"章選択で省略・戦績なし";
+            else if(!h.completed && ids[i]>=XiapiMission && ids[i]<j.mission) p.outcome=U"旧戦記・未収録";
             else if(!h.completed) p.outcome=p.current ? U"いま、この戦いの中にいる":U"これからの旅路";
             else
             {

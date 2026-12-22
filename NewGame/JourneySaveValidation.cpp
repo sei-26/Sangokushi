@@ -224,8 +224,12 @@ namespace frontline
                 (j.mission<XuzhouMission && j.history[XuzhouMission].completed) ||
                 ((j.HasXuzhou() || j.SouthernCampaign()) && (!j.grandCampaign || j.depotInterception ||
                     ((j.stage==JourneyStage::Battle || j.stage==JourneyStage::Debrief) && !j.HasGrandBattle())))) return false;
+            if(j.chapterStart!=0 && (!j.campaignFlow || !j.grandCampaign || j.chapterStart>j.mission ||
+                (j.chapterStart!=YellowTurbanMission && j.chapterStart!=CoalitionMission &&
+                 !Range(j.chapterStart,XuzhouMission,ChibiMission)))) return false;
             for(int m=0;m<=ChibiMission;++m)
             {
+                if(m<j.chapterStart && (j.history[m].completed || j.history[m].won || j.patrons[m]!=Patron::Liu)) return false;
                 if(j.patrons[m]!=Patron::Liu && (m>j.mission || j.patrons[m]!=Invitation(m))) return false;
                 if(m>=XiapiMission && m>j.mission && j.history[m].completed) return false;
             }
@@ -236,7 +240,7 @@ namespace frontline
                     !j.history[GuanduMission].completed && !j.history[RunanMission].completed;
                 const auto& previous=j.history[oldBowang ? XuzhouMission:j.mission-1];
                 const auto& battle=j.history[j.mission];
-                if(!previous.completed || (!previous.won && !previous.campaignFlow) || j.stage==JourneyStage::Encounter ||
+                if((j.chapterStart!=j.mission && (!previous.completed || (!previous.won && !previous.campaignFlow))) || j.stage==JourneyStage::Encounter ||
                     (j.stage==JourneyStage::Complete && (!battle.completed || battle.won!=j.won))) return false;
             }
             if(j.retryDefense)
@@ -326,7 +330,7 @@ namespace frontline
     }
     bool JourneyArchive::SessionValid(const JourneySaveData& s)
     {
-        if(!Journey(s.journey) || (s.beforeBattle && (!Journey(*s.beforeBattle) || s.beforeBattle->stage!=JourneyStage::Preparation)) ||
+        if(!Journey(s.journey) || (s.beforeBattle && (s.beforeBattle->chapterStart!=s.journey.chapterStart || !Journey(*s.beforeBattle) || s.beforeBattle->stage!=JourneyStage::Preparation)) ||
            !Range(s.selected,0,2) || !Range(s.target,-1,GrandBattleArmyCount-1) || !Range(s.dialogue,0,3) ||
            !Range(s.preparation,0,1) || !Range(s.interlocutor,0,2) || !ChainOrders(s.orders) || !ChainOrders(s.signal.sequence)) return false;
         if((s.journey.stage==JourneyStage::Battle || s.journey.stage==JourneyStage::Debrief) &&

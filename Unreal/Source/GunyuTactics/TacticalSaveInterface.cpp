@@ -16,15 +16,15 @@ void ATacticalController::BuildSaveInterface(TSharedRef<SCanvas> Canvas)
         + SHorizontalBox::Slot().FillWidth(1)[Label([] { return TEXT("軍師の記録 / 保存・再開"); },25,Gold)]
         + SHorizontalBox::Slot().AutoWidth()[Button([] { return TEXT("閉じる / F6・Esc"); },[this] { ToggleSaveMenu(); },[] { return true; },true)]];
     Content->AddSlot().AutoHeight().Padding(0,12)[Label([this] { return SaveStatus; },16,Gold)];
-    for(int Slot=0;Slot<4;++Slot)
+    for(int Slot=0;Slot<5;++Slot)
         Content->AddSlot().AutoHeight().Padding(0,5)
         [SNew(SBorder).Padding(12).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor_Lambda([this,Slot] { return PendingSaveSlot==Slot ? FLinearColor(.13f,.095f,.035f) : FLinearColor(.018f,.029f,.035f); })
          [SNew(SHorizontalBox)
           + SHorizontalBox::Slot().FillWidth(1)[SNew(SVerticalBox)
-             + SVerticalBox::Slot().AutoHeight()[Label([Slot] { return Slot==3 ? FString(TEXT("自動記録 / 軍議・戦後")) : FString::Printf(TEXT("手動記録 %d"),Slot+1); },18,Gold)]
+             + SVerticalBox::Slot().AutoHeight()[Label([Slot] { return Slot==4 ? FString(TEXT("章選択の自動記録")):Slot==3 ? FString(TEXT("本編の自動記録")) : FString::Printf(TEXT("手動記録 %d"),Slot+1); },18,Gold)]
              + SVerticalBox::Slot().AutoHeight().Padding(0,4)[Label([this,Slot] { return SaveSlotLabels.IsValidIndex(Slot) ? SaveSlotLabels[Slot] : FString(); },14)]]
           + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8,0)
-            [SNew(SBox).Visibility(Slot==3 ? EVisibility::Collapsed : EVisibility::Visible)
+            [SNew(SBox).Visibility(Slot>=3 ? EVisibility::Collapsed : EVisibility::Visible)
              [Button([] { return TEXT("保存"); },[this,Slot] { RequestSaveAction(Slot,false); },[this] { return !Field->IsPlaying() && PendingSaveSlot<0; })]]
           + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
             [Button([] { return TEXT("再開"); },[this,Slot] { RequestSaveAction(Slot,true); },[this,Slot] { return PendingSaveSlot<0 && SaveSlotAvailable.IsValidIndex(Slot) && SaveSlotAvailable[Slot]; })] ]];

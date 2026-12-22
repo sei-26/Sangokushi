@@ -25,13 +25,13 @@ namespace gunyusave
     }
     bool Read(int Slot,std::vector<std::uint8_t>& Bytes,bool& bBackup)
     {
-        bBackup=false;if(Slot<0 || Slot>3) return false;
+        bBackup=false;if(Slot<0 || Slot>4) return false;
         if(ReadFile(SlotPath(Slot),Bytes)) return true;
         bBackup=ReadFile(SlotPath(Slot)+TEXT(".bak"),Bytes);return bBackup;
     }
     bool Write(int Slot,const std::vector<std::uint8_t>& Bytes)
     {
-        if(Slot<0 || Slot>3) return false;
+        if(Slot<0 || Slot>4) return false;
         auto Check=std::make_unique<frontline::JourneySaveData>();if(!frontline::DecodeJourneySave(Bytes,*Check)) return false;
         const FString Path=SlotPath(Slot),Temp=Path+TEXT(".tmp");
         if(!IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true)) return false;
@@ -48,7 +48,7 @@ namespace gunyusave
         std::vector<std::uint8_t> Bytes;bool bBackup=false;bAvailable=Read(Slot,Bytes,bBackup);
         if(!bAvailable) return bExists ? TEXT("読み込めない記録です。現在の進行は変更しません。") : TEXT("記録なし");
         auto Save=std::make_unique<frontline::JourneySaveData>();frontline::DecodeJourneySave(Bytes,*Save);
-        const TCHAR* Stages[]={TEXT("出会い"),TEXT("軍議"),TEXT("戦闘"),TEXT("戦後"),TEXT("序章完了")};
+        const TCHAR* Stages[]={TEXT("出会い"),TEXT("軍議"),TEXT("戦闘"),TEXT("戦後"),TEXT("章末")};
         const auto& J=Save->journey;
         return FString::Printf(TEXT("第%d戦・%s / 経過%d周期 / 信頼%d%s\n%s"),J.mission+1,Stages[static_cast<int>(J.stage)],FMath::Max(0,J.turn-1),J.trust,
             bBackup ? TEXT(" / 前回の記録から復元可") : TEXT(""),*JourneyText(J.MissionName()));

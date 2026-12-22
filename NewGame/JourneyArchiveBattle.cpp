@@ -95,6 +95,7 @@ namespace frontline
       if(version>=24) IO(v.grandStrategyCampaign);else if(reading) v.grandStrategyCampaign=false;
       if(version>=25) (*this)(v.shortPrelude,v.yangrenStrategyCampaign);else if(reading) v.shortPrelude=v.yangrenStrategyCampaign=false;
       if(version>=26) IO(v.coalitionBattleCampaign);else if(reading) v.coalitionBattleCampaign=false;
+      if(version>=35) IO(v.chapterStart);else if(reading) v.chapterStart=0;
       if(version>=34)
       {
           IO(v.patrons);

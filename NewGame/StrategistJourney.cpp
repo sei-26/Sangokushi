@@ -71,7 +71,7 @@ namespace frontline
 		defenseChecks = {};
 		enemyPolicy = 0;
 		won = reinforced = false;
-		withdrawn = false; promise = JourneyPromise::OpenRoad; history = {}; patrons = {};
+		withdrawn = false; promise = JourneyPromise::OpenRoad; history = {}; patrons = {}; chapterStart=0;
         coalitionPlan=CoalitionPlan::None;
         luoyangPlan=LuoyangPlan::None;
         depotInterception=false;
